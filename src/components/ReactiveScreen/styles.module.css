@@ -211,3 +211,20 @@
     animation: none !important;
   }
 }
+
+.shopRow {
+  fill: var(--cdb-surface-2);
+  stroke: var(--cdb-line);
+}
+.changedRow {
+  fill: color-mix(in srgb, var(--ifm-color-primary) 10%, var(--cdb-surface-2));
+  stroke: color-mix(in srgb, var(--ifm-color-primary) 65%, var(--cdb-line));
+}
+.staleRow {
+  fill: color-mix(in srgb, var(--cdb-wire) 14%, var(--cdb-surface-2));
+  stroke: var(--cdb-wire);
+}
+.itemTile { fill: #26313c; stroke: #596372; stroke-width: .8; }
+.name { font-size: .91em; font-weight: 600; }
+.itemStatus { font-family: var(--cdb-mono); font-size: .61em; fill: var(--cdb-muted); }
+.itemStatus.staleText { fill: var(--cdb-wire); }

@@ -1,0 +1,97 @@
+---
+slug: borrow-checker-game-economies
+title: "A Borrow Checker for Game Economies: Catching Cross-Partition Dupe Bugs at Compile Time"
+description: A clan donation looks like two balance updates. Across partitions, it can lose or duplicate gold. Here’s what Conjure’s compiler generates and what it rejects before runtime.
+image: /img/article-borrow-checker.png
+authors: [mstislav]
+listing:
+  category: Game economies / Distributed state
+  title: A Borrow Checker for Game Economies
+  subtitle: Catching Cross-Partition Dupe Bugs at Compile Time
+  cover: /img/borrow-checker-cover.svg
+---
+
+If you have ever shipped a live game with a player economy, you know how dupe bugs actually happen.
+
+{/* truncate */}
+
+They are rarely simple math errors. Many of the nastiest dupes—and their equally painful twin, vanished items and gold—happen in the small window between updating two independently owned entities. A player donates 1,000 gold to a clan treasury. A buyer purchases a sword from an auction lot. Two players trade items.
+
+On a single monolithic database, you wrap both updates in a *BEGIN TRANSACTION* and go home. Once your backend is partitioned—each player, clan, and auction lot living on its own shard, actor, or grain—a local transaction is no longer enough. Now the two updates live in two places, and nothing guarantees that both happen.
+
+When teams wire these cross-partition moves by hand, three failure modes show up in production over and over again:
+
+- **The crash gap.** You deduct 1,000 gold from the player, then the node restarts before the clan receives it. The player’s gold is gone. Flip the order—credit the clan first, crash before deducting—and you just invented a gold printer.
+- **The double-spend window.** While the donate request is in flight to the clan, the player taps “Buy Upgrade” (or fires a second donate). Both requests read the same balance, both succeed, and the player spends the same 1,000 gold twice.
+- **The broken refund.** You deducted early, the clan rejected the transfer (it was disbanded or hit a limit), so your server tries to refund the player. Except in the meantime, the player hit their gold cap or filled up their inventory, and now the refund itself fails.
+
+After seeing this pattern eat months of engineering time across projects, I decided to stop asking gameplay engineers to solve distributed systems by hand—and moved the whole problem into the compiler.
+
+## What the game developer writes
+
+In ConjureDB (a compiled game platform for Unity & .NET I’m building), you describe your game’s tables and commands in a declarative schema. Here is what donating gold to a clan looks like:
+
+![Donate.conjure schema for a player donating gold to a clan](/img/borrow-checker-donate-schema.jpg)
+
+There is no networking code here. No manual locks, no retry queues, no refund handlers.
+
+This isn’t a stored procedure running inside a database—it lives in Git and compiles into plain C# for both your Unity client and your Orleans server.
+
+Single-player actions like upgrading gear or claiming a daily reward live in the same schema using the exact same syntax. The compiler inspects which partitions a command touches: if it only touches the player’s own data and is deterministic, it runs offline-first on the device. The server re-executes it later and never trusts the device’s state (how that works is the next post). If it touches shared state like a clan, the compiler treats it as an online operation and generates the full distributed protocol automatically. It can do that because the whole game is declared in one schema: who owns what is known before anything runs.
+
+## Under the hood: Hold → Decide → Obligate
+
+![Client and server workflow for the three stages of the escrow protocol: Hold, Decide and Obligate](/img/borrow-checker-escrow-flow.jpg)
+
+The three-stage escrow flow generated automatically from the Donate command.
+
+Instead of deducting early and hoping a manual rollback works—or locking every participant behind a two-phase commit—the compiler lowers a cross-partition command into a three-stage escrow protocol (running on Orleans grains with a Postgres commit log):
+
+- **Hold.** The player’s gold is not deducted yet. Instead, a hold of 1,000 is placed on the player’s partition. Their balance hasn’t changed, but their available balance drops by 1,000. If another command—or a local client prediction—tries to spend that same gold while the request is in flight, it fails immediately. You don’t write that check yourself: require [me.Gold](http://me.gold/) >= @amount is compiled against the available balance, on the server and on the device. Unique items work the same way: if a sword is moving to a guild bank, the row is frozen in flight so it cannot be dismantled, upgraded, or sold to an NPC until the move resolves.
+- **Decide.** The request goes to one authoritative owner—in this case, the clan. The clan checks all business rules (NoSuchClan, NotMember, a treasury overflow) and commits a single yes/no decision—in the same commit that credits the treasury. If it rejects, the hold on the player is simply released. Because the gold was never deducted, there is nothing to refund and no compensating step that could itself fail.
+- **Obligate.** Once the clan commits “accepted,” the rest of the transfer becomes an obligation: the protocol applies the deduction on the player, releases the hold, and retries until it has. Every step is one entry in a commit log that carries both the state change and the operation ID that deduplicates it. If a server crashes mid-flight, recovery replays the unfinished steps, and a retry cannot apply the same effect twice.
+
+The key invariant: held gold can never be spent twice, and an accepted transfer always completes, through retries and restarts. It is not one atomic transaction—the clan is credited at the decision, the player is debited a step later—but there is no state in which gold is lost or duplicated.
+
+## Catching broken economy designs before the code even runs
+
+*Escrow solves the crash gap and double-spending, but there is one trap left*.
+
+Imagine an auction house purchase: the buyer reserves gold, the auction house acts as the single decision point and marks the item “sold,” and now the server has to credit the seller’s gold (or return an unsold item to the seller’s inventory).
+
+What if the seller is already at their gold cap, or their inventory is full? The decision was already made—you can’t cleanly unwind a completed sale, and you can’t silently drop the payout.
+
+In most backends, you discover this bug at 3 AM after launch.
+
+In ConjureDB, **the compiler refuses to build the schema.** Whenever a post-decision step writes to another partition, the compiler checks whether that write could fail for a business reason—an overflow or a numeric range cap, a key conflict, or a max-items limit. If it can fail, compilation stops. For the seller credit above, the error reads:
+```
+Error DP1203: Command 'AuctionPurchase' statement #9 can fail after the decision (its value may overflow or leave the declared range) at Player[value of row 0:3], whose capacity home cannot reserve; make Player[value of row 0:3] the decision site, lift the constraint, or credit an uncapped mailbox and claim it by a separate command
+```
+
+In plain terms: the seller’s purse could overflow after the sale is already final, and nothing reserved room for it. The fix: let the seller collect the proceeds with their own command. It reserves room in their purse before the auction house is even asked, so a full purse can no longer strand a sale.
+
+The same strictness applies to writes that look harmless. Clearing a kicked player’s ClanId after the decision seems like it can’t fail—but delivered late, it could wipe the clan the player has joined since. The compiler refuses that too; the clear runs as the player’s own command instead.
+
+The result feels a lot like a borrow checker, except for game economies: instead of discovering race conditions and stuck payouts in production, the compiler forces safe patterns up front.
+
+## The constraints I chose on purpose
+
+Making distributed state predictable is mostly about knowing what not to promise. A few deliberate boundaries in the design:
+
+- **Offline can read shared state, but never write it.** Players can progress, craft, and upgrade offline against their own state, but they can’t mutate a clan or bid on an auction without a connection. Reading is different: a shared value that rarely changes, like a passive clan bonus, can be pinned with a staleness window. The server re-runs the command against that same version if it is still fresh; if not, it uses the current one and the device catches up.
+- **Strict single-writer per partition—even for timeouts.** A naive timeout that releases a player’s hold purely based on a local timer creates a classic race: the timer fires at the exact millisecond the clan accepts the trade, unlocking the gold for a double-spend. So no timer ever releases a hold; only the decision point’s answer does. No clock skew or GC pause can manufacture a dupe, because no clock gets a vote. The price is liveness: if the decision point is unreachable, the hold simply waits.
+- **One decision point per operation.** If a mechanic truly requires two separate foreign partitions to independently validate and accept, ConjureDB doesn’t hide a slow distributed lock behind a single command—you model it explicitly as separate commands, like the collect step above.
+
+## Why I’m building this
+
+Unity once democratized rendering, physics, and the rest of the engine: small teams stopped writing their own and started making games. I want to do the same for meta-gameplay.
+
+Economies, offline play, LiveOps, and social features are still built by hand, studio by studio, and the big players have whole departments for it. I’m building ConjureDB so a small team can skip that routine, spend its time on what makes the game interesting, and still compete with studios many times its size.
+
+ConjureDB is still months away from a public release. Next up: load testing, and rebuilding several complete mid-core game loops (clans, auctions, offline progression, leaderboards) from scratch to see where the abstractions bend or break. More on the rest of the platform at [https://conjuredb.com/](https://conjuredb.com/)
+
+This is the first post in a series on how ConjureDB works. The next one covers offline play and how the server replays it.
+
+I’d love to hear from other backend and gameplay leads: **how do you handle cross-entity economy mutations (clans, auctions, P2P trades) in production today—and what’s the nastiest dupe bug you’ve ever had to hunt down?**
+
+*Originally published on [LinkedIn](https://www.linkedin.com/pulse/borrow-checker-game-economies-catching-dupe-bugs-compile-pavlov-ntrsf/).*

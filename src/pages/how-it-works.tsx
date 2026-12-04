@@ -12,15 +12,14 @@ import styles from './marketing.module.css';
 
 function Header(): ReactNode {
   return (
-    <header className={styles.pageHead}>
+    <header className={`${styles.pageHead} ${styles.engineeringHead}`}>
       <div className="container">
-        <span className="cdb-kicker">How it works</span>
-        <h1 className={styles.pageTitle}>A closed world, compiled.</h1>
+        <span className="cdb-kicker">Engineering / Compiler</span>
+        <h1 className={styles.pageTitle}>Inside the Conjure compiler.</h1>
         <p className={styles.pageLead}>
-          A game knows every state, command and question before it ships. Conjure treats that as a
-          contract: everything a runtime would otherwise do on the device or on the server happens
-          once, at build time — and what comes out is deterministic enough to run in two places and
-          agree.
+          See how a gameplay schema becomes C#, how the optimizer chooses a query plan, and how
+          generated maintainers keep reactive views up to date. For runtime responsibilities and
+          development status, see <Link to="/platform">Platform</Link>.
         </p>
       </div>
     </header>
@@ -35,9 +34,8 @@ function Declarative(): ReactNode {
         <h2 className="cdb-h2">You say what. The compiler decides how.</h2>
         <p className="cdb-lead">
           Imperative code tells the machine the steps: loop, check, cache, invalidate, redraw.
-          Declarative code states the result you want and leaves the steps to a compiler that knows
-          your whole game. The difference is not style — it is who owns the hard decisions, and
-          whether a change costs one line or four files.
+          Declarative code states the result. The compiler chooses an execution plan using the
+          declared schema, queries and indexes.
         </p>
         <DeclarativeVsImperative />
       </div>
@@ -61,15 +59,16 @@ function OneCommand(): ReactNode {
     <section id="determinism" className="cdb-section cdb-surface">
       <div className="container">
         <span className="cdb-kicker">Same code, both sides</span>
-        <h2 className="cdb-h2">One command. Two places. One answer.</h2>
+        <h2 className="cdb-h2">Same command, same result with the same inputs.</h2>
         <p className="cdb-lead">
-          The command you declare is compiled once. The device runs it to move the game forward;
-          the server runs the very same code to check. Here is BuyItem(sword) doing both.
+          This example starts both runtimes from the same verified state and runs the same compiled
+          BuyItem(sword) command with matching inputs.
         </p>
         <TwoPlaces id="replay" />
         <p className={styles.visualCaption}>
-          Not a protocol. Not a second implementation. The same compiled command, with a fixed math
-          library and a seeded random, so both sides can only reach the same state.
+          Matching inputs produce matching results for a deterministic command. That does not make
+          the client authoritative: the server can reject an invalid journal.{' '}
+          <Link to="/demos#replay">See the rejection case →</Link>
         </p>
       </div>
     </section>
@@ -83,8 +82,8 @@ function InsideCompiler(): ReactNode {
         <span className="cdb-kicker">Inside the compiler</span>
         <h2 className="cdb-h2">Five stages, all at build time</h2>
         <p className="cdb-lead">
-          Nothing on this path runs on the player's device. The output is plain C# (or a
-          portable artifact) — there is no query parser on the hot path.
+          These five stages run at build time. The compiler emits C# or a portable artifact; the
+          generated code runs during play without re-parsing or planning those queries.
         </p>
         <BuildPipeline />
       </div>
@@ -157,15 +156,15 @@ function Ivm(): ReactNode {
 const LIMITS: {title: string; body: string}[] = [
   {
     title: 'Queries nobody declared',
-    body: "Designers cannot type new queries that run on players' devices. Changes after the build ship as compiled artifacts through the liveops lane, verified like everything else.",
+    body: "The core workflow defines and compiles game rules at build time. LiveOps and post-release authoring are outside the current product focus.",
   },
   {
     title: 'Many writers on one state',
-    body: 'Each piece of state has one owner and one writer. Shared state such as clans and leaderboards gets its own owner on the server; there is no multi-writer contention to resolve.',
+    body: 'Each piece of state has one owner and one writer. A clan’s treasury and a player’s purse have separate owners; supported changes across them require server coordination.',
   },
   {
     title: 'Rendering and feel',
-    body: 'Conjure is the logic and the data. Unity still draws the frame, plays the sound and reads the touch.',
+    body: 'Conjure handles game rules and state. Your game engine still handles rendering, sound and input.',
   },
   {
     title: 'A schema to maintain',
@@ -223,16 +222,16 @@ export default function HowItWorks(): ReactNode {
   ['declarative', 'closed-world', 'compiler', 'determinism', 'ivm'].forEach((id) => brokenLinks.collectAnchor(id));
   return (
     <Layout
-      title="How Conjure works — a closed world, compiled"
-      description="A game knows every state, command and question before it ships. Conjure compiles that closed world at build time into deterministic C#, so the same command runs on the device and on the server and both reach the same state.">
+      title="Compiler | How Conjure generates gameplay code"
+      description="The stages of the Conjure compiler, inspectable query plans, incremental view maintenance and deterministic commands.">
       <Header />
       <main>
-        <Declarative />
-        <Chain />
-        <OneCommand />
         <InsideCompiler />
+        <Chain />
         <Optimizer />
         <Ivm />
+        <Declarative />
+        <OneCommand />
         <Limits />
         <NoMagic />
       </main>

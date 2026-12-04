@@ -3,7 +3,6 @@ import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import {A, CodeCap, CodeWindow, F, K, N, T, V, type CodeTab} from '@site/src/components/CodeWindow';
 import MonolithVsSlices from '@site/src/components/MonolithVsSlices';
-import StatusBadge, {type Status} from '@site/src/components/StatusBadge';
 import styles from './marketing.module.css';
 
 // Architecture: vertical slices in a game client. Snippets follow
@@ -12,17 +11,14 @@ import styles from './marketing.module.css';
 
 function Header(): ReactNode {
   return (
-    <header className={styles.pageHead}>
+    <header className={`${styles.pageHead} ${styles.engineeringHead}`}>
       <div className="container">
-        <span className="cdb-kicker">Architecture</span>
-        <h1 className={styles.pageTitle}>Vertical slices, finally possible in a game client.</h1>
+        <span className="cdb-kicker">Engineering / Feature modules</span>
+        <h1 className={styles.pageTitle}>Organize the game by feature.</h1>
         <p className={styles.pageLead}>
-          You have written the shop three times. Not because the rules changed — because in every
-          project the shop was wired into that project&apos;s managers, save format and events, and
-          nothing could be lifted out. A vertical slice — a feature folder — is the opposite:
-          everything one feature needs, kept together, with the rest of the game reaching it only
-          through declared references. Conjure makes that possible in a game client because a
-          feature&apos;s state and rules live in one schema module.
+          A feature module keeps its tables, commands and queries together. Follow a battle
+          pass from schema to UI binding and see what can travel to another game, and what
+          still needs to be adapted.
         </p>
       </div>
     </header>
@@ -158,7 +154,7 @@ function Contents(): ReactNode {
   );
 }
 
-type Card = {title: string; body: string; status?: Status};
+type Card = {title: string; body: string};
 
 const RULES: Card[] = [
   {
@@ -174,9 +170,8 @@ const RULES: Card[] = [
     body: "A UI view subscribes to the module's view model. No presenter knows about other features' events.",
   },
   {
-    title: 'The same slice runs on the server',
-    body: "Commands are deterministic, so the module's logic is the server's logic too.",
-    status: 'prototype',
+    title: 'Share eligible commands, not every responsibility',
+    body: 'Client and server can use the same generated gameplay rules for eligible commands. A module is a code boundary, not a cluster partition or a promise that every command runs offline.',
   },
 ];
 
@@ -187,7 +182,6 @@ function CardGrid({cards}: {cards: Card[]}): ReactNode {
         <div className="cdb-card" key={c.title}>
           <div className={styles.cardHead}>
             <h3>{c.title}</h3>
-            {c.status && <StatusBadge status={c.status} />}
           </div>
           <p>{c.body}</p>
         </div>
@@ -289,8 +283,8 @@ function Closing(): ReactNode {
 export default function Architecture(): ReactNode {
   return (
     <Layout
-      title="Architecture — vertical slices in a game client"
-      description="When a feature's state, rules and UI view are declared in one schema module, it becomes a vertical slice you can add, delete or carry to the next game — data, logic, UI view and server behaviour in one folder.">
+      title="Feature modules | Organize Conjure by feature"
+      description="How Conjure organizes a game feature’s tables, commands and queries in a schema module, with a battle pass example.">
       <Header />
       <main>
         <Shapes />

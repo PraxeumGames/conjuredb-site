@@ -1,141 +1,157 @@
-/* Platform page: status legend, part cards grouped by area. */
+.hero, .layers, .evidence, .scope { padding-block: clamp(2.6rem, 6vw, 5rem); }
+.hero {
+  border-bottom: 1px solid var(--cdb-line);
+  background:
+    radial-gradient(52rem 29rem at 80% 6%, color-mix(in srgb, var(--ifm-color-primary) 10%, transparent), transparent 68%),
+    radial-gradient(36rem 22rem at 0% 6%, var(--cdb-server-soft), transparent 65%);
+}
+.heroGrid, .evidenceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .94fr);
+  gap: clamp(1.7rem, 5vw, 4.7rem);
+  align-items: center;
+}
+.hero h1, .sectionHead h2, .evidenceCopy h2 {
+  margin: .55rem 0 1rem;
+  color: var(--cdb-ink);
+  line-height: 1.04;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.hero h1 { font-size: clamp(2.5rem, 5.35vw, 4.65rem); }
+.hero p, .sectionHead p, .evidenceCopy p { margin: 0; color: var(--cdb-muted); font-size: var(--fs-lg); line-height: 1.57; }
+.hero p { max-width: 46ch; }
+.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.55rem; }
+.heroStatus { display: flex; gap: .55rem; align-items: baseline; margin-top: 1rem; color: var(--cdb-muted); font-size: var(--fs-sm); }
+.heroStatus span, .runHeader > span:first-child { flex: 0 0 .4rem; width: .4rem; height: .4rem; border-radius: 50%; background: var(--ifm-color-primary); }
 
-.legend {
-  list-style: none;
-  margin: 1.8rem 0 0;
+.runtime {
+  margin: 0;
+  min-width: 0;
+  padding: clamp(.85rem, 2.4vw, 1.7rem);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--cdb-line);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 25px, color-mix(in srgb, var(--cdb-muted) 9%, transparent) 25px 26px),
+    var(--ifm-background-color);
+  box-shadow: 0 20px 56px rgb(0 0 0 / 14%);
+}
+.mapHeader, .schemaNode span, .runtimeNode span, .syncLink span, .branch, .layerIdentity > span, .layerDetail > span, .runHeader {
+  font: var(--fs-xs) var(--cdb-mono);
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.mapHeader { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; color: var(--cdb-muted); padding-bottom: .85rem; border-bottom: 1px solid var(--cdb-line); }
+.mapHeader span:first-child, .schemaNode span { color: var(--ifm-color-primary); }
+.schemaNode, .runtimeNode, .syncLink {
+  min-width: 0;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  padding: .7rem .8rem;
+  background: var(--cdb-surface);
+}
+.schemaNode { width: min(100%, 14.5rem); margin: 1rem auto 0; text-align: center; }
+.schemaNode strong, .runtimeNode strong, .syncLink strong { display: block; color: var(--cdb-ink); line-height: 1.25; }
+.schemaNode strong, .runtimeNode strong { margin: .28rem 0 .12rem; }
+.schemaNode small, .runtimeNode small { display: block; color: var(--cdb-muted); line-height: 1.4; }
+.branch {
+  position: relative; margin-inline: auto; display: grid; place-items: center; height: 2.75rem;
+  color: var(--cdb-muted); isolation: isolate; text-align: center;
+}
+.branch::after { content: ''; position: absolute; z-index: -1; height: 100%; width: 1px; background: var(--cdb-line); }
+.branch span { padding: .16rem .45rem; background: var(--ifm-background-color); }
+.runtimeLinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.runtimeNode { border-top-color: color-mix(in srgb, var(--ifm-color-primary) 54%, var(--cdb-line)); }
+.runtimeNode span { color: var(--ifm-color-primary); }
+.runtimeNode:nth-child(2) { border-top-color: var(--cdb-server); }
+.runtimeNode:nth-child(2) span, .syncLink span { color: var(--cdb-server); }
+.runtimeNode:hover, .syncLink:hover { text-decoration: none; border-color: var(--ifm-color-primary); }
+.syncLink { grid-column: 1 / -1; display: flex; gap: .32rem .75rem; align-items: baseline; flex-wrap: wrap; border-style: dashed; }
+.syncLink strong { font-size: var(--fs-sm); }
+
+.sectionHead { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); gap: .7rem 2rem; align-items: end; margin-bottom: 1.7rem; }
+.sectionHead h2 { font-size: var(--fs-h2); margin-bottom: 0; }
+.sectionHead p { max-width: 46ch; }
+.layerList { border-top: 1px solid var(--cdb-line); }
+.layer {
+  display: grid;
+  grid-template-columns: minmax(0, .58fr) minmax(0, 1.29fr) minmax(0, .98fr);
+  gap: .8rem clamp(.8rem, 3.2vw, 2.6rem);
+  padding-block: clamp(1.1rem, 2.4vw, 1.8rem);
+  scroll-margin-top: 4.5rem;
+  border-bottom: 1px solid var(--cdb-line);
+}
+.layerIdentity { display: flex; gap: .6rem; align-items: baseline; }
+.layerIdentity > span, .layerDetail > span { color: var(--ifm-color-primary); }
+.layerIdentity strong, .layerIdentity small { display: block; }
+.layerIdentity strong { color: var(--cdb-ink); font-size: var(--fs-xl); line-height: 1.24; }
+.layerIdentity small { color: var(--cdb-muted); margin-top: .16rem; }
+.layerCopy h3 { margin: 0 0 .42rem; color: var(--cdb-ink); font-size: var(--fs-xl); letter-spacing: -.02em; }
+.layerCopy p, .layerDetail p { margin: 0; color: var(--cdb-muted); line-height: 1.57; }
+.layerDetail p { margin: .35rem 0 .45rem; font-size: var(--fs-sm); }
+.layerDetail a { display: block; width: fit-content; margin-top: .26rem; font-size: var(--fs-sm); font-weight: 650; }
+
+.evidence {
+  border-block: 1px solid var(--cdb-line);
+  scroll-margin-top: 4rem;
+  background: radial-gradient(42rem 25rem at 75% 14%, var(--cdb-server-soft), transparent 80%), var(--cdb-surface);
+}
+.evidenceGrid { grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); }
+.evidenceCopy h2 { font-size: var(--fs-h2); }
+.evidenceCopy a { margin-top: 1.15rem; }
+.run { overflow: hidden; min-width: 0; border: 1px solid var(--cdb-line); border-radius: var(--r-lg); background: var(--ifm-background-color); }
+.runHeader, .runNote { padding: .85rem 1.15rem; color: var(--cdb-muted); background: var(--cdb-surface); }
+.runHeader { display: flex; gap: .65rem; align-items: center; }
+.runHeader > span:first-child { background: var(--cdb-server); }
+.run dl, .runNote { margin: 0; }
+.run dl div { padding: .82rem 1.15rem; border-top: 1px solid var(--cdb-line); }
+.run dt, .scopeList dt { color: var(--cdb-ink); font-weight: 700; }
+.run dd, .scopeList dd { margin: .24rem 0 0; color: var(--cdb-muted); }
+.runNote { border-top: 1px solid var(--cdb-line); font-size: var(--fs-sm); }
+.scope { scroll-margin-top: 4rem; }
+.scopeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-block: 1px solid var(--cdb-line); }
+.scopeList > div { padding: 1rem clamp(.75rem, 2vw, 1.35rem); }
+.scopeList > div:first-child { padding-inline-start: 0; }
+.scopeList > div + div { border-inline-start: 1px solid var(--cdb-line); }
+@media (max-width: 900px) {
+  .heroGrid, .sectionHead, .evidenceGrid { grid-template-columns: minmax(0, 1fr); }
+  .runtime { max-width: 37rem; width: 100%; }
+}
+@media (max-width: 680px) {
+  .layer, .scopeList { grid-template-columns: minmax(0, 1fr); }
+  .scopeList > div { padding-inline: 0; }
+  .scopeList > div + div { border-inline-start: 0; border-top: 1px solid var(--cdb-line); }
+}
+
+.buildFlow {
+  padding: clamp(2.5rem, 5vw, 4.1rem) 0;
+  scroll-margin-top: 4rem;
+  background: var(--cdb-surface);
+  border-bottom: 1px solid var(--cdb-line);
+}
+.buildSteps {
+  margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem 2rem;
-  max-width: 52rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--cdb-line);
+  list-style: none;
 }
-.legend li {
-  display: grid;
-  grid-template-columns: 10.5rem 1fr;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: var(--fs-sm);
-  line-height: 1.4;
-  color: var(--cdb-muted);
-}
-.legend li > :first-child {
-  justify-self: start;
-}
-@media (max-width: 996px) {
-  .legend {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 480px) {
-  .legend li {
-    grid-template-columns: 1fr;
-    gap: 0.35rem;
-  }
-}
-
-.partsSection {
-  padding-top: 3rem;
-}
-.partsSection > :global(.container) {
-  text-align: left;
-}
-
-.group {
-  margin-top: 3.5rem;
-}
-.groupTitle {
-  font-family: var(--ifm-heading-font-family);
-  font-size: var(--fs-h2);
-  letter-spacing: -0.02em;
-  font-weight: 600;
-  margin: 0 0 1.1rem;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem;
-}
-@media (max-width: 996px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.part {
+.buildStep { min-width: 0; margin: 0; padding: 1rem clamp(.8rem, 2.2vw, 1.55rem); }
+.buildSteps > .buildStep + .buildStep { margin-top: 0; border-inline-start: 1px solid var(--cdb-line); }
+.buildLabel {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  scroll-margin-top: 5.5rem;
-}
-.part:target {
-  border-color: var(--ifm-color-primary);
-}
-.partHead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.8rem 1rem;
-  flex-wrap: wrap;
-}
-.part .partHead h3 {
-  margin: 0;
-}
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.4rem;
-  min-width: 0;
-  max-width: 100%;
-}
-/* A long badge note may wrap on phones rather than push the card wider. */
-.badges > * {
-  white-space: normal;
-  line-height: 1.3;
-}
-
-.whatsInLabel {
-  display: block;
-  font-family: var(--cdb-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.12em;
-  color: var(--cdb-muted);
-  margin-bottom: 0.45rem;
-}
-.whatsIn ul {
-  margin: 0;
-  padding-left: 1.1rem;
-  font-size: var(--fs-md);
-  line-height: 1.55;
-  color: var(--cdb-ink);
-}
-.whatsIn li::marker {
+  gap: .55rem;
+  align-items: baseline;
   color: var(--ifm-color-primary);
+  font: var(--fs-xs) var(--cdb-mono);
+  letter-spacing: .075em;
+  text-transform: uppercase;
 }
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.2rem;
-  margin-top: auto;
-  font-size: var(--fs-md);
-}
-
-.cta {
-  display: flex;
-  justify-content: center;
-  gap: 0.9rem;
-  flex-wrap: wrap;
-}
-
-@media (max-width: 480px) {
-  .badges {
-    justify-content: flex-start;
-  }
-}
-
-/* An odd last card spans the row instead of sitting alone in a column. */
-.grid > .part:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+.buildLabel span { color: var(--cdb-muted); }
+.buildStep h3 { margin: .55rem 0 .4rem; color: var(--cdb-ink); font-size: var(--fs-xl); }
+.buildStep p { margin: 0; color: var(--cdb-muted); line-height: 1.55; }
+@media (max-width: 700px) {
+  .buildSteps { grid-template-columns: minmax(0, 1fr); }
+  .buildSteps > .buildStep + .buildStep { border-inline-start: 0; border-top: 1px solid var(--cdb-line); }
 }

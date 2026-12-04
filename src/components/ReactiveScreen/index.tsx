@@ -1,6 +1,7 @@
 import {useState, type ReactNode} from 'react';
 import clsx from 'clsx';
 import {DEVICE_STATUS_H, DeviceFrame} from '@site/src/components/Glyphs';
+import GameItemArt, {type ItemKind} from '@site/src/components/GameItemArt';
 import {C, CodeWindow, F, K, T, V, type CodeTab} from '@site/src/components/CodeWindow';
 import DemoStage, {CompilerNotes, type DemoStep} from '@site/src/components/DemoStage';
 import styles from './styles.module.css';
@@ -12,19 +13,19 @@ import styles from './styles.module.css';
 // third event its handlers run in the wrong order and leave a stale row.
 
 type Mode = 'reactive' | 'wired';
-type Row = {name: string; price: number | null; owned: boolean};
+type Row = {kind: ItemKind; name: string; price: number | null; owned: boolean};
 
 const START_GOLD = 220;
 const BASE: Row[] = [
-  {name: 'Sword', price: 350, owned: false},
-  {name: 'Shield', price: 180, owned: true},
-  {name: 'Potion', price: 120, owned: false},
-  {name: 'Mega potion', price: 480, owned: false},
-  {name: 'Bow', price: 300, owned: true},
-  {name: 'Whetstone', price: null, owned: false}, // unlocks with a sword
+  {kind: 'sword', name: 'Sword', price: 350, owned: false},
+  {kind: 'shield', name: 'Shield', price: 180, owned: true},
+  {kind: 'potion', name: 'Potion', price: 120, owned: false},
+  {kind: 'mega', name: 'Mega potion', price: 480, owned: false},
+  {kind: 'bow', name: 'Bow', price: 300, owned: true},
+  {kind: 'stone', name: 'Whetstone', price: null, owned: false}, // unlocks with a sword
 ];
 
-const EVENTS = ['server grants +200 gold', 'liveops: potions −50 %', 'player buys sword'];
+const EVENTS = ['server grants +200 gold', 'potion prices drop by 50%', 'player buys sword'];
 
 // What SubscribeChanged delivers for each event: per-row deltas
 // (ReactiveChangeAction.Add / Remove / Replace), not the cause.
@@ -242,7 +243,7 @@ function Stage({applied, wired, run}: {applied: number; wired: boolean; run: num
         viewBox="0 0 270 380"
         role="img"
         style={{fontSize: 15}}
-        aria-label={`Shop UI view: gold ${now.gold}. ${now.rows.map((r) => `${r.name} ${r.owned ? 'owned' : r.price ?? 'locked'}`).join(', ')}.`}>
+        aria-label={`Shop UI view: gold ${now.gold}. ${now.rows.map((r, i) => `${r.name} ${r.owned ? 'owned' : stale && i === STALE_ROW ? 'stale and incorrectly locked' : r.price ?? 'locked'}`).join(', ')}.`}>
         {/* OnChanged web from every row to the presenter beside the device (hand-wired) */}
         <g className={styles.web}>
           {BASE.map((_, i) => (
@@ -251,10 +252,10 @@ function Stage({applied, wired, run}: {applied: number; wired: boolean; run: num
         </g>
         <DeviceFrame x={1} y={1} width={220} height={378}>
           <text className={styles.goldLabel} x={16} y={DEVICE_STATUS_H + 22}>
-            gold
+            SHOP
           </text>
-          <text className={styles.gold} x={58} y={DEVICE_STATUS_H + 22}>
-            {now.gold.toLocaleString('en-US')}
+          <text className={styles.gold} x={202} y={DEVICE_STATUS_H + 22} textAnchor="end">
+            {now.gold.toLocaleString('en-US')} G
           </text>
           {now.rows.map((r, i) => {
             const y = ROWS_TOP + i * ROW_H;
@@ -263,22 +264,23 @@ function Stage({applied, wired, run}: {applied: number; wired: boolean; run: num
             const affordable = !r.owned && price !== null && price <= now.gold;
             return (
               <g key={r.name} transform={`translate(10 ${y - 12})`}>
+                <rect
+                  className={clsx(styles.shopRow, !wired && touched.includes(i) && styles.changedRow, showStale && styles.staleRow)}
+                  width={200} height={ROW_H - 6} rx={6}
+                />
                 {flashed.includes(i) && (
                   <rect key={`${wired}-${applied}-${run}`} className={clsx(styles.flash, wired && styles.flashRed)} width={200} height={ROW_H - 6} rx={6} />
                 )}
-                <text className={clsx(styles.name, !r.owned && !affordable && styles.dim)} x={8} y={22}>
-                  {r.name}
+                <rect className={styles.itemTile} x={6} y={5} width={30} height={30} rx={5} />
+                <GameItemArt kind={r.kind} transform="translate(7 6)" />
+                <text className={styles.name} x={43} y={17}>{r.name}</text>
+                <text className={clsx(styles.itemStatus, showStale && styles.staleText)} x={43} y={31}>
+                  {r.owned ? 'In inventory' : showStale ? 'Stale offer' : price === null ? 'Locked' : affordable ? 'Available' : 'Not enough gold'}
                 </text>
                 {r.owned && (
                   <g transform="translate(116 8)">
                     <rect className={styles.tag} width={56} height={20} rx={10} />
                     <text className={styles.tagText} x={28} y={14.5} textAnchor="middle">owned</text>
-                  </g>
-                )}
-                {showStale && (
-                  <g transform="translate(110 8)">
-                    <rect className={styles.staleTag} width={52} height={20} rx={10} />
-                    <text className={styles.staleText} x={26} y={14.5} textAnchor="middle">stale</text>
                   </g>
                 )}
                 {!r.owned && (

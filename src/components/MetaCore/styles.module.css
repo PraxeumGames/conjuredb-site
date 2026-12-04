@@ -155,3 +155,46 @@
     stroke-opacity: 0.8;
   }
 }
+
+.inventoryRow { fill: var(--cdb-surface-2); stroke: var(--cdb-line); }
+.equippedRow {
+  fill: color-mix(in srgb, var(--ifm-color-primary) 12%, var(--cdb-surface));
+  stroke: color-mix(in srgb, var(--ifm-color-primary) 55%, var(--cdb-line));
+}
+.item { font-size: .9em; }
+.inventoryLabel, .fieldTitle, .fieldLoadout {
+  font: .65em var(--cdb-mono);
+  letter-spacing: .045em;
+}
+.inventoryLabel { fill: var(--ifm-color-primary); }
+.terrain { opacity: .8; border-radius: 9px; }
+.fieldTitle, .fieldLoadout { fill: #e6e5df; }
+.fieldLoadout { fill: #edc887; font-weight: 700; font-size: .78em; }
+.fieldRule { stroke: #b6c8cb; stroke-opacity: .3; }
+.unit, .unitB { opacity: .5; }
+.hit {
+  fill: none;
+  stroke: #efc577;
+  stroke-width: 2;
+  stroke-linecap: round;
+  animation: mc-hit 500ms var(--ease) both;
+}
+@keyframes mc-hit { from { opacity: .2; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+.controller { transition: transform 620ms var(--ease); }
+.approachTrail { fill: none; stroke: #b6c4c9; stroke-opacity: .55; stroke-dasharray: 2 4; }
+.collider { fill: none; stroke: #d3e2e4; stroke-opacity: .45; stroke-dasharray: 2 3; }
+.colliderHit { stroke: #efc577; stroke-opacity: 1; stroke-dasharray: none; }
+.orbHalo { fill: #c99e56; opacity: .21; }
+.orb { fill: #ebbd6c; stroke: #ffe2a0; stroke-width: 1.3; }
+[data-orb='spent'] { opacity: .22; }
+.contactFlash { fill: none; stroke: #ffda92; stroke-width: 1.8; stroke-linecap: round; }
+.eventChip {
+  fill: var(--cdb-surface-2);
+  stroke: var(--ifm-color-primary);
+  stroke-opacity: .64;
+}
+.eventChipLabel, .eventChipStatus { font-family: var(--cdb-mono); }
+.eventChipLabel { fill: var(--ifm-color-primary); font-size: .83em; }
+.eventChipStatus { fill: var(--cdb-muted); font-size: .61em; }
+@media (prefers-reduced-motion: reduce) { .controller { transition: none; } }

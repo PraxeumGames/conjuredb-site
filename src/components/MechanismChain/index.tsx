@@ -39,7 +39,7 @@ const BEATS: Beat[] = [
     n: '01',
     id: 'closed-world',
     title: 'Closed world',
-    body: 'You declare the whole game: state, commands, the questions your UI views ask, modules, frame rules. There is no query the compiler has not seen and no command it has not typed.',
+    body: 'You declare the state, commands, UI queries and frame rules that Conjure will compile.',
     glyph: BRACKETS,
   },
   {
@@ -53,14 +53,14 @@ const BEATS: Beat[] = [
     n: '03',
     id: 'determinism',
     title: 'Determinism',
-    body: 'Commands are pure transitions over declared state: a fixed-point math library (Fixed64) instead of floats, seeded random declared in the schema, a single writer per state owner. Same inputs, same state — on x86-64, ARM64 and IL2CPP.',
+    body: 'Eligible commands can be re-executed with the same inputs. That includes the starting state and any declared deterministic sources such as seeded randomness.',
     glyph: EQUALS,
   },
   {
     n: '04',
     id: 'replay',
     title: 'Replay',
-    body: 'So the same generated command can run on the device and in a per-player grain. The device applies it immediately and journals it; the server replays the journal and compares the state. That is the whole trust model.',
+    body: 'The device journals eligible actions. The server replays them from authoritative state, verifies the result and can reject an invalid journal.',
     glyph: CHECK,
   },
 ];
