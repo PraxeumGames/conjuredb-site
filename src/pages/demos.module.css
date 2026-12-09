@@ -1,0 +1,66 @@
+.exampleList {
+  display: grid;
+  gap: clamp(1.2rem, 2.6vw, 2.25rem);
+  max-width: 69rem;
+  margin-inline: auto;
+}
+
+.example {
+  min-width: 0;
+  padding: clamp(1rem, 2.6vw, 2rem);
+}
+
+.exampleHeader {
+  display: grid;
+  align-items: start;
+  gap: 0.85rem clamp(1rem, 4vw, 3.5rem);
+  margin-bottom: 1.4rem;
+}
+
+.exampleHeader h3 {
+  margin: 0.45rem 0;
+  font-size: clamp(1.35rem, 2.7vw, 2.15rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.exampleHeader p {
+  margin: 0;
+}
+
+.exampleHeader a {
+  font-size: var(--fs-sm);
+}
+
+.exampleNumber {
+  color: var(--ifm-color-primary);
+  font: var(--fs-xs) var(--cdb-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 820px) {
+  .exampleHeader {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+
+  .exampleHeader p {
+    padding-top: 1.3rem;
+  }
+}
+
+.demoLead { max-width: 47rem; margin-bottom: 1.65rem; }
+.demoLead p { margin: 0.6rem 0 0; color: var(--cdb-muted); }
+.exampleHeader { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.exampleHeader p { padding-top: 0; max-width: 66ch; }
+.exampleHeader nav { display: flex; flex-wrap: wrap; gap: 0.45rem 1.25rem; }
+.example { scroll-margin-top: 5rem; }
+
+.catalog { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .55rem; margin-top: 1.5rem; }
+.catalogItem { position: relative; display: grid; align-content: center; gap: .2rem; min-width: 0; padding: .68rem 1.4rem .68rem .72rem; color: var(--cdb-ink); border: 1px solid var(--cdb-line); border-radius: .45rem; background: var(--cdb-surface); }
+.catalogItem:hover, .catalogItem:focus-visible { color: var(--ifm-color-primary); border-color: currentColor; text-decoration: none; }
+.catalogItem strong { line-height: 1.25; }
+.catalogItem small { color: var(--cdb-muted); font: var(--fs-xs) var(--cdb-mono); }
+.catalogItem span { position: absolute; right: .5rem; top: .55rem; color: var(--ifm-color-primary); }
+@media (max-width: 950px) { .catalog { grid-template-columns: repeat(2,minmax(0,1fr)); } }

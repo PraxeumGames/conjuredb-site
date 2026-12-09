@@ -23,29 +23,29 @@ const PHASE_CLASS: Record<Phase, string | undefined> = {
 };
 
 const NARRATION: Record<Phase, string> = {
-  tangle: 'Today a game is two programs — the client and the server — wired to each other by hand, and every feature is written twice.',
-  schema: 'With Conjure you write one file: the state, the commands and the questions your UI views ask.',
-  generated: 'The compiler builds both sides from it — the client and the server-side logic — and the server replays what the client did.',
+  tangle: 'A client and a server have different responsibilities. When they share a game rule, teams often implement the rule and wire up the two sides by hand.',
+  schema: 'With Conjure, describe game state, commands and queries in one schema.',
+  generated: 'The compiler emits C# for the client and server. An Orleans backend replays eligible client actions to verify them.',
 };
 
 const STEPS: {key: Phase; n: string; label: string; alt?: boolean; live?: string}[] = [
-  {key: 'tangle', n: '01', label: 'two programs today', alt: true},
+  {key: 'tangle', n: '01', label: 'wired by hand', alt: true},
   {key: 'schema', n: '02', label: 'you write this'},
   {
     key: 'generated',
     n: '03',
     label: 'builds both sides',
-    live: 'builds both sides — the compiler emits the client and the server-side logic; the backend and liveops runtime host it',
+    live: 'builds both sides — the compiler emits C# for the client and the Orleans backend',
   },
 ]
 
 const ARIA: Record<Phase, string> = {
   tangle:
-    'Two programs today: client scripts (ShopPresenter, InventoryMgr, QuestSystem, an OnChanged bus) and server code (PlayerController API, DTOs and protocol, save migrations, an admin panel, an analytics SDK), wired to each other across the network.',
+    'Two programs today: client scripts (ShopPresenter, InventoryMgr, QuestSystem, an OnChanged bus) and server code (PlayerController API, DTOs and protocol, save migrations, a retry queue and sync handlers), wired to each other across the network.',
   schema:
-    'You write this: one game.conjure file with a Shop module (an Offer table, a Buy command and an Offers reactive query) and a BattlePass module.',
+    'You write this: one game.conjure file with a Shop module (an Offer table, a Buy command and an Offers reactive query) and an Inventory module.',
   generated:
-    'Builds both sides: the compiler emits the client and the server-side logic; the backend and liveops runtime host it. Shown: the client (UI views, frame, local state), the server (player, config, shared state), a replay verifier, liveops and modules. Player commands stream from client to server and are verified by replay.',
+    'Builds both sides: the compiler generates C# for a client runtime and a self-hosted Orleans backend. The action journal records eligible client actions for server verification. On the backend, players and shared state have separate owners.',
 };
 
 // Indices 0–3 are client scripts, 4–8 server code.
@@ -57,8 +57,8 @@ const SCRIPTS = [
   'PlayerController API',
   'DTOs + protocol',
   'Save migrations',
-  'Admin panel',
-  'Analytics SDK',
+  'Retry queue',
+  'Sync handlers',
 ];
 const BUS = 3; // the event bus is drawn as a pill
 
@@ -95,10 +95,10 @@ const WIRES: {a: number; b: number; bend: number; w: number; signal?: boolean}[]
 type Tone = 'client' | 'server' | 'gold';
 const OUTPUTS: {title: string; sub: string; tone: Tone; small?: boolean}[] = [
   {title: 'Client', sub: 'UI views · frame · local state', tone: 'client'},
-  {title: 'Server', sub: 'player · config · shared state', tone: 'server'},
+  {title: 'Server', sub: 'player state · shared state', tone: 'server'},
   {title: 'Replay verifier', sub: 'actions in, verdict out', tone: 'gold'},
-  {title: 'Liveops', sub: 'rules without a release', tone: 'gold', small: true},
-  {title: 'Modules', sub: 'battle pass · store · inventory', tone: 'gold', small: true},
+  {title: 'Action journal', sub: 'local actions · sync', tone: 'gold', small: true},
+  {title: 'Generated C#', sub: 'commands · queries', tone: 'gold', small: true},
 ];
 
 // `indent` is in characters (mono), so a module body can sit inside its braces.
@@ -108,7 +108,7 @@ const CARD_LINES: {indent: number; line: ReactNode}[] = [
   {indent: 2, line: <><tspan className={styles.kw}>command</tspan> Buy(…)</>},
   {indent: 2, line: <><tspan className={styles.kw}>reactive query</tspan> Offers</>},
   {indent: 0, line: <>{'}'}</>},
-  {indent: 0, line: <><tspan className={styles.kw}>module</tspan> BattlePass {'{ … }'}</>},
+  {indent: 0, line: <><tspan className={styles.kw}>module</tspan> Inventory {'{ … }'}</>},
 ];
 
 const MARKERS = 4; // actions in flight on the client → server stream
@@ -149,10 +149,10 @@ const WIDE: Layout = {
   // Text in the drawing is ≥ 1em (≈ 11px at 1280 wide), so outputs carry two-line subtitles.
   outputs: [
     {at: [118, 192], w: 200, h: 84, sub: ['UI views · frame', 'local state']},
-    {at: [642, 192], w: 200, h: 84, sub: ['player · config', 'shared state']},
+    {at: [642, 192], w: 200, h: 84, sub: ['player state', 'shared state']},
     {at: [380, 358], w: 240, h: 62},
-    {at: [118, 366], w: 200, h: 72, sub: ['rules without', 'a release']},
-    {at: [642, 366], w: 200, h: 72, sub: ['battle pass ·', 'store · inventory']},
+    {at: [118, 366], w: 200, h: 72, sub: ['local actions', 'ready to sync']},
+    {at: [642, 366], w: 200, h: 72, sub: ['commands', 'queries']},
   ],
   stream: {d: 'M118 150 V58 H642 V150', start: [128, 58], travel: [504, 0], check: [0, -13], label: [380, 44]},
 };
@@ -177,10 +177,10 @@ const NARROW: Layout = {
   card: {cx: 190, cy: 214, w: 236, h: 208, line: 20},
   outputs: [
     {at: [190, 52], w: 236, h: 70, sub: ['UI views · frame', 'local state']},
-    {at: [190, 368], w: 236, h: 70, sub: ['player · config', 'shared state']},
+    {at: [190, 368], w: 236, h: 70, sub: ['player state', 'shared state']},
     {at: [190, 446], w: 236, h: 52},
-    {at: [100, 530], w: 168, h: 70, sub: ['rules without', 'a release']},
-    {at: [280, 530], w: 168, h: 70, sub: ['battle pass ·', 'store · inventory']},
+    {at: [100, 530], w: 168, h: 70, sub: ['local actions', 'ready to sync']},
+    {at: [280, 530], w: 168, h: 70, sub: ['commands', 'queries']},
   ],
   stream: {d: 'M72 52 H26 V368 H72', start: [26, 62], travel: [0, 296], check: [13, 4]},
 };
@@ -289,7 +289,7 @@ function Scene({layout, phase, className}: {layout: Layout; phase: Phase; classN
           <path className={styles.streamLine} d={stream.d} />
           {stream.label && (
             <text className={styles.streamLabel} x={stream.label[0]} y={stream.label[1]} textAnchor="middle">
-              actions → replayed on the server
+              eligible actions → verified on the server
             </text>
           )}
           {Array.from({length: MARKERS}, (_, i) => {

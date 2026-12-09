@@ -1,5 +1,6 @@
 // Renders the brand raster assets from vector sources:
 //   static/img/social-card.png  — 1200×630 Open Graph card
+//   static/img/article-borrow-checker.png — article Open Graph card
 //   static/img/favicon.ico      — 16/32/48 px, from static/img/favicon.svg
 // Text is converted to outlines with opentype.js (static @fontsource weights of
 // the site fonts), so rendering doesn't depend on fonts installed on the machine.
@@ -36,8 +37,10 @@ const H = 630;
 const X = 104;
 
 const [word] = textPath(grotesk, 'Conjure', X + 92, 300, 112, -0.02);
-const [line1, w1] = textPath(geist, 'One schema. ', X, 420, 50);
-const [line2] = textPath(geist, 'Client, server, liveops.', X + w1, 420, 50);
+const [line1] = textPath(geist, 'Game infrastructure for small studios', X, 420, 50);
+const [articleKicker] = textPath(geist, 'CONJURE / ENGINEERING', X, 150, 26, 0.08);
+const [articleLine1] = textPath(grotesk, 'A Borrow Checker', X, 300, 82, -0.02);
+const [articleLine2] = textPath(grotesk, 'for Game Economies', X, 390, 82, -0.02);
 
 const diamond = (cx, cy, s, fill) =>
   `<rect x="${cx - s / 2}" y="${cy - s / 2}" width="${s}" height="${s}" rx="${s * 0.18}" transform="rotate(45 ${cx} ${cy})" fill="${fill}"/>`;
@@ -58,11 +61,16 @@ const card = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"
   ${diamond(X + 34, 262, 46, C.gold)}
   <path d="${word}" fill="${C.ink}"/>
   <path d="${line1}" fill="${C.ink}" fill-opacity="0.9"/>
-  <path d="${line2}" fill="${C.gold}"/>
   <rect x="${X}" y="${H - 104}" width="${W - 2 * X}" height="1" fill="${C.line}"/>
 </svg>`;
 
 await sharp(Buffer.from(card)).png({compressionLevel: 9}).toFile('static/img/social-card.png');
+const articleCard = card
+  .replace(`  ${diamond(X + 34, 262, 46, C.gold)}`, `  ${diamond(W - X, 141, 34, C.gold)}`)
+  .replace(`<path d="${word}" fill="${C.ink}"/>`, `<path d="${articleKicker}" fill="${C.gold}"/><path d="${articleLine1}" fill="${C.ink}"/>`)
+  .replace(`<path d="${line1}" fill="${C.ink}" fill-opacity="0.9"/>`, `<path d="${articleLine2}" fill="${C.gold}"/>`);
+await sharp(Buffer.from(articleCard)).png({compressionLevel: 9}).toFile('static/img/article-borrow-checker.png');
+
 
 // favicon.ico with PNG-encoded entries (supported by every current browser).
 const svg = readFileSync('static/img/favicon.svg');
@@ -84,4 +92,4 @@ sizes.forEach((s, i) => {
   offset += pngs[i].length;
 });
 writeFileSync('static/img/favicon.ico', Buffer.concat([header, ...pngs]));
-console.log('wrote static/img/social-card.png and static/img/favicon.ico');
+console.log('wrote Conjure and article social cards, and favicon.ico');

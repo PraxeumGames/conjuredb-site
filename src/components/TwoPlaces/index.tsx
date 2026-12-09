@@ -109,7 +109,7 @@ export default function TwoPlaces({id}: {id?: string}): ReactNode {
     {
       id: 'same',
       label: 'identical state',
-      narration: 'Both land on the same state hash. That is what lets the server replay a journal and trust the result.',
+      narration: 'With the same starting state and inputs, both runs land on the same state hash. The server still makes the verification decision.',
     },
   ];
   return (

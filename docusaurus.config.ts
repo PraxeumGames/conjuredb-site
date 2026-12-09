@@ -6,7 +6,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'Conjure',
-  tagline: 'One schema. Client, server, liveops.',
+  tagline: 'Game infrastructure for small studios.',
   favicon: 'img/favicon.svg',
 
   // .ico fallback for browsers that don't take an SVG favicon.
@@ -53,7 +53,13 @@ const config: Config = {
           // No edit links: the source repo carries the internal codename, so we
           // do not expose it publicly.
         },
-        blog: false,
+        blog: {
+          path: 'articles',
+          routeBasePath: 'articles',
+          blogTitle: 'Conjure Engineering Articles',
+          blogDescription: 'Engineering notes on game economies, client/server synchronization and game infrastructure.',
+          blogSidebarCount: 0,
+        },
         theme: {
           customCss: './src/css/custom.css',
         },
@@ -72,16 +78,24 @@ const config: Config = {
       logo: {alt: 'Conjure', src: 'img/logo-light.svg', srcDark: 'img/logo.svg', width: 24, height: 24},
       items: [
         {to: '/platform', label: 'Platform', position: 'left'},
-        {to: '/how-it-works', label: 'How it works', position: 'left'},
-        {to: '/architecture', label: 'Architecture', position: 'left'},
-        {to: '/data-layer', label: 'Data layer', position: 'left'},
+        {to: '/demos', label: 'Demos', position: 'left'},
+        {to: '/articles', label: 'Articles', position: 'left'},
         {
           type: 'docSidebar',
           sidebarId: 'docsSidebar',
           position: 'left',
           label: 'Docs',
         },
-        {to: '/docs/examples/leaderboard', label: 'Examples', position: 'left'},
+        {
+          type: 'dropdown',
+          label: 'Engineering',
+          position: 'left',
+          items: [
+            {to: '/how-it-works', label: 'Compiler'},
+            {to: '/architecture', label: 'Feature modules'},
+            {to: '/data-layer', label: 'Data layer'},
+          ],
+        },
       ],
     },
     footer: {
@@ -91,7 +105,7 @@ const config: Config = {
           // Brand column: mark, wordmark and one line.
           items: [
             {
-              html: '<div class="cdb-footer-brand"><span class="cdb-footer-mark" aria-hidden="true"></span><span class="cdb-footer-word">Conjure</span><p>A compiled game platform for Unity &amp; .NET.</p></div>',
+              html: '<div class="cdb-footer-brand"><span class="cdb-footer-mark" aria-hidden="true"></span><span class="cdb-footer-word">Conjure</span><p>Game infrastructure for small studios, built on .NET.</p></div>',
             },
           ],
         },
@@ -99,9 +113,8 @@ const config: Config = {
           title: 'Product',
           items: [
             {label: 'Platform', to: '/platform'},
-            {label: 'How it works', to: '/how-it-works'},
-            {label: 'Architecture', to: '/architecture'},
-            {label: 'Data layer', to: '/data-layer'},
+            {label: 'Demos', to: '/demos'},
+            {label: 'Articles', to: '/articles'},
           ],
         },
         {
@@ -113,11 +126,18 @@ const config: Config = {
           ],
         },
         {
-          title: 'Learn',
+          title: 'Contact Mstislav',
           items: [
-            {label: 'Schema Language', to: '/docs/schema/schema-language'},
-            {label: 'Indexing', to: '/docs/schema/indexing'},
-            {label: 'Troubleshooting', to: '/docs/reference/troubleshooting'},
+            {label: 'mstislav@conjuredb.com', href: 'mailto:mstislav@conjuredb.com'},
+            {label: 'LinkedIn', href: 'https://www.linkedin.com/in/mstislav-pavlov/'},
+          ],
+        },
+        {
+          title: 'Engineering',
+          items: [
+            {label: 'Compiler', to: '/how-it-works'},
+            {label: 'Feature modules', to: '/architecture'},
+            {label: 'Data layer', to: '/data-layer'},
           ],
         },
       ],

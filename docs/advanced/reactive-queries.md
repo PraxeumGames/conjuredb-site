@@ -424,7 +424,7 @@ Each reactive query maintains or reuses:
 
 ---
 
-## ReactiveQuery<T> API Reference
+## `ReactiveQuery<T>` API Reference {#reactivequery-api-reference}
 
 ```csharp
 public class ReactiveQuery<T>

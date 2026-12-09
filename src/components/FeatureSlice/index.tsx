@@ -1,11 +1,12 @@
 import type {CSSProperties, ReactNode} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
-import {CodeWindow, F, K, T, V, type CodeTab} from '@site/src/components/CodeWindow';
+import {CodeWindow, F, K, T, type CodeTab} from '@site/src/components/CodeWindow';
 import DemoStage, {CompilerNotes, type DemoStep} from '@site/src/components/DemoStage';
 import {DEVICE_STATUS_H, DeviceFrame, ServerFrame} from '@site/src/components/Glyphs';
 import StatusBadge from '@site/src/components/StatusBadge';
 import styles from './styles.module.css';
+import {ASHEN_PASS_QUERY_TABS, ASHEN_PASS_UI_TABS} from './passSource';
 
 // "A feature is a schema, not a sprint", in the DemoStage shell: one module
 // declared, compiled into a UI view, a server command and liveops knobs,
@@ -48,19 +49,8 @@ const T_COMPILE = 0.6;
 const T_STRIP = [0.15, 0.55, 0.95];
 
 const PLAIN_TABS: CodeTab[] = [{name: 'battlepass.conjure', lang: 'schema', lines: LINES}];
-const VIEW_TABS: CodeTab[] = [
-  {
-    name: 'BattlePassView.cs',
-    lang: 'C#',
-    lines: [
-      <><K>var</K> track = context.<F>Track</F>(playerId: player.Id);</>,
-      <>passView.<F>Bind</F>(track.<V>Current</V>);</>,
-      <>track.<F>SubscribeChanged</F>(changes =&gt; passView.<F>Apply</F>(changes));</>,
-    ],
-  },
-];
 const COMPILER = [
-  'UI view model: Track, maintained by delta',
+  'Reactive query output: UIKit receives updated rows',
   'server command: ClaimTier, replayed and verified',
   'liveops knobs: season length · tier xp · rewards',
 ];
@@ -92,7 +82,7 @@ const STEPS: DemoStep[] = [
     holdMs: 7000,
     narration: (
       <>
-        Small, typed, closed: the compiler rejects what is wrong, so a draft from an assistant is safe to try.{' '}
+        The compiler checks types and declared constraints; a draft still needs review and tests.{' '}
         <Link to="/how-it-works#declarative">why declarative →</Link>
       </>
     ),
@@ -182,7 +172,7 @@ function Stage({index, live}: {index: number; live: boolean}): ReactNode {
             <figure className={clsx(styles.out, styles.outDevice, styles.a)} style={at(T_DEVICE)}>
               <PassScreen />
               <figcaption className={styles.mono}>
-                UI view binds the Track view model <Check t={T_DEVICE + 0.3} />
+                UI binds the reactive query <Check t={T_DEVICE + 0.3} />
               </figcaption>
             </figure>
             <div className={styles.outStack}>
@@ -246,7 +236,7 @@ function Stage({index, live}: {index: number; live: boolean}): ReactNode {
               {'\n'}{'}'}
             </pre>
             <p className={clsx(styles.compilerLine, styles.a)} style={at(T_COMPILE)}>
-              compiler: re-checked 3 joins · regenerated view model + server command · ok
+              Illustration: the compiler re-checks changed references
             </p>
           </div>
           <p className={styles.mono}>same module · 2 declarations changed · logic untouched</p>
@@ -261,13 +251,13 @@ function Stage({index, live}: {index: number; live: boolean}): ReactNode {
           <span className={styles.stripGlyph}>→</span>
         </span>
         <span className={clsx(styles.chip, styles.diff, styles.a)} style={at(T_STRIP[1])}>
-          +4 lines · module BattlePass
+          proposed change · module BattlePass
         </span>
         <span className={clsx(styles.stripArrow, styles.a)} style={at(T_STRIP[2] - 0.1)} aria-hidden="true">
           <span className={styles.stripGlyph}>→</span>
         </span>
         <span className={clsx(styles.chip, styles.verdict, styles.a)} style={at(T_STRIP[2])}>
-          compiler: ok · 0 diagnostics
+          validate with the compiler
         </span>
       </div>
     </>
@@ -280,8 +270,9 @@ export default function FeatureSlice(): ReactNode {
       title="a feature from declaration to reuse"
       steps={STEPS}
       codeTabs={[
-        {id: 'schema', label: 'schema', content: <CodeWindow tabs={PLAIN_TABS} dense />},
-        {id: 'write', label: 'what you write', content: <CodeWindow tabs={VIEW_TABS} dense />},
+        {id: 'schema', label: 'module sketch', content: <><p>Illustration only; not a runnable schema.</p><CodeWindow tabs={PLAIN_TABS} dense /></>},
+        {id: 'write', label: 'Ashen · Unity binding', content: <><p>Actual Ashen Paths source: these two bindings drive the Season Pass header and premium quote, not the reward track.</p><CodeWindow tabs={ASHEN_PASS_UI_TABS} dense /></>},
+        {id: 'query', label: 'Ashen · reactive query', content: <><p>The committed pass progress and ledger feed the header binding above.</p><CodeWindow tabs={ASHEN_PASS_QUERY_TABS} dense /></>},
         {id: 'compiler', label: 'what the compiler does', content: <CompilerNotes lines={COMPILER} />},
       ]}>
       {({index, run, live}) => (

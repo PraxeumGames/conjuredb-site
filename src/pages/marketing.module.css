@@ -21,6 +21,15 @@
   mask-image: radial-gradient(760px 460px at 50% 0%, black, transparent 75%);
 }
 
+.engineeringHead {
+  padding: clamp(2.6rem, 6vw, 5rem) 0 clamp(2rem, 4vw, 3.2rem);
+  background:
+    radial-gradient(52rem 29rem at 80% 6%, color-mix(in srgb, var(--ifm-color-primary) 10%, transparent), transparent 68%),
+    radial-gradient(36rem 22rem at 0% 6%, var(--cdb-server-soft), transparent 65%);
+}
+.engineeringHead .pageTitle { color: var(--cdb-ink); letter-spacing: -.045em; text-wrap: balance; }
+.engineeringHead .pageLead { line-height: 1.57; }
+
 /* Two-column hero (How it works): copy left, code window right. */
 .splitHead {
   position: relative;

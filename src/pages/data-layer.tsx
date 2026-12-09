@@ -4,7 +4,6 @@ import Layout from '@theme/Layout';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {BenchmarkExplorer} from '@site/src/components/BenchmarkExplorer';
 import {BenchVerdict} from '@site/src/components/BenchVerdict';
-import StatusBadge from '@site/src/components/StatusBadge';
 import {BENCH_COMPARE, BENCH_SUMMARY} from '@site/src/data/benchmarks';
 import {
   INTERP_STATS,
@@ -15,26 +14,22 @@ import {
 import styles from './marketing.module.css';
 
 // The data layer page: what ConjureDB (the data engine inside Conjure) is, why
-// it exists, and the benchmarks — the reader's own status quo first.
+// it exists, and the scope of the client-side benchmarks.
 
 function Header(): ReactNode {
   return (
-    <header className={styles.pageHead}>
+    <header className={`${styles.pageHead} ${styles.engineeringHead}`}>
       <div className="container">
-        <div className={styles.kickerRow}>
-          <span className="cdb-kicker">Data layer · ConjureDB</span>
-          <StatusBadge status="shipped" />
-        </div>
-        <h1 className={styles.pageTitle}>The hidden data layer in your client, compiled.</h1>
+        <span className="cdb-kicker">Engineering / Data layer</span>
+        <h1 className={styles.pageTitle}>ConjureDB: the client data layer.</h1>
         <p className={styles.pageLead}>
-          Every game client already contains a data layer, written by hand: dictionaries as
-          indexes, nested lookups as joins, OnChanged subscriptions as cache invalidation. ConjureDB
-          is that layer declared once and compiled to plain C# — the part of Conjure you can use
-          today.
+          ConjureDB is the local data engine inside Conjure. It stores game state, runs generated
+          C# queries and keeps reactive views current. It does not own shared state or replace
+          the <Link to="/platform#server">authoritative Orleans backend</Link>.
         </p>
         <div className={styles.ctaRow} style={{marginTop: '1.6rem'}}>
           <Link className="button button--primary button--lg" to="/docs/getting-started">
-            Get started
+            Try the client example
           </Link>
           <a className="button button--secondary button--lg" href="#benchmarks">
             See the benchmarks
@@ -46,8 +41,8 @@ function Header(): ReactNode {
 }
 
 const STATS: {n: string; l: string}[] = [
-  {n: '0 B', l: 'per frame on the query hot path'},
-  {n: 'O(1)', l: 'indexed lookups'},
+  {n: '0 B', l: 'on measured allocation-free paths'},
+  {n: 'O(1)', l: 'for dense-ID lookups'},
   {n: `${BENCH_COMPARE.cdbVsLinq}×`, l: 'vs hand-written LINQ over lists, 57-query workload'},
   {n: 'AOT', l: 'IL2CPP-safe, no reflection'},
 ];
@@ -90,100 +85,11 @@ function Cards({items}: {items: Item[]}): ReactNode {
   );
 }
 
-const FIXES: Item[] = [
-  {
-    title: 'ScriptableObjects & manager singletons',
-    body: 'Fine for config and small state. As soon as data must be queried, joined and kept consistent, they become a database with no schema, no indexes and no query planner — maintained entirely in your head.',
-  },
-  {
-    title: 'Manual dictionaries + hand-rolled indexes',
-    body: 'They work until a second index has to stay in sync with the first. Then every write path must remember to update every derived structure, and the ones it forgets become your bugs.',
-  },
-  {
-    title: 'An event bus for "refresh on change"',
-    body: 'It starts clean and becomes its own spaghetti: refresh order is implicit, over-refreshing burns the frame, under-refreshing ships stale UI, and nobody can safely add a dependency.',
-  },
-  {
-    title: 'Just embed an SQL engine or an ORM',
-    body: 'Now you pay it all at runtime: query parsing, planning, reflection, allocations and millisecond latency — none of which fit IL2CPP or a per-frame budget measured in microseconds.',
-  },
-];
-
-function Fixes(): ReactNode {
-  return (
-    <section className="cdb-section cdb-surface">
-      <div className="container">
-        <span className="cdb-kicker">Why the usual fixes don't hold</span>
-        <h2 className="cdb-h2">Every familiar tool trades clean code for runtime cost</h2>
-        <p className="cdb-lead">
-          Each option is good at something — and each breaks on either maintainability or
-          the frame budget. That dilemma is the real problem.
-        </p>
-        <Cards items={FIXES} />
-      </div>
-    </section>
-  );
-}
-
-function Reframe(): ReactNode {
-  return (
-    <section className="cdb-section">
-      <div className="container">
-        <span className="cdb-kicker">The reframe</span>
-        <h2 className="cdb-h2">You already know every query before you ship.</h2>
-        <p className="cdb-lead">
-          Your game ships with a fixed set of screens and questions. The shop runs the same offer query it
-          ran yesterday; the inventory the same lookup. You know the whole catalogue of
-          questions your game will ever ask before the build leaves your machine — so there's
-          no reason to work them out again on the player's device, every frame.
-        </p>
-        <p className="cdb-lead" style={{marginTop: '1rem'}}>
-          ConjureDB keeps the one good idea — describe data declaratively, in one place —
-          and moves the entire cost from runtime to <strong>build time</strong>. The
-          compiler does once, correctly, what you'd otherwise do by hand, every frame,
-          slightly wrong.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-const OUTCOMES: Item[] = [
-  {
-    title: 'Features that travel between games',
-    body: "Behind a declarative schema, a feature owns its data on its own terms — not welded into one game's managers and presenters. Build a shop or inventory once and carry it into the next project.",
-  },
-  {
-    title: 'Fast without hand-optimizing',
-    body: "A cost-based optimizer turns the lists you'd loop over into index lookups, and picks the plan for you. You stop hand-tuning data code and the frame budget stops being the thing you fight.",
-  },
-  {
-    title: 'UI views that refresh themselves',
-    body: "Incremental view maintenance keeps a view model current by applying only what changed, so the refresh code you would write by hand never exists. Shapes it can't maintain are rejected at compile time, not silently degraded.",
-  },
-  {
-    title: 'It stays manageable as it grows',
-    body: 'One home for data logic instead of a tangle across scripts. The coupling that makes a growing game unmaintainable goes away — so the project stays workable from 3 systems to 30.',
-  },
-];
-
-function Outcomes(): ReactNode {
-  return (
-    <section className="cdb-section cdb-surface">
-      <div className="container">
-        <span className="cdb-kicker">What it buys you</span>
-        <h2 className="cdb-h2">Four wins from one decision</h2>
-        <Cards items={OUTCOMES} />
-      </div>
-    </section>
-  );
-}
-
 const WHY: Item[] = [
-  {title: 'Nothing is interpreted', body: 'Queries are compiled to C# at build time. There is no parser or planner on the hot path at runtime.'},
+  {title: 'Ahead-of-time query plans', body: 'Declared queries in the compiled path become C# at build time, without a parser or planner on that runtime path.'},
   {title: 'Indexes you declare', body: 'A matching index turns a full scan into a direct lookup or a bounded range walk — chosen by the optimizer.'},
   {title: 'Allocation-lean paths', body: 'Struct storage, ref returns and pooled buffers keep query evaluation off the heap; only the result collection is materialized, so per-query GC stays low.'},
-  {title: 'Deltas, not recomputes', body: 'Incremental view maintenance updates reactive results by the size of the change, not the size of the table.', link: {label: 'How IVM works →', to: '/how-it-works#ivm'}},
+  {title: 'Deltas, not recomputes', body: 'Incremental view maintenance updates supported results from changes to their inputs, instead of re-running the whole query.', link: {label: 'How IVM works →', to: '/how-it-works#ivm'}},
 ];
 
 function Speed(): ReactNode {
@@ -448,14 +354,12 @@ function NoJitRuntime(): ReactNode {
     <section className="cdb-section cdb-surface">
       <div className="container">
         <span className="cdb-kicker">The other lane</span>
-        <h2 className="cdb-h2">And a no-JIT lane for config-delivered queries</h2>
+        <h2 className="cdb-h2">A separate no-JIT path for precompiled queries</h2>
         <p className="cdb-lead">
-          Everything above is the compiled lane: queries you know at build time, lowered to C# with
-          nothing to interpret at runtime. But some queries ship later — as content or config — and on
-          iOS and Unity/IL2CPP you can't JIT or generate code at runtime to run them. ConjureDB runs
-          those on a <strong>portable interpreter</strong>: a pre-verified bytecode executed with no
-          JIT, no codegen and no reflection. It's a deliberate second lane, not a fallback — and it
-          stays fast and allocation-lean.
+          The compiled path emits C# at build time. This section measures a separate runtime path:
+          a <strong>portable interpreter</strong> that executes pre-verified query bytecode without
+          JIT, runtime code generation or reflection. These measurements do not represent a
+          post-release authoring or LiveOps workflow.
         </p>
 
         <div className="cdb-stats">
@@ -533,7 +437,7 @@ function NoJitRuntime(): ReactNode {
 const NOT_FOR: Item[] = [
   {
     title: 'Arbitrary runtime queries',
-    body: 'If designers must type new queries that run on player devices, you need a runtime engine. ConjureDB is closed-world: queries are known and compiled before ship. Changes after the build go through the liveops lane as compiled artifacts.',
+    body: 'The compiled path requires declared queries. The portable path accepts verified artifacts, not arbitrary queries typed at runtime. LiveOps and post-release authoring are outside the current product focus.',
   },
   {
     title: 'Trivially small or throwaway state',
@@ -545,7 +449,8 @@ const NOT_FOR: Item[] = [
   },
   {
     title: 'A source of authority on its own',
-    body: 'The client data layer is a fast local replica, not the truth. In Conjure the truth is the server side, which verifies the device by replay; that part is a validated prototype, not yet in the product.',
+    body: 'ConjureDB manages local data. Conjure’s server verifies eligible client actions and owns shared state.',
+    link: {label: 'Platform and development evidence →', to: '/platform'},
   },
 ];
 
@@ -581,7 +486,7 @@ function Cta(): ReactNode {
             Get started
           </Link>
           <Link className="button button--secondary button--lg" to="/how-it-works">
-            How it works
+            Inside the compiler
           </Link>
         </div>
       </div>
@@ -594,13 +499,10 @@ export default function DataLayer(): ReactNode {
   return (
     <Layout
       title="Data layer — ConjureDB, the compiled data layer for game clients"
-      description="ConjureDB is the in-memory data layer inside Conjure: declared once, compiled to plain C#, with indexed lookups, allocation-free query paths and self-updating view models. Benchmarks against hand-written C#, Unity Entities and an embedded SQL engine, with methodology.">
+      description="ConjureDB is the in-memory data layer inside Conjure: declared once, compiled to plain C#, with indexed lookups and reactive views. Benchmarks against hand-written C#, Unity Entities and an embedded SQL engine, with methodology.">
       <Header />
       <main>
         <Stats />
-        <Fixes />
-        <Reframe />
-        <Outcomes />
         <Speed />
         <VsHandWritten />
         <FrameState />

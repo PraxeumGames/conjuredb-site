@@ -50,17 +50,23 @@ export default function prismIncludeLanguages(
     symbol: /@@[a-zA-Z_]\w*/,
     // Query parameters (@minLevel) and field attributes (@id).
     variable: /@[a-zA-Z_]\w*/,
+    property: [
+      {pattern: /(\.)[A-Za-z_]\w*/, lookbehind: true},
+      /\b[A-Za-z_]\w*(?=\s*(?::|=(?!=|>)))/,
+    ],
+    'class-name': [
+      {pattern: /\b((?:view|table|from|join|require|type|enum|event|struct)\s+)[A-Z]\w*/, lookbehind: true},
+      /\b(?:bool|byte|char|date|datetime|decimal|double|float|guid|int|long|short|string|timespan|uint|ulong)\b/,
+    ],
     keyword:
-      /\b(?:aggregate|as|checked|command|delete|derive|distinct|ephemeral|enum|event|except|exists|filter|first|first_or_default|from|full|generate|group|import|in|insert|intersect|join|left|let|map|module|mutation|not|over|pooled|query|range|reactive|require|return|right|rows|sample|select|seq|shuffle|single|single_or_default|singleton|skip|sort|struct|system|table|take|type|union|unchecked|upsert|using|view|where)\b/,
+      /\b(?:aggregate|as|checked|command|delete|derive|distinct|else|ephemeral|enum|event|except|exists|filter|first|first_or_default|from|full|generate|group|if|import|in|insert|intersect|join|left|let|map|materialized|module|mutation|not|over|pooled|query|range|reactive|require|return|right|rows|sample|select|seq|shuffle|single|single_or_default|singleton|skip|sort|struct|system|table|take|type|union|unchecked|update|upsert|using|view|where)\b/,
     boolean: /\b(?:false|null|true)\b/,
     // Built-in scalar types in signatures / schema fields.
-    'class-name':
-      /\b(?:bool|byte|char|date|datetime|decimal|double|float|guid|int|long|short|string|timespan|uint|ulong)\b/,
     // Calls and declaration names: Name(, .Any(, .Count(, query Foo(…).
     function: /\b[A-Za-z_]\w*(?=\()/,
     number: /\b\d+(?:\.\d+)?\b/,
     // Pipe `|`, lambda `=>`, return `->`, comparisons, arithmetic.
-    operator: /=>|->|==|!=|>=|<=|&&|\|\||[-+*/%<>=|]/,
+    operator: /\?\?|[+\-]=|=>|->|==|!=|>=|<=|&&|\|\||[-+*/%<>=|!?]/,
     punctuation: /[{}[\];(),.:]/,
   };
   PrismObject.languages.conjure = PrismObject.languages.dsl;

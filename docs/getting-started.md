@@ -1,10 +1,23 @@
 # Getting Started
 
-ConjureDB is schema-first. The only supported frontend contract is a `.conjure`
-schema file that declares tables, indexes, queries, mutations, commands, and
-extern functions. Generated MessagePack attributes are compiler output.
+This guide starts with **ConjureDB**, the client data layer inside **Conjure**.
+You will define local tables and queries, then generate and run C# for a .NET
+client. You do not need Unity for this example. For synchronization, server
+authority and what has been tested with Orleans, see the [Platform overview](/platform).
 
-## Install
+Declare the model in a `.conjure` schema: tables, indexes, queries, mutations,
+commands and extern functions. Generated MessagePack attributes are compiler
+output, not a second schema.
+
+## Read the guide or run it with pilot access
+
+- **Read without installing:** The schema and C# below show the local .NET workflow. For a browser walkthrough, start with the [shop example](/demos#reactive-ui). It is a simulation, with checked SchemaDSL shown separately.
+- **Run it with your game:** Ask about access to a compatible compiler and runtime through a [studio pilot](/platform#scope). This guide does not assume public NuGet or compiler access. It covers the client only, not a complete Orleans deployment.
+
+## Install the client tools {#install}
+
+Use the client runtime and compatible compiler from your Conjure distribution.
+If the client package is available from your configured NuGet source:
 
 ```bash
 dotnet add package ConjureDB
