@@ -6,7 +6,7 @@ import CodeBlock from '@theme/CodeBlock';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
-import LinkedInContact from '@site/src/components/LinkedInContact';
+import {FOUNDER_LINKEDIN} from '@site/src/components/LinkedInContact';
 import styles from './index.module.css';
 
 function Hero(): ReactNode {
@@ -320,9 +320,8 @@ function CommercialModel(): ReactNode {
         </dl>
         <div className={styles.demoSignup} id="tech-demo">
           <div>
-            <span className="cdb-kicker">Tech demo</span>
             <h2>Get the tech demo when it ships</h2>
-            <p>A recorded client-server tech demo is in preparation. Leave your email and you will get one message when it is out.</p>
+            <p>A recorded client-server demo is in preparation. One email when it is out.</p>
           </div>
           <div>
             {/* Plain HTML post: Buttondown may show its own confirmation or CAPTCHA page. */}
@@ -331,20 +330,12 @@ function CommercialModel(): ReactNode {
               <input type="email" name="email" required autoComplete="email" placeholder="you@studio.com" aria-label="Email address" />
               <button type="submit" className="button button--primary button--lg">Notify me</button>
             </form>
-            <p className={styles.signupNote}><Link to="/privacy">How your email is used</Link> · <a href="https://buttondown.com/refer/mstislav" target="_blank" rel="noopener noreferrer">Powered by Buttondown</a></p>
+            <p className={styles.signupNote}><Link to="/privacy">How your email is used</Link></p>
           </div>
         </div>
-        <div className={styles.founder} id="contact">
-          <div>
-            <span className="cdb-kicker">Founder</span>
-            <h2>Talk to Mstislav Pavlov</h2>
-            <p>For a studio pilot, contact Mstislav directly.</p>
-          </div>
-          <div className={styles.actions}>
-            <a href="mailto:mstislav@conjuredb.com">mstislav@conjuredb.com</a>
-            <LinkedInContact className={styles.pilotLink} />
-          </div>
-        </div>
+        <p className={styles.founder} id="contact">
+          Built by Mstislav Pavlov · <a href="mailto:mstislav@conjuredb.com">mstislav@conjuredb.com</a> · <Link href={FOUNDER_LINKEDIN}>LinkedIn</Link>
+        </p>
       </div>
     </section>
   );

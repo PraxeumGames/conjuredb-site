@@ -259,8 +259,7 @@
   .terms div + div { border-inline-start: 0; border-top: 1px solid var(--cdb-line); }
 }
 
-.founder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 2rem; text-align: left; }
-.founder h2 { margin: .4rem 0; }
+.founder { margin: 1.5rem 0 0; color: var(--cdb-muted); font-size: var(--fs-sm); text-align: center; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 2rem 0 1.75rem; border-block: 1px solid var(--cdb-line); }
 .stats div { padding: clamp(1rem, 2.4vw, 1.6rem) .75rem; }
 .stats div + div { border-inline-start: 1px solid var(--cdb-line); }
@@ -276,14 +275,13 @@
 .demoSignup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 2.5rem; padding: clamp(1.25rem,3vw,2rem); border: 1px solid rgba(236, 194, 92, .45); border-radius: .9rem; background: linear-gradient(135deg, rgba(236, 194, 92, .1), rgba(236, 194, 92, .02)); scroll-margin-top: 4.5rem; text-align: left; }
 .demoSignup > div:first-child { flex: 1 1 20rem; }
 .demoSignup > div:last-child { flex: 0 1 26rem; min-width: min(100%, 17rem); }
-.demoSignup h2 { margin: .4rem 0; font-size: clamp(1.5rem,2.6vw,2rem); }
-.demoSignup p { max-width: 56ch; margin: 0; }
+.demoSignup h2 { margin: 0 0 .4rem; font-size: clamp(1.4rem,2.4vw,1.8rem); }
+.demoSignup p { max-width: 56ch; margin: 0; color: var(--cdb-muted); }
 .signupForm { display: flex; gap: .6rem; }
 .signupForm input[type='email'] { flex: 1 1 auto; min-width: 0; padding: .6rem .85rem; border: 1px solid var(--cdb-line); border-radius: var(--ifm-button-border-radius); background: var(--cdb-surface); color: inherit; font: inherit; }
 .signupForm input[type='email']:focus-visible { outline: 2px solid var(--ifm-color-primary); outline-offset: 1px; }
 .demoSignup .signupNote { margin-top: .5rem; font-size: var(--fs-xs, .75rem); }
 .signupNote a { color: var(--cdb-muted); }
-.founder p { max-width: 56ch; margin: 0; }
 
 .roster {
   background: linear-gradient(180deg, #17151bd9, #19131cea), url('/img/companion-vista.webp') center 53% / cover;
