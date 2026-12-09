@@ -175,7 +175,7 @@ function Scope(): ReactNode {
       <div className="container">
         <div className={styles.sectionHead}>
           <div><span className="cdb-kicker">Evaluate Conjure</span><h2 id="scope-title">Conjure is infrastructure, not a plugin.</h2></div>
-          <p>Conjure is in development. Use the walkthroughs to inspect the design today; discuss access and fit for your game as part of a potential pilot.</p>
+          <p>Conjure is in development. Use the walkthroughs to inspect the design today, and leave your email to get the recorded tech demo when it ships. Pilots come after that.</p>
         </div>
         <dl className={styles.scopeList}>
           <div>
@@ -184,7 +184,7 @@ function Scope(): ReactNode {
           </div>
           <div>
             <dt>What a pilot is</dt>
-            <dd>Conjure carries your game’s data, rules and server, so adopting it is a decision for a whole game, not for one feature. The best fit is a project starting from scratch, or a game that has no metagame yet or only a minimal one. <Link to="/#licensing">Discuss a pilot with Mstislav →</Link> Authentication is supplied by the studio; a turnkey auth or payments integration is not included. LiveOps, admin tools and analytics are outside the current focus.</dd>
+            <dd>Conjure carries your game’s data, rules and server, so adopting it is a decision for a whole game, not for one feature. The best fit is a project starting from scratch, or a game that has no metagame yet or only a minimal one. <Link to="/#tech-demo">Pilots start after the tech demo: get it when it ships →</Link> Authentication is supplied by the studio; a turnkey auth or payments integration is not included. LiveOps, admin tools and analytics are outside the current focus.</dd>
           </div>
         </dl>
       </div>

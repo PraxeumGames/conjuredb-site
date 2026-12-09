@@ -261,9 +261,22 @@
 
 .founder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 2rem; text-align: left; }
 .founder h2 { margin: .4rem 0; }
-.demoSignup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 2rem; scroll-margin-top: 4.5rem; text-align: left; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 2rem 0 1.75rem; border-block: 1px solid var(--cdb-line); }
+.stats div { padding: clamp(1rem, 2.4vw, 1.6rem) .75rem; }
+.stats div + div { border-inline-start: 1px solid var(--cdb-line); }
+.stats dt { font-family: var(--ifm-heading-font-family); font-size: clamp(2.2rem, 4.6vw, 3.4rem); font-weight: 600; line-height: 1; letter-spacing: -.03em; color: var(--ifm-color-primary); }
+.stats dd { margin: .5rem 0 0; color: var(--cdb-muted); }
+.scaleFacts { max-width: 46rem; margin: 0 auto .6rem; text-wrap: pretty; }
+.scaleNote { margin: 1.2rem 0 0; color: var(--cdb-muted); font-size: var(--fs-sm); }
+@media (max-width: 640px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats div:nth-child(3) { border-inline-start: 0; }
+  .stats div:nth-child(n + 3) { border-top: 1px solid var(--cdb-line); }
+}
+.demoSignup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 2.5rem; padding: clamp(1.25rem,3vw,2rem); border: 1px solid rgba(236, 194, 92, .45); border-radius: .9rem; background: linear-gradient(135deg, rgba(236, 194, 92, .1), rgba(236, 194, 92, .02)); scroll-margin-top: 4.5rem; text-align: left; }
+.demoSignup > div:first-child { flex: 1 1 20rem; }
 .demoSignup > div:last-child { flex: 0 1 26rem; min-width: min(100%, 17rem); }
-.demoSignup h2 { margin: .4rem 0; }
+.demoSignup h2 { margin: .4rem 0; font-size: clamp(1.5rem,2.6vw,2rem); }
 .demoSignup p { max-width: 56ch; margin: 0; }
 .signupForm { display: flex; gap: .6rem; }
 .signupForm input[type='email'] { flex: 1 1 auto; min-width: 0; padding: .6rem .85rem; border: 1px solid var(--cdb-line); border-radius: var(--ifm-button-border-radius); background: var(--cdb-surface); color: inherit; font: inherit; }

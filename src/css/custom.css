@@ -214,6 +214,18 @@ html {
   color: var(--cdb-muted);
 }
 
+/* Navbar call to action: a small gold button on the right. */
+.navbar__item.cdb-nav-cta {
+  margin-right: .5rem;
+  padding: .32rem .85rem;
+  border-radius: var(--ifm-button-border-radius);
+  background: var(--ifm-color-primary);
+  color: var(--cdb-on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.navbar__item.cdb-nav-cta:hover { color: var(--cdb-on-accent); filter: brightness(1.06); }
+
 /* ---- Buttons: premium, with glow on the primary CTA -------------------- */
 .button.button--primary {
   --ifm-button-background-color: var(--ifm-color-primary);

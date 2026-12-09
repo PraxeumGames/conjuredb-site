@@ -273,6 +273,28 @@ function StudioCase(): ReactNode {
   );
 }
 
+// Figures counted in the Ashen Paths schema on 9 December 2026; recount before changing them.
+function AshenScale(): ReactNode {
+  return (
+    <section className="cdb-section" aria-labelledby="ashen-scale-title">
+      <div className="container">
+        <span className="cdb-kicker">Ashen Paths · Reference game</span>
+        <h2 className="cdb-h2" id="ashen-scale-title">A whole game economy in one schema</h2>
+        <p className="cdb-lead">Ashen Paths is the game we build on Conjure to find where it breaks. Purchases, rewards and upgrades are schema commands; battle simulation and UI stay in C#.</p>
+        <dl className={styles.stats}>
+          <div><dt>179</dt><dd>tables</dd></div>
+          <div><dt>319</dt><dd>commands</dd></div>
+          <div><dt>284</dt><dd>queries, 86 reactive</dd></div>
+          <div><dt>28</dt><dd>schema files, about 1 MB</dd></div>
+        </dl>
+        <p className={styles.scaleFacts}><strong>Content:</strong> 30 heroes, 12 companions, 20 chapters with 200 stages, 80 quests, 103 shop offers, 20 events.</p>
+        <p className={styles.scaleFacts}><strong>Systems:</strong> campaign, arena with ladder and defense, summoning, forge, alchemy, artifacts and runes, guild, mail, season pass and level pass, quests, shops, VIP, events.</p>
+        <p className={styles.scaleNote}>Counted on 9 December 2026. Today the game runs offline on the client data layer.</p>
+      </div>
+    </section>
+  );
+}
+
 function CommercialModel(): ReactNode {
   useBrokenLinks().collectAnchor('licensing');
   useBrokenLinks().collectAnchor('contact');
@@ -307,9 +329,9 @@ function CommercialModel(): ReactNode {
             <form className={styles.signupForm} action="https://buttondown.com/api/emails/embed-subscribe/mstislav" method="post" target="_blank">
               <input type="hidden" name="tag" value="tech-demo" />
               <input type="email" name="email" required autoComplete="email" placeholder="you@studio.com" aria-label="Email address" />
-              <button type="submit" className="button button--primary">Notify me</button>
+              <button type="submit" className="button button--primary button--lg">Notify me</button>
             </form>
-            <p className={styles.signupNote}><a href="https://buttondown.com/refer/mstislav" target="_blank" rel="noopener noreferrer">Powered by Buttondown</a></p>
+            <p className={styles.signupNote}><Link to="/privacy">How your email is used</Link> · <a href="https://buttondown.com/refer/mstislav" target="_blank" rel="noopener noreferrer">Powered by Buttondown</a></p>
           </div>
         </div>
         <div className={styles.founder} id="contact">
@@ -336,6 +358,7 @@ export default function Home(): ReactNode {
       <main>
         <Hero />
         <CompanionDemo />
+        <AshenScale />
         <StudioCase />
         <CommercialModel />
       </main>

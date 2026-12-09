@@ -103,6 +103,8 @@ const config: Config = {
             {to: '/data-layer', label: 'Data layer'},
           ],
         },
+        // Call to action on every page; 'a^' never matches, so it is never styled as the active link.
+        {to: '/#tech-demo', label: 'Get the tech demo', position: 'right', className: 'cdb-nav-cta', activeBaseRegex: 'a^'},
       ],
     },
     footer: {
@@ -137,6 +139,7 @@ const config: Config = {
           items: [
             {label: 'mstislav@conjuredb.com', href: 'mailto:mstislav@conjuredb.com'},
             {label: 'LinkedIn', href: 'https://www.linkedin.com/in/mstislav-pavlov/'},
+            {label: 'Privacy', to: '/privacy'},
           ],
         },
         {

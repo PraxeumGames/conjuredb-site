@@ -29,7 +29,7 @@ function Header(): ReactNode {
         </p>
         <div className={styles.ctaRow} style={{marginTop: '1.6rem'}}>
           <Link className="button button--primary button--lg" to="/docs/getting-started">
-            Try the client example
+            Read the client example
           </Link>
           <a className="button button--secondary button--lg" href="#benchmarks">
             See the benchmarks
@@ -59,7 +59,7 @@ function Stats(): ReactNode {
             </div>
           ))}
         </div>
-        <p className={styles.footnote}>57-query game workload, 50 000 players; full methodology below.</p>
+        <p className={styles.footnote}>57-query game workload, 50 000 players, measured 31 May 2026; full methodology below.</p>
       </div>
     </section>
   );
@@ -230,13 +230,13 @@ function VsHandWritten(): ReactNode {
         <div className={styles.dictCard}>
           <Table
             title="vs a plain Dictionary — raw reads"
-            head="50,000 items, fair fight: the Dictionary gets preset capacity and does none of the work — no transactions, no indexes, no change tracking, no replay-safe commands. ConjureDB still wins primary-key lookups by using a dense-id index and runs level on a contiguous scan."
+            head="Measured June 2026. 50,000 items, fair fight: the Dictionary gets preset capacity and does none of the work — no transactions, no indexes, no change tracking, no replay-safe commands. ConjureDB still wins primary-key lookups by using a dense-id index and runs level on a contiguous scan."
             rows={VS_DICT_READS}
             baseline="Dictionary"
           />
           <Table
             title="vs a plain Dictionary — CRUD writes"
-            head="5,000,000 operations, median shown. The known-size Dictionary column uses preset capacity; the default-capacity column shows the common missed-capacity case for insert-like operations where resize/rehash happens inside the measured work."
+            head="Measured June 2026. 5,000,000 operations, median shown. The known-size Dictionary column uses preset capacity; the default-capacity column shows the common missed-capacity case for insert-like operations where resize/rehash happens inside the measured work."
             rows={VS_DICT_CRUD}
             baseline="Dictionary known size"
             secondaryBaseline="Dictionary default"
@@ -424,7 +424,7 @@ function NoJitRuntime(): ReactNode {
           {INTERP_SUMMARY.superinstructionHitGeomean} geomean, with the rest of the corpus flat.
         </p>
         <p className={styles.caveat}>
-          Methodology: {INTERP_SUMMARY.host}, BenchmarkDotNet, IterationCount=8 after 4 warmups
+          Methodology: measured 2 July 2026. {INTERP_SUMMARY.host}, BenchmarkDotNet, IterationCount=8 after 4 warmups
           with BenchmarkDotNet's reported outlier filtering.
           Both engines run the same query over the same {INTERP_SUMMARY.corpusShape} data
           with a primary-key index plus matching secondary indexes for index-aware scenarios, prepared statements,
@@ -486,7 +486,7 @@ function Cta(): ReactNode {
         </p>
         <div className={styles.ctaRow} style={{justifyContent: 'center'}}>
           <Link className="button button--primary button--lg" to="/docs/getting-started">
-            Get started
+            Read the client guide
           </Link>
           <Link className="button button--secondary button--lg" to="/how-it-works">
             Inside the compiler
