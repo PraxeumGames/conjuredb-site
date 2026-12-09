@@ -325,5 +325,6 @@
 .pet[data-state='AtCap'] button { filter: none; background: transparent; color: #f2d594; }
 .pet[data-state='InsufficientResources'] .petInfo button { color: #fff; }
 
+.heroCtas { display: flex; flex-wrap: wrap; gap: .75rem; }
 .heroProof { margin: 1rem 0 0; max-width: 46ch; color: #eee5d9; font-size: var(--fs-sm); line-height: 1.55; }
 .heroProof a { color: #f0cd81; font-weight: 650; }

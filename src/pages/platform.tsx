@@ -175,7 +175,7 @@ function Scope(): ReactNode {
       <div className="container">
         <div className={styles.sectionHead}>
           <div><span className="cdb-kicker">Evaluate Conjure</span><h2 id="scope-title">Start with one gameplay loop.</h2></div>
-          <p>Conjure is in late-stage development. Use the walkthroughs to inspect the design today; discuss access and fit for your game as part of a potential pilot.</p>
+          <p>Conjure is in in development. Use the walkthroughs to inspect the design today; discuss access and fit for your game as part of a potential pilot.</p>
         </div>
         <dl className={styles.scopeList}>
           <div>
@@ -208,7 +208,7 @@ export default function Platform(): ReactNode {
                 <Link className="button button--primary button--lg" to="#build-flow">See what you build</Link>
                 <Link className="button button--secondary button--lg" to="#running-demo">Inspect the recovery test</Link>
               </div>
-              <div className={styles.heroStatus}><span /> In late-stage development · Unity is the primary target</div>
+              <div className={styles.heroStatus}><span /> In development · Unity is the primary target</div>
             </div>
             <RuntimeMap />
           </div>

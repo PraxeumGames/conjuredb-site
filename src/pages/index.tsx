@@ -18,7 +18,10 @@ function Hero(): ReactNode {
         <h1 className={styles.title}>One set of game rules.<br /><span>Client and server.</span></h1>
         <p className={styles.lead}>Build progression, shops and clans for your Unity game.
           Your team writes each rule once. Conjure turns it into client code and a game server you can host yourself.</p>
-        <Link className="button button--primary button--lg" to="#companions">See one feature in action ↓</Link>
+        <div className={styles.heroCtas}>
+          <Link className="button button--primary button--lg" to="#companions">See one feature in action ↓</Link>
+          <a className="button button--secondary button--lg" href="mailto:mstislav@conjuredb.com?subject=Tech%20demo%3A%20notify%20me">Get the tech demo when it ships</a>
+        </div>
         <p className={styles.heroProof}>
           In a recovery test, a host stopped during a clan donation. The client retried. The gold moved once.{' '}
           <Link to="/platform#running-demo">See what handled the retry →</Link>
@@ -272,6 +275,7 @@ function StudioCase(): ReactNode {
 
 function CommercialModel(): ReactNode {
   useBrokenLinks().collectAnchor('licensing');
+  useBrokenLinks().collectAnchor('contact');
   return (
     <section className="cdb-section" id="licensing">
       <div className="container">
@@ -291,11 +295,11 @@ function CommercialModel(): ReactNode {
             <dd>While licensed, inspect and modify the runtime and server code. The compiler stays proprietary.</dd>
           </div>
         </dl>
-        <div className={styles.founder}>
+        <div className={styles.founder} id="contact">
           <div>
             <span className="cdb-kicker">Founder</span>
             <h2>Talk to Mstislav Pavlov</h2>
-            <p>For an investment conversation or a pilot around one feature in your game, contact Mstislav directly.</p>
+            <p>For an investment conversation or a pilot around one feature in your game, contact Mstislav directly. A recorded client-server tech demo is in preparation: send an email and you will get it when it ships.</p>
           </div>
           <div className={styles.actions}>
             <a href="mailto:mstislav@conjuredb.com">mstislav@conjuredb.com</a>

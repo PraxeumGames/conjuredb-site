@@ -112,9 +112,19 @@ html {
 
 /* ---- Navbar: glassy, subtle bottom hairline ---------------------------- */
 .navbar {
-  backdrop-filter: saturate(150%) blur(14px);
   border-bottom: 1px solid var(--cdb-line);
   box-shadow: none;
+}
+/* The blur lives on a pseudo-element: backdrop-filter on .navbar itself would
+   make it the containing block of the position:fixed mobile .navbar-sidebar
+   and collapse that panel to the navbar's height. */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  backdrop-filter: saturate(150%) blur(14px);
 }
 .navbar__title {
   font-family: var(--ifm-heading-font-family);
