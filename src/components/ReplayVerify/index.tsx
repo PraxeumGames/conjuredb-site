@@ -59,7 +59,7 @@ const STEPS: DemoStep[] = [
 const COST: Record<Phase, string> = {
   offline: '3 actions offline · 1 queued · 0 requests',
   reconnect: '3 actions + 1 queued · 1 request',
-  replay: '3 replayed · 1 applied online · 11 µs',
+  replay: '3 replayed · 1 applied online',
   forged: 'entry 3 does not replay · 1 queued, not applied',
 };
 
@@ -93,7 +93,7 @@ const ARIA: Record<Phase, string> = {
   reconnect:
     'Reconnect: the connection is back and the three journaled commands travel to the server together with the queued JoinClan request, as one packet, starting from the last verified state 91c0. The server notes: journal and request received.',
   replay:
-    'Replay, then apply: the server runs the three offline actions again, checking each one. Its state hash is a3f9, the same as the device. Then it runs JoinClan against that verified state: 3 replayed, 1 applied online, 11 microseconds. Verdict: accepted.',
+    'Replay, then apply: the server runs the three offline actions again, checking each one. Its state hash is a3f9, the same as the device. Then it runs JoinClan against that verified state: 3 replayed, 1 applied online. Verdict: accepted.',
   forged:
     "Tampered journal rejected: the device's journal was edited — its third entry is not a command but a direct edit, gold = 9,950 — so the device shows gold 9,950 and hash f00d. The server replays the real commands and lands on a3f9; entry 3 does not replay, and the queued JoinClan request is not applied. Verdict: rejected, state rolled back. Then the device is rolled back to the server state: gold 1,150, hash a3f9.",
 };
@@ -496,7 +496,7 @@ function Scene({layout, phase, className}: {layout: Layout; phase: Phase; classN
           </text>
         ))}
         <text {...vis({3: {in: APPLY}}, clsx(styles.counter, styles.counterLong))} x={layout.counter[0]} y={layout.counter[1]} textAnchor="middle">
-          3 replayed · 1 applied online · 11 µs
+          3 replayed · 1 applied online
         </text>
         <text
           {...vis({4: {in: TICK_FORGED[2]}}, clsx(styles.counter, styles.red))}
@@ -577,11 +577,11 @@ export default function ReplayVerify(): ReactNode {
       stageMinHeight={{wide: '0px'}}
       costLine={({step}) => (
         <>
-          {COST[step as Phase]} <span className={styles.illustrative}>· illustrative timings</span>
+          {COST[step as Phase]} <span className={styles.illustrative}>· illustrated sequence</span>
         </>
       )}
       codeTabs={[
-        {id: 'schema', label: 'schema', content: <CodeWindow tabs={SCHEMA} dense />},
+        {id: 'schema', label: 'schema sketch', content: <><p>Illustrative excerpt; the browser animation does not run this schema.</p><CodeWindow tabs={SCHEMA} dense /></>},
         {id: 'compiler', label: 'what the compiler does', content: <CompilerNotes lines={COMPILER} />},
       ]}>
       {({step, run, live}) => (

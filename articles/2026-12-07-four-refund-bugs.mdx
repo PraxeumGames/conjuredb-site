@@ -1,0 +1,155 @@
+---
+slug: four-refund-bugs
+title: "Why gems -= 500 Breaks Game Economies: Four Refund Bugs We Found on Paper"
+description: A design review of four refund failure modes, from negative balances and bundle clawbacks to discounted pass rebuys and out-of-order store events.
+image: /img/four-refund-bugs-cover.webp
+authors: [mstislav]
+listing:
+  category: Game economies / Commerce
+  title: Why gems -= 500 Breaks Game Economies
+  subtitle: Four Refund Bugs We Found on Paper
+  cover: /img/four-refund-bugs-cover.webp
+---
+
+A reader asked a question after my article on building a [borrow checker for game economies](/articles/borrow-checker-game-economies).
+
+{/* truncate */}
+
+:::note Design note
+This article describes the ConjureDB commerce and refunds design. It does not announce a released payment integration.
+:::
+
+> The worst dupes I saw were never in the core economy. They were in the edges: store purchases, refunds, cross-platform grants, compensation mail after an outage. Does the compiler model external systems like payments too, or only in-game transfers? That's where most of the money leaks.
+
+Yes. ConjureDB applies the same model to store purchases and refunds. Store events enter through typed runtime ports: Store.Granted, Store.Revoked, and Store.RefundReversed. The compiler checks that the handlers are total (they can’t fail midway) and operate within the player’s partition. It also rejects direct writes to currency columns in refund handlers.
+
+Compensation mail and cross-partition transfers use the same paired-transfer and overflow mechanisms. We’ll cover those separately.
+
+Most game payment tutorials stop at receipt validation. Verify the Apple JWS token or Google Play purchase, run player.gems += 500, and ship. Refunds get a webhook that runs player.gems -= 500. But what happens if the player has already spent the gems, or the refund arrives before the grant?
+
+While designing the commerce layer for ConjureDB, our backend database and runtime for live-service games, we stress-tested those scenarios on paper. Across more than thirty design reviews, four failure modes kept coming up. Here’s where the simple subtraction breaks and how we designed around it.
+
+## Why Getting Refunds Right Matters
+
+First, let’s be clear about what a refund system does and does not do: gem debt does not recover refunded dollars. A player who owes 1,000 gems will usually just churn rather than pay it back.
+
+The reason broken refund mechanics hurt a live-service game comes down to three concrete operational problems:
+
+Exploits and competitive fairness. If refunding a bundle leaves crafted gear untouched, or refunding a discounted battle pass wipes out old debt, players and third-party resellers can keep paid power for free. Because free-to-play revenue is typically concentrated among top spenders, losing their trust in the fairness of the economy damages retention far more than the refunded orders themselves.
+
+Audit blind spots and real cash liability on disputes. Google’s Voided Purchases API only returns voids from the past 30 days, so a backend that isn’t polling and reconciling continuously loses visibility into older voids. Meanwhile, Apple states that JWS transaction price and currency fields are not for revenue reconciliation—App Store Connect reports are the financial source of record. On Google Play, for orders placed after August 3, 2026, the developer bears a lost chargeback directly: the purchase price (less Play’s fee) plus the bank’s fee. (We will cover dispute responses in Part 2.)
+
+Accounting and support drag. Mixing purchased and earned currency into one integer column makes it hard for finance to track unredeemed prepaid balances. At the same time, sloppy clawback scripts accidentally double-punish honest players or lose purchases when webhooks arrive out of order, turning into manual support tickets and hand-edited database rows.
+
+## Four Places Where Hand-Rolled Refund Logic Breaks
+
+When your database only knows about tables and integers, game code has to enforce every commerce invariant by hand. Four failure modes kept reappearing during our design reviews:
+
+1\. Negative balances create both UX and accounting bugs. Letting a player’s gems drop to -500 forces every gameplay guard, UI widget, and analytics query to defend against negative currency. The 2022 Diablo Immortal reseller crisis showed how jarring this looks in practice: when Blizzard revoked third-party orb purchases by pushing balances deep into negative numbers, players faced massive negative orb counts while honest spenders pushed back over the fairness of the economy. On the backend, a single negative integer also cannot separate two different refunds: if a player has two partial refunds and the store reverses the first one, clearing the aggregate balance wipes out what they still owe from the second. And if a player sits at the currency cap when a reversal credits gems back, a plain credit either fails or forfeits their value.
+
+2\. Bundles, multiple currencies, and double punishment. Real games sell bundles like 500 gems + 10,000 gold + a sword (valued at 800 gems). Converting missing gold into gem debt via a hardcoded exchange rate creates arbitrage whenever live-ops changes bundle discounts. Meanwhile, ad-hoc clawback scripts often delete the sword and charge the full bundle price—or delete an upgraded weapon forged from one bought sword and two farmed ones.
+
+3\. The battle pass rebuy loop. Suppose a player buys a Season Pass valued at 1,000 gems, claims and consumes all 10 tiers, and refunds it—leaving 1,000 gems of debt. A week later, they rebuy the same pass on a 50% off sale (value: 500 gems). If you do nothing, all 10 tiers are already marked Claimed, so they paid real money for nothing. If you forgive their old 1,000-gem debt upon rebuy, they can immediately refund the 500-gem sale pass and come out 500 gems ahead.
+
+4\. Out-of-order webhooks lose honest purchases. Store notifications are asynchronous. A Google auto-refund on an unacknowledged purchase, or a fast Apple refund, can hit your server before the grant finishes processing. If you abort the late grant, a later REFUND\_REVERSED has nothing left to deliver—the player paid and received nothing. If you run the grant and immediately run the refund, the player ends up holding an unwanted item and a debt for a purchase the store already refunded.
+
+## How We Designed Around This in ConjureDB
+
+In ConjureDB, we separated financial mechanics from game policy.
+
+The database runtime owns receipt deduplication, immutable purchase snapshots, residual valuation, refund caps, paid/free currency buckets, debt lots, and out-of-order reconciliation. Game code only declares what a purchase grants and what should happen to tracked items on a full refund.
+
+## 1. Non-Negative Balances, FIFO Debt Lots, and Overflow Escrow
+
+A currency column marked @currency @debt never drops below its floor (0). Under the hood, every @currency column separates its integer value into paid and free buckets so finance gets an exact record of unredeemed prepaid balances without changing how gameplay code reads balances. As a separate accounting-policy choice, spends consume paid units first so prepaid revenue is recognized earlier and the unredeemed prepaid balance stays as small as possible.
+
+When a refund exceeds the player’s available balance, the shortfall opens a FIFO lien lot tied to that specific refund. Future credits repay open lots oldest-first before adding to the balance, while debt(me.Gems) exposes the total owed to UI and guards.
+
+Reversing one refund touches only its own lot: it forgives the unpaid portion and restores the exact paid/free buckets that were debited or repaid.
+
+If a grant or reversal would push a player over their currency cap, the excess moves into a platform-managed overflow escrow and drains into the balance automatically as room opens up.
+
+## 2. Residual Valuation Without Hardcoded Exchange Rates
+
+Every purchase writes an immutable snapshot of its lines and its live-ops OfferValue (denominated in the premium currency). To avoid inventing exchange rates between currencies, we use a simple residual allocation rule of our own:
+
+
+
+- Premium currency lines are valued at face (500 gems = 500).
+- Everything else (items, battle pass tiers, secondary currencies) splits the remaining value proportionally by each line’s configured list value.
+
+
+
+Take that 800-gem bundle: 500 gems, 10,000 gold (list value 200), and a sword (list value 200):
+
+
+
+- Gems take 500; the remaining 300 splits evenly: 150 for gold, 150 for the sword.
+
+
+
+Suppose the player spends all 500 gems and 6,000 gold, then refunds in full.
+
+
+
+- Recovered in kind: the remaining 4,000 gold (40% of the gold line = 60 gems of allocated value).
+- Recorded as debt: 740 gems (500 for the spent gems + 90 for the missing 60% of the gold + 150 for the sword).
+- Total claim: 60 + 740 = 800—bounded exactly by the purchase cap, with no hardcoded gold-to-gem exchange rate.
+
+
+
+## 3. Take-Back or Charge (Never Both), Plus Collateral Locks
+
+By default, a refund never deletes items; it simply charges their allocated value up to the purchase cap.
+
+If a game wants to reclaim intact items or freeze crafted gear as collateral, the author opts the item table into origin: tracked, and the runtime propagates purchase lineage automatically when items are upgraded or merged in crafting. Inside a refund handler, the platform provides three primitives:
+
+
+
+- takeable(row, revocation) matches intact, unheld rows from a 100%-refunded line that did not also grant currency (ensuring a line is either taken back or charged—never both).
+- origin(row, purchase) matches any tracked row created by, or crafted from, that purchase.
+- freeze attaches a policy lock owned by that refund’s debt lot. Derived items (like a sword forged from one bought sword and two farmed ones) are never deleted, but freezing them blocks updates, deletes, or transfers until the debt is repaid or the refund is reversed.
+
+
+
+That leaves the game engineer writing ten lines of policy:
+
+![SchemaDSL refund handler policy](/img/refunds-policy.webp)
+
+*The compiler rejects currency writes inside a refund handler, so game code cannot accidentally double-charge a player or break the platform’s refund cap.*
+
+## 4. Bounded Rebuy Adoption and Suspended Grants
+
+[Try the Season Pass refund demo](/demos#pass-refunds) to replay the same purchases and refunds with both rules.
+
+To close the battle pass rebuy loop without stranding players, ConjureDB uses rebuy adoption. When a player rebuys a refunded pass, the platform adopts the tiers they already consumed and issues an adoption credit per tier equal to:
+
+```text
+min(what the old refund took, max(direct gems that tier granted, the tier’s allocated value in the new pass))
+```
+
+That credit pays down the old debt lot and is recorded as direct currency granted by the new purchase—so if the player later refunds the sale pass, the platform reverses that exact credit:
+
+
+
+- Buy a 1,000-gem pass (10 tiers of 100, item rewards only), consume all tiers, refund → 1,000 debt.
+- Rebuy on a 50% sale (500 gems, 10 tiers of 50) → adoption credits 500, reducing debt to 500. The player’s sale purchase didn’t go to waste: it paid off half of the debt they owed for the tiers they already kept (and if they had already repaid that old debt earlier, the 500 gems go straight into their balance instead—with no exploit, because refunding the sale pass takes those exact 500 gems right back).
+- Refund the sale pass → the 500 adoption credit reverses → debt returns to 1,000, right where it started.
+
+
+
+And when a full refund arrives before the grant finalizes, ConjureDB does not abort the grant and does not open debt. It records the purchase as Suspended—saving what the player bought without delivering items or charging anything (net zero value). If the store reverses the refund later, that single reversal transaction delivers the original purchase cleanly from the saved snapshot.
+
+## Player Experience, Reversals, and Account Deletion (GDPR)
+
+What an indebted player sees. Instead of a broken negative number, the player sees a 0 gem balance alongside an explicit debt counter. They can keep playing core gameplay, while specific actions are restricted until debt == 0: outbound transfers of marked currencies, moving tracked items out of the account, locking in personalized store offers at checkout (so an indebted account cannot reserve targeted discounts, while standard purchases stay open to repay the debt), and modifying or trading any items the game froze as collateral. Any new purchase or earned premium currency pays down the debt first.
+
+Store reversals. If Apple later sends REFUND\_REVERSED, the unpaid debt lot is forgiven, any debited or repaid paid/free buckets are restored, and every frozen item tied to that refund unlocks automatically.
+
+Account deletion (GDPR). Debt and item locks never block erasure. When a player requests account deletion, ConjureDB deletes all item locks, writes off open debt cleanly in the ledger, deletes personal player data, and retains only a pseudonymized financial journal for accounting and audit.
+
+Refunds touch currency caps, crafting lineage, entitlements, accounting, and out-of-order distributed messages all at once. Putting those invariants into the database layer won’t eliminate refunds, and gem debt won’t turn refunded orders back into cash—but it closes the exploits, keeps your books clean, and reduces game-side refund code to a few lines of policy.
+
+In Part 2, we’ll look at Chargebacks and Store Disputes—why Google’s August 2026 policy change makes dispute responses a direct cash lever, why telling Apple or Google delivered = 100% consumed backfires, and how to prove a sound lower bound of usage without logging every spend.
+
+*Originally published on [LinkedIn](https://www.linkedin.com/pulse/why-gems-500-breaks-game-economies-four-refund-bugs-mstislav-pavlov-tcqsf/).*

@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import {A, CodeCap, CodeWindow, F, K, N, T, V, type CodeTab} from '@site/src/components/CodeWindow';
+import {ASHEN_PASS_QUERY_TABS, ASHEN_PASS_UI_TABS} from '@site/src/components/FeatureSlice/passSource';
 import MonolithVsSlices from '@site/src/components/MonolithVsSlices';
 import styles from './marketing.module.css';
 
@@ -95,22 +96,10 @@ const MODULE_TABS: CodeTab[] = [
   },
 ];
 
-const SCREEN_TABS: CodeTab[] = [
-  {
-    name: 'BattlePassView.cs',
-    lang: 'C#',
-    lines: [
-      <><K>var</K> track = context.<F>Track</F>(playerId: player.Id);</>,
-      <>passView.<F>Bind</F>(track.<V>Current</V>);</>,
-      <>track.<F>SubscribeChanged</F>(changes =&gt; passView.<F>Apply</F>(changes));</>,
-    ],
-  },
-];
-
 const TREE: [string, string][] = [
   ['features/battlepass/', ''],
   ['  battlepass.conjure', 'module BattlePass { … }'],
-  ['  BattlePassView.cs', 'binds the view model'],
+  ['  PassScreen.cs', 'binds the pass UI'],
   ['  BattlePassSystems.cs', 'optional per-frame logic'],
   ['  art/', 'prefabs, sprites'],
 ];
@@ -133,18 +122,16 @@ function Contents(): ReactNode {
           </pre>
           <div className={styles.sliceCode}>
             <p className={styles.treeCaption}>
-              The feature&apos;s state, rules, UI view and frame logic sit together. Delete the folder
-              and the feature is gone; copy it and the feature moves. A module groups the
-              feature&apos;s tables, command and reactive query. The CLI generates an interface per
-              module — <code>IBattlePass</code> for <code>module BattlePass</code>, as the docs show{' '}
-              <code>ICore</code> for <code>module Core</code> — and the UI view binds the reactive
-              query, its view model, through the generated context:
+              The folder illustrates one way to group a feature. In Ashen Paths,
+              the Season Pass header and premium quote are wired through the following
+              UIKit bindings. These lines do not bind the reward track or implement refunds:
             </p>
-            <CodeWindow tabs={SCREEN_TABS} dense />
+            <CodeWindow tabs={[...ASHEN_PASS_UI_TABS, ...ASHEN_PASS_QUERY_TABS]} dense />
           </div>
         </div>
         {/* Below: the module itself, full width, 16 lines until expanded. */}
         <div className={styles.sliceModule}>
+          <p>Module sketch (illustrative, not a runnable implementation).</p>
           <CodeCap.Provider value={16}>
             <CodeWindow tabs={MODULE_TABS} dense />
           </CodeCap.Provider>

@@ -232,7 +232,7 @@ export default function MetaCore(): ReactNode {
         steps={STEPS}
         costLine="0 B per frame · one planner"
         codeTabs={[
-          {id: 'schema', label: 'schema', content: <CodeWindow tabs={SCHEMA} dense />},
+          {id: 'schema', label: 'schema sketch', content: <><p>Illustrative excerpt; the browser animation does not run this schema.</p><CodeWindow tabs={SCHEMA} dense /></>},
           {id: 'compiler', label: 'what the compiler does', content: <CompilerNotes lines={COMPILER} />},
         ]}>
         {({index, run}) => (

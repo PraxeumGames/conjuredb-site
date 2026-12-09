@@ -55,6 +55,8 @@ The key invariant: held gold can never be spent twice, and an accepted transfer 
 
 ## Catching broken economy designs before the code even runs
 
+[Try the auction payout demo](/demos#auction-safety) to compare a direct seller credit with a separate collect command.
+
 *Escrow solves the crash gap and double-spending, but there is one trap left*.
 
 Imagine an auction house purchase: the buyer reserves gold, the auction house acts as the single decision point and marks the item “sold,” and now the server has to credit the seller’s gold (or return an unsold item to the seller’s inventory).

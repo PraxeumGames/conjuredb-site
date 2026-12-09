@@ -5,6 +5,7 @@ import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {CodeWindow, PLAN_TABS} from '@site/src/components/CodeWindow';
 import {Pipeline as BuildPipeline} from '@site/src/components/Pipeline';
 import MechanismChain from '@site/src/components/MechanismChain';
+import TangleToSchema from '@site/src/components/TangleToSchema';
 import TwoPlaces from '@site/src/components/TwoPlaces';
 import IvmExplainer from '@site/src/components/IvmExplainer';
 import DeclarativeVsImperative from '@site/src/components/DeclarativeVsImperative';
@@ -21,6 +22,7 @@ function Header(): ReactNode {
           generated maintainers keep reactive views up to date. For runtime responsibilities and
           development status, see <Link to="/platform">Platform</Link>.
         </p>
+        <TangleToSchema />
       </div>
     </header>
   );

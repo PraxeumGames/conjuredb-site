@@ -8,6 +8,8 @@ import MetaCore from '@site/src/components/MetaCore';
 import ReplayVerify from '@site/src/components/ReplayVerify';
 import FeatureSlice from '@site/src/components/FeatureSlice';
 import ClanRewardDemo from '@site/src/components/ClanRewardDemo';
+import AuctionSafetyDemo from '@site/src/components/AuctionSafetyDemo';
+import PassRefundDemo from '@site/src/components/PassRefundDemo';
 import mk from './marketing.module.css';
 import styles from './demos.module.css';
 
@@ -23,8 +25,8 @@ const DEMOS = [
   {
     id: 'reactive-ui',
     tag: '02 / Reactive UI',
-    title: 'Update the shop without rebuilding it.',
-    description: 'When a reward changes what the player can afford, the client updates the affected rows in the shop’s view model.',
+    title: 'Two offers. One stock count.',
+    description: 'The Supply Chest has two buttons: a promo that can switch from ad to key, and a separate price in gems. The shard offers below also share stock across currencies.',
     links: [{url: '/docs/advanced/reactive-queries', text: 'Explore reactive queries →'}],
     visual: <ReactiveScreen />,
   },
@@ -46,32 +48,48 @@ const DEMOS = [
   },
 ];
 
+const CATALOG = [
+  ['gameplay-example', 'Offline clan bonus', 'Checked SchemaDSL'],
+  ['reactive-ui', 'Shop & payment priorities', 'Checked SchemaDSL'],
+  ['auction-safety', 'Auction payout', 'Compiler diagnostic'],
+  ['pass-refunds', 'Season Pass refunds', 'RFC design'],
+  ['replay', 'Journal replay', 'Browser illustration'],
+  ['gameplay-state', 'Collision & progression', 'Browser illustration'],
+  ['feature-slice', 'Battle Pass wiring', 'Ashen source + illustration'],
+] as const;
+
 const DEMO_DEFAULTS = {hoodLines: 7};
 
 export default function Demos(): ReactNode {
   const anchors = useBrokenLinks();
-  for (const id of ['four-things', ...DEMOS.map(demo => demo.id)]) anchors.collectAnchor(id);
+  for (const id of ['four-things', ...CATALOG.map(([id]) => id)]) anchors.collectAnchor(id);
   return (
     <Layout
       title="Interactive demos"
-      description="Explore how Conjure handles offline replay, reactive UI, gameplay state and feature composition.">
+      description="Explore how Conjure handles offline replay, reactive UI, gameplay state, economy safety and feature composition.">
       <header className={mk.pageHead}>
         <div className="container">
           <span className="cdb-kicker">Technical demos</span>
-          <h1 className={mk.pageTitle}>Conjure in action.</h1>
-          <p className={mk.pageLead}>Explore individual mechanisms below, or follow a player from an offline reward to an online clan donation. These browser demos are illustrations, not a live game server.</p>
-          <div className={mk.ctaRow}>
-            <Link className="button button--primary button--lg" to="#four-things">Explore the demos</Link>
-            <Link className="button button--secondary button--lg" to="#gameplay-example">Follow the clan donation</Link>
-          </div>
+          <h1 className={mk.pageTitle}>See how game rules behave.</h1>
+          <p className={mk.pageLead}>Pick a gameplay problem. Each demo runs as a browser illustration; its label tells you whether the code was checked, comes from Ashen, or is a proposed design.</p>
+          <nav className={styles.catalog} aria-label="All demo scenarios">
+            {CATALOG.map(([id, title, evidence]) => (
+              <Link className={styles.catalogItem} key={id} to={`#${id}`}>
+                <strong>{title}</strong><small>{evidence}</small><span aria-hidden="true">↓</span>
+              </Link>
+            ))}
+          </nav>
         </div>
       </header>
       <main>
+        <ClanRewardDemo />
+        <AuctionSafetyDemo />
+        <PassRefundDemo />
         <section id="four-things" className="cdb-section">
           <div className="container">
             <div className={styles.demoLead}>
               <span className="cdb-kicker">From the device to the backend</span>
-              <h2 className="cdb-h2">Four things that change.</h2>
+              <h2 className="cdb-h2">How the client and server handle gameplay.</h2>
             </div>
             <DemoDefaults.Provider value={DEMO_DEFAULTS}>
               <div className={styles.exampleList}>
@@ -94,7 +112,6 @@ export default function Demos(): ReactNode {
             </DemoDefaults.Provider>
           </div>
         </section>
-        <ClanRewardDemo />
       </main>
     </Layout>
   );

@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
+import CodeBlock from '@theme/CodeBlock';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import styles from './platform.module.css';
 
@@ -117,6 +118,17 @@ function PlatformLayers(): ReactNode {
   );
 }
 
+const DONATE_TO_CLAN = `command DonateToClan(amount: long) -> long {
+    require @amount > 0 else InvalidAmount
+    require me.Gold >= @amount else NotEnoughGold
+    require me.ClanId != null else NotInClan
+    require ClanMembership m (m.Clan == me.ClanId && m.Player == me.Id) else NotInClan
+    require Clan c (c.Id == me.ClanId) else NoClan
+    update me { Gold -= @amount }
+    update c { Treasury += @amount }
+    return me.Gold
+}`;
+
 function RunningDemo(): ReactNode {
   return (
     <section id="running-demo" className={styles.evidence} aria-labelledby="running-demo-title">
@@ -125,7 +137,7 @@ function RunningDemo(): ReactNode {
           <span className="cdb-kicker">Development evidence</span>
           <h2 id="running-demo-title">Clan donations and failure recovery.</h2>
           <p>The integration tests ran on an Orleans cluster with a PostgreSQL commit log and a MinIO snapshot store. Two nodes were used for this test setup, not as a deployment limit.</p>
-          <Link className="button button--secondary" to="/demos#gameplay-example">Try the browser walkthrough</Link>
+          <Link to="/articles/borrow-checker-game-economies">Read the engineering breakdown →</Link>
         </div>
         <div className={styles.run}>
           <div className={styles.runHeader}><span aria-hidden="true" /> <span>What the development demo exercised</span></div>
@@ -134,7 +146,23 @@ function RunningDemo(): ReactNode {
             <div><dt>Treasury</dt><dd>Accept a donation. Refuse one that exceeds the player’s gold.</dd></div>
             <div><dt>Recovery</dt><dd>In a targeted test, a host stops during a donation. The client resends the same operation; the server returns <code>Duplicate</code> without applying it again.</dd></div>
           </dl>
-          <p className={styles.runNote}>These tests cover behavior, not production capacity. The browser walkthrough is an illustration, not a live connection to the cluster.</p>
+          <p className={styles.runNote}>These tests cover behavior, not production capacity.</p>
+        </div>
+        <div className={styles.trace}>
+          <div>
+            <span className="cdb-kicker">From rule to recovery</span>
+            <h3>Two balance changes. One operation.</h3>
+            <p>This command is from the compiler’s clan test corpus. The game specifies who pays, who receives the gold, and when the command must refuse.</p>
+            <CodeBlock language="conjure" title="SchemaDSL · DonateToClan">{DONATE_TO_CLAN}</CodeBlock>
+          </div>
+          <div className={styles.traceSteps}>
+            <ol>
+              <li><strong>The compiler plans the transfer.</strong> Reserve gold on the player, check membership and credit the clan at its decision step, then finalize the player debit.</li>
+              <li><strong>The studio integrates the command.</strong> The game calls the generated client API and hosts the Orleans backend on its own infrastructure. The runtime carries the same operation identity across retries.</li>
+              <li><strong>The integration test checks recovery.</strong> After a host stops, the same request is sent again. The result is <code>Duplicate</code>; the transfer is not applied twice. This is a summary of the test, not a live log.</li>
+            </ol>
+            <Link to="/demos#gameplay-example">Try the separate browser illustration of offline play →</Link>
+          </div>
         </div>
       </div>
     </section>
@@ -152,11 +180,11 @@ function Scope(): ReactNode {
         <dl className={styles.scopeList}>
           <div>
             <dt>What to explore now</dt>
-            <dd>Try the <Link to="/demos#gameplay-example">browser walkthrough</Link> for offline rewards and clan donations, or read the <Link to="/docs/getting-started">.NET client example</Link>. The guide starts on the client; it isn’t a full client-plus-server setup.</dd>
+            <dd>Try the <Link to="/demos#gameplay-example">browser walkthrough</Link> for offline rewards with a saved clan bonus, or read the <Link to="/docs/getting-started">.NET client example</Link>. The guide starts on the client; it isn’t a full client-plus-server setup.</dd>
           </div>
           <div>
             <dt>What a pilot could test</dt>
-            <dd>Pick one loop in your game, such as a reward that must work offline. Test how it plugs into your client, what the server verifies and what happens on reconnect. LiveOps, admin tools, analytics and store integrations are outside the current focus.</dd>
+            <dd>Pick one loop in your game, such as a reward that must work offline. Test how it plugs into your client, what the server verifies and what happens on reconnect. <Link to="/#licensing">Discuss a pilot with Mstislav →</Link> Authentication is supplied by the studio; a turnkey auth or payments integration is not included. LiveOps, admin tools and analytics are outside the current focus.</dd>
           </div>
         </dl>
       </div>
@@ -174,11 +202,11 @@ export default function Platform(): ReactNode {
           <div className={`container ${styles.heroGrid}`}>
             <div>
               <span className="cdb-kicker">Conjure / Platform</span>
-              <h1>Where game code runs.</h1>
+              <h1>From a game rule to a running backend.</h1>
               <p>Trace what Conjure generates from the schema, what the client can do offline, and which actions need the server.</p>
               <div className={styles.actions}>
                 <Link className="button button--primary button--lg" to="#build-flow">See what you build</Link>
-                <Link className="button button--secondary button--lg" to="/how-it-works">Inside the compiler</Link>
+                <Link className="button button--secondary button--lg" to="#running-demo">Inspect the recovery test</Link>
               </div>
               <div className={styles.heroStatus}><span /> In late-stage development · Unity is the primary target</div>
             </div>
@@ -186,8 +214,8 @@ export default function Platform(): ReactNode {
           </div>
         </header>
         <BuildFlow />
-        <PlatformLayers />
         <RunningDemo />
+        <PlatformLayers />
         <Scope />
       </main>
     </Layout>

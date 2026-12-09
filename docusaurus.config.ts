@@ -126,6 +126,13 @@ const config: Config = {
           ],
         },
         {
+          title: 'Contact Mstislav',
+          items: [
+            {label: 'mstislav@conjuredb.com', href: 'mailto:mstislav@conjuredb.com'},
+            {label: 'LinkedIn', href: 'https://www.linkedin.com/in/mstislav-pavlov/'},
+          ],
+        },
+        {
           title: 'Engineering',
           items: [
             {label: 'Compiler', to: '/how-it-works'},

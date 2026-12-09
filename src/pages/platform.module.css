@@ -155,3 +155,13 @@
   .buildSteps { grid-template-columns: minmax(0, 1fr); }
   .buildSteps > .buildStep + .buildStep { border-inline-start: 0; border-top: 1px solid var(--cdb-line); }
 }
+
+.trace { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(1.25rem,4vw,4rem); border-top: 1px solid var(--cdb-line); padding-top: clamp(1.5rem,3vw,2.4rem); }
+.trace > div { min-width: 0; }
+.trace h3 { margin: .55rem 0 .65rem; }
+.trace p, .traceSteps li { color: var(--cdb-muted); }
+.traceSteps { align-self: center; }
+.traceSteps ol { padding-inline-start: 1.35rem; margin-bottom: 1rem; }
+.traceSteps li { margin-bottom: .95rem; padding-inline-start: .25rem; }
+.traceSteps strong { color: var(--cdb-ink); }
+@media (max-width: 820px) { .trace { grid-template-columns: minmax(0,1fr); } }
