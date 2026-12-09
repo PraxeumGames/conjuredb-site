@@ -14,7 +14,7 @@ function Hero(): ReactNode {
     <header className={styles.hero}>
       <img className={styles.heroArt} src={useBaseUrl('/img/cinderwood-reach.webp')} alt="" fetchPriority="high" />
       <div className={`container ${styles.heroInner}`}>
-        <span className={styles.eyebrow}>Game infrastructure for small studios</span>
+        <span className={styles.eyebrow}>Game infrastructure for small and mid-size studios</span>
         <h1 className={styles.title}>One set of game rules.<br /><span>Client and server.</span></h1>
         <p className={styles.lead}>Build progression, shops and clans for your Unity game.
           Your team writes each rule once. Conjure turns it into client code and a game server you can host yourself.</p>
@@ -26,7 +26,7 @@ function Hero(): ReactNode {
           In a recovery test, a host stopped during a clan donation. The client retried. The gold moved once.{' '}
           <Link to="/platform#running-demo">See what handled the retry →</Link>
         </p>
-        <p className={styles.note}>In development · Open to studio pilots</p>
+        <p className={styles.note}>In development · Tech demo in preparation</p>
       </div>
       <span className={styles.artCredit}>Ashen Paths · Cinderwood Reach</span>
     </header>
@@ -314,7 +314,7 @@ function CommercialModel(): ReactNode {
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="Game infrastructure for small studios"
+      title="Game infrastructure for small and mid-size studios"
       description="Conjure generates a .NET client and self-hosted Orleans backend from one game model, with offline progression and shared online state.">
       <main>
         <Hero />

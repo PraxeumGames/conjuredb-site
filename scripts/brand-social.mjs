@@ -38,6 +38,11 @@ const X = 104;
 
 const [word] = textPath(grotesk, 'Conjure', X + 92, 300, 112, -0.02);
 const [line1] = textPath(geist, 'Game infrastructure for small studios', X, 420, 50);
+const [mainWord] = textPath(grotesk, 'Conjure', X + 50, 157, 44, -0.02);
+const [mainLine1, mainLine1W] = textPath(grotesk, 'One set of game rules.', X, 300, 82, -0.02);
+const [mainLine2] = textPath(grotesk, 'Client and server.', X, 390, 82, -0.02);
+const [mainTag] = textPath(geist, 'Game infrastructure for small and mid-size studios', X, 578, 32);
+if (mainLine1W > W - 2 * X) throw new Error(`headline too wide: ${mainLine1W}`);
 const [articleKicker] = textPath(geist, 'CONJURE / ENGINEERING', X, 150, 26, 0.08);
 const [articleLine1] = textPath(grotesk, 'A Borrow Checker', X, 300, 82, -0.02);
 const [articleLine2] = textPath(grotesk, 'for Game Economies', X, 390, 82, -0.02);
@@ -64,7 +69,11 @@ const card = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"
   <rect x="${X}" y="${H - 104}" width="${W - 2 * X}" height="1" fill="${C.line}"/>
 </svg>`;
 
-await sharp(Buffer.from(card)).png({compressionLevel: 9}).toFile('static/img/social-card.png');
+const mainCard = card
+  .replace(`  ${diamond(X + 34, 262, 46, C.gold)}`, `  ${diamond(X + 17, 141, 30, C.gold)}`)
+  .replace(`<path d="${word}" fill="${C.ink}"/>`, `<path d="${mainWord}" fill="${C.ink}"/><path d="${mainLine1}" fill="${C.ink}"/>`)
+  .replace(`<path d="${line1}" fill="${C.ink}" fill-opacity="0.9"/>`, `<path d="${mainLine2}" fill="${C.gold}"/><path d="${mainTag}" fill="${C.ink}" fill-opacity="0.8"/>`);
+await sharp(Buffer.from(mainCard)).png({compressionLevel: 9}).toFile('static/img/social-card.png');
 const articleCard = card
   .replace(`  ${diamond(X + 34, 262, 46, C.gold)}`, `  ${diamond(W - X, 141, 34, C.gold)}`)
   .replace(`<path d="${word}" fill="${C.ink}"/>`, `<path d="${articleKicker}" fill="${C.gold}"/><path d="${articleLine1}" fill="${C.ink}"/>`)

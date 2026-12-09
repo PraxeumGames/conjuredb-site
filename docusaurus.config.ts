@@ -6,13 +6,20 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'Conjure',
-  tagline: 'Game infrastructure for small studios.',
+  tagline: 'Game infrastructure for small and mid-size studios.',
   favicon: 'img/favicon.svg',
 
   // .ico fallback for browsers that don't take an SVG favicon.
   headTags: [
     {tagName: 'link', attributes: {rel: 'icon', href: '/img/favicon.ico', sizes: '48x48'}},
   ],
+
+  // Visit counter (GoatCounter: no cookies). count.js reports the first page load;
+  // src/clientModules/goatcounter.ts reports in-site navigations.
+  scripts: [
+    {src: 'https://gc.zgo.at/count.js', async: true, 'data-goatcounter': 'https://conjuredb.goatcounter.com/count'},
+  ],
+  clientModules: ['./src/clientModules/goatcounter.ts'],
 
   future: {
     v4: true, // Improve compatibility with the upcoming Docusaurus v4
@@ -105,7 +112,7 @@ const config: Config = {
           // Brand column: mark, wordmark and one line.
           items: [
             {
-              html: '<div class="cdb-footer-brand"><span class="cdb-footer-mark" aria-hidden="true"></span><span class="cdb-footer-word">Conjure</span><p>Game infrastructure for small studios, built on .NET.</p></div>',
+              html: '<div class="cdb-footer-brand"><span class="cdb-footer-mark" aria-hidden="true"></span><span class="cdb-footer-word">Conjure</span><p>Game infrastructure for small and mid-size studios, built on .NET.</p></div>',
             },
           ],
         },

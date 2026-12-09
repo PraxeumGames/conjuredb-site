@@ -184,7 +184,7 @@ function Scope(): ReactNode {
           </div>
           <div>
             <dt>What a pilot is</dt>
-            <dd>Conjure carries your game’s data, rules and server, so adopting it is a decision for a whole game, not for one feature. A pilot is scoped with the studio around a real project. <Link to="/#licensing">Discuss a pilot with Mstislav →</Link> Authentication is supplied by the studio; a turnkey auth or payments integration is not included. LiveOps, admin tools and analytics are outside the current focus.</dd>
+            <dd>Conjure carries your game’s data, rules and server, so adopting it is a decision for a whole game, not for one feature. The best fit is a project starting from scratch, or a game that has no metagame yet or only a minimal one. <Link to="/#licensing">Discuss a pilot with Mstislav →</Link> Authentication is supplied by the studio; a turnkey auth or payments integration is not included. LiveOps, admin tools and analytics are outside the current focus.</dd>
           </div>
         </dl>
       </div>
