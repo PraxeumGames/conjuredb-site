@@ -10,6 +10,7 @@ import FeatureSlice from '@site/src/components/FeatureSlice';
 import ClanRewardDemo from '@site/src/components/ClanRewardDemo';
 import AuctionSafetyDemo from '@site/src/components/AuctionSafetyDemo';
 import PassRefundDemo from '@site/src/components/PassRefundDemo';
+import CompanionDemo from '@site/src/components/CompanionDemo';
 import mk from './marketing.module.css';
 import styles from './demos.module.css';
 
@@ -53,6 +54,7 @@ const CATALOG = [
   ['reactive-ui', 'Shop & payment priorities', 'Checked SchemaDSL'],
   ['auction-safety', 'Auction payout', 'Compiler diagnostic'],
   ['pass-refunds', 'Season Pass refunds', 'RFC design'],
+  ['companions', 'Companion upgrades', 'Ashen source + illustration'],
   ['replay', 'Journal replay', 'Browser illustration'],
   ['gameplay-state', 'Collision & progression', 'Browser illustration'],
   ['feature-slice', 'Battle Pass wiring', 'Ashen source + illustration'],
@@ -85,6 +87,7 @@ export default function Demos(): ReactNode {
         <ClanRewardDemo />
         <AuctionSafetyDemo />
         <PassRefundDemo />
+        <CompanionDemo />
         <section id="four-things" className="cdb-section">
           <div className="container">
             <div className={styles.demoLead}>

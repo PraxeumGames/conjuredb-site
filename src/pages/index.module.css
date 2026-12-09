@@ -348,3 +348,16 @@
 .heroCtas { display: flex; flex-wrap: wrap; gap: .75rem; }
 .heroProof { margin: 1rem 0 0; max-width: 46ch; color: #eee5d9; font-size: var(--fs-sm); line-height: 1.55; }
 .heroProof a { color: #f0cd81; font-weight: 650; }
+
+/* Landing: problem, "what it replaces" cards and fit lists. */
+.sectionLink { margin: 1.5rem 0 0; font-weight: 600; }
+.replaceCard { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+.replaceCard:hover { color: inherit; text-decoration: none; }
+.replaceCard p { flex: 1; }
+.replaceMore { margin-top: 1rem; color: var(--ifm-color-primary); font-size: var(--fs-sm); font-weight: 600; }
+.fit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3rem); max-width: 56rem; margin: 2.5rem auto 0; text-align: left; }
+.fit h3 { margin: 0 0 .8rem; font-size: var(--fs-h3); }
+.fit ul { margin: 0; padding-left: 1.1rem; }
+.fit li { margin-bottom: .5rem; color: var(--cdb-muted); }
+.fit li::marker { color: var(--ifm-color-primary); }
+@media (max-width: 640px) { .fit { grid-template-columns: 1fr; } }
