@@ -174,8 +174,8 @@ function Scope(): ReactNode {
     <section className={styles.scope} id="scope" aria-labelledby="scope-title">
       <div className="container">
         <div className={styles.sectionHead}>
-          <div><span className="cdb-kicker">Evaluate Conjure</span><h2 id="scope-title">Start with one gameplay loop.</h2></div>
-          <p>Conjure is in in development. Use the walkthroughs to inspect the design today; discuss access and fit for your game as part of a potential pilot.</p>
+          <div><span className="cdb-kicker">Evaluate Conjure</span><h2 id="scope-title">Conjure is infrastructure, not a plugin.</h2></div>
+          <p>Conjure is in development. Use the walkthroughs to inspect the design today; discuss access and fit for your game as part of a potential pilot.</p>
         </div>
         <dl className={styles.scopeList}>
           <div>
@@ -183,8 +183,8 @@ function Scope(): ReactNode {
             <dd>Try the <Link to="/demos#gameplay-example">browser walkthrough</Link> for offline rewards with a saved clan bonus, or read the <Link to="/docs/getting-started">.NET client example</Link>. The guide starts on the client; it isn’t a full client-plus-server setup.</dd>
           </div>
           <div>
-            <dt>What a pilot could test</dt>
-            <dd>Pick one loop in your game, such as a reward that must work offline. Test how it plugs into your client, what the server verifies and what happens on reconnect. <Link to="/#licensing">Discuss a pilot with Mstislav →</Link> Authentication is supplied by the studio; a turnkey auth or payments integration is not included. LiveOps, admin tools and analytics are outside the current focus.</dd>
+            <dt>What a pilot is</dt>
+            <dd>Conjure carries your game’s data, rules and server, so adopting it is a decision for a whole game, not for one feature. A pilot is scoped with the studio around a real project. <Link to="/#licensing">Discuss a pilot with Mstislav →</Link> Authentication is supplied by the studio; a turnkey auth or payments integration is not included. LiveOps, admin tools and analytics are outside the current focus.</dd>
           </div>
         </dl>
       </div>

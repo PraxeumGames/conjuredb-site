@@ -299,7 +299,7 @@ function CommercialModel(): ReactNode {
           <div>
             <span className="cdb-kicker">Founder</span>
             <h2>Talk to Mstislav Pavlov</h2>
-            <p>For an investment conversation or a pilot around one feature in your game, contact Mstislav directly. A recorded client-server tech demo is in preparation: send an email and you will get it when it ships.</p>
+            <p>For a studio pilot, contact Mstislav directly. A recorded client-server tech demo is in preparation: send an email and you will get it when it ships.</p>
           </div>
           <div className={styles.actions}>
             <a href="mailto:mstislav@conjuredb.com">mstislav@conjuredb.com</a>
