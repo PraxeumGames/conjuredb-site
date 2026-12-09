@@ -71,7 +71,7 @@ export default function Demos(): ReactNode {
         <div className="container">
           <span className="cdb-kicker">Technical demos</span>
           <h1 className={mk.pageTitle}>See how game rules behave.</h1>
-          <p className={mk.pageLead}>Pick a gameplay problem. Each demo runs as a browser illustration; its label tells you whether the code was checked, comes from Ashen, or is a proposed design.</p>
+          <p className={mk.pageLead}>Pick a gameplay problem. Each demo runs as a browser illustration; its label tells you whether the code was checked, comes from Ashen, or is a proposed design. Ashen Paths is our reference game. Today it runs offline on the client data layer; the server scenes on this page are illustrations.</p>
           <nav className={styles.catalog} aria-label="All demo scenarios">
             {CATALOG.map(([id, title, evidence]) => (
               <Link className={styles.catalogItem} key={id} to={`#${id}`}>

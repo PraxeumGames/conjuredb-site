@@ -117,7 +117,7 @@ export default function TwoPlaces({id}: {id?: string}): ReactNode {
       <DemoStage
         title="one command, two places"
         steps={steps}
-        costLine="same result verified on x86-64, ARM64 and IL2CPP"
+        costLine="same result by construction: only deterministic operations compile"
         codeTabs={[{id: 'compiler', label: 'what the compiler does', content: <CodeWindow tabs={BUY_TABS} dense />}]}>
         {({index, run: k}) => {
           const run = STEP_RUN[index];

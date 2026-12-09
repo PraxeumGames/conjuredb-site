@@ -1,3 +1,7 @@
+---
+description: "Reference for the Conjure query language: sources, filters, joins, aggregation, windows, nested pipelines, ordering, set operations, result signatures and sampling."
+---
+
 # ConjureDB Query Language Reference
 
 This reference describes the **implemented Syntax V3 query contract (waves

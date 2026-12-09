@@ -264,7 +264,8 @@ function FrameState(): ReactNode {
         <h2 className="cdb-h2">vs a hand-written ECS and Unity Entities</h2>
         <p className="cdb-lead">
           Per-frame state measured on the Arena sample: 100 000 units, projectiles, hits, respawns,
-          same RNG draw order and identical digests.
+          same RNG draw order and identical digests. Measured September 2026 on a release IL2CPP player,
+          Apple M4 Max.
         </p>
         <div className={styles.tableWrap} style={{maxWidth: '44rem', margin: '1.6rem auto 0'}}>
           <table className={styles.benchTable}>
@@ -329,14 +330,16 @@ function Families(): ReactNode {
           <strong>{BENCH_SUMMARY.families} query families</strong> — {BENCH_SUMMARY.caseCount}{' '}
           BenchmarkDotNet cases vs SQLite at 50,000 players, spanning filters, lookups, joins,
           aggregation, windows, semi/anti/exists, set operations, outer joins, distinct and
-          sort/pagination. All <strong>{BENCH_SUMMARY.releaseCommon} production-tier cases run
-          ≥{BENCH_SUMMARY.target}×</strong>, none slower; the weakest is {BENCH_SUMMARY.weakest}×.
+          sort/pagination. All <strong>{BENCH_SUMMARY.releaseCommon} production-tier cases ran
+          ≥{BENCH_SUMMARY.target}×</strong>, none slower; the weakest was {BENCH_SUMMARY.weakest}×.
           Every row carries all three baselines side by side — open one for the ConjureDB, LINQ and
           SQL form and the per-engine timings. Browse by family:
         </p>
         <BenchmarkExplorer />
         <p className={styles.caveat}>
-          Methodology: ConjureDB and SQLite figures are from the project's authoritative all-case
+          Methodology: Measured on 31 May 2026. The engine has grown substantially since then; current
+          development builds are being re-tuned, and these figures will be re-published before release.{' '}
+          ConjureDB and SQLite figures are from the project's authoritative all-case
           BenchmarkDotNet proof (57 cases) vs SQLite, Release, .NET 8, 50,000-row datasets; the
           best-measured ConjureDB variant is shown per query. The LINQ baseline is measured
           separately on the identical dataset and query parameters (in-process timing). These are{' '}

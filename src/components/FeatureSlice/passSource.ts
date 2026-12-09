@@ -24,7 +24,7 @@ export const ASHEN_PASS_UI_TABS: CodeTab[] = [{
 }];
 
 export const ASHEN_PASS_QUERY_TABS: CodeTab[] = [{
-  name: 'ashen-paths.unimem',
+  name: 'ashen-paths.conjure',
   lang: 'SchemaDSL',
   lines: ASHEN_PASS_OVERVIEW.split('\n'),
 }];
