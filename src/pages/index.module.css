@@ -259,8 +259,17 @@
   .terms div + div { border-inline-start: 0; border-top: 1px solid var(--cdb-line); }
 }
 
-.founder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 2rem; }
+.founder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 2rem; text-align: left; }
 .founder h2 { margin: .4rem 0; }
+.demoSignup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-top: 2rem; scroll-margin-top: 4.5rem; text-align: left; }
+.demoSignup > div:last-child { flex: 0 1 26rem; min-width: min(100%, 17rem); }
+.demoSignup h2 { margin: .4rem 0; }
+.demoSignup p { max-width: 56ch; margin: 0; }
+.signupForm { display: flex; gap: .6rem; }
+.signupForm input[type='email'] { flex: 1 1 auto; min-width: 0; padding: .6rem .85rem; border: 1px solid var(--cdb-line); border-radius: var(--ifm-button-border-radius); background: var(--cdb-surface); color: inherit; font: inherit; }
+.signupForm input[type='email']:focus-visible { outline: 2px solid var(--ifm-color-primary); outline-offset: 1px; }
+.demoSignup .signupNote { margin-top: .5rem; font-size: var(--fs-xs, .75rem); }
+.signupNote a { color: var(--cdb-muted); }
 .founder p { max-width: 56ch; margin: 0; }
 
 .roster {

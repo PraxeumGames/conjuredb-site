@@ -20,7 +20,7 @@ function Hero(): ReactNode {
           Your team writes each rule once. Conjure turns it into client code and a game server you can host yourself.</p>
         <div className={styles.heroCtas}>
           <Link className="button button--primary button--lg" to="#companions">See one feature in action ↓</Link>
-          <a className="button button--secondary button--lg" href="mailto:mstislav@conjuredb.com?subject=Tech%20demo%3A%20notify%20me">Get the tech demo when it ships</a>
+          <Link className="button button--secondary button--lg" to="#tech-demo">Get the tech demo when it ships</Link>
         </div>
         <p className={styles.heroProof}>
           In a recovery test, a host stopped during a clan donation. The client retried. The gold moved once.{' '}
@@ -276,6 +276,7 @@ function StudioCase(): ReactNode {
 function CommercialModel(): ReactNode {
   useBrokenLinks().collectAnchor('licensing');
   useBrokenLinks().collectAnchor('contact');
+  useBrokenLinks().collectAnchor('tech-demo');
   return (
     <section className="cdb-section" id="licensing">
       <div className="container">
@@ -295,11 +296,27 @@ function CommercialModel(): ReactNode {
             <dd>While licensed, inspect and modify the runtime and server code. The compiler stays proprietary.</dd>
           </div>
         </dl>
+        <div className={styles.demoSignup} id="tech-demo">
+          <div>
+            <span className="cdb-kicker">Tech demo</span>
+            <h2>Get the tech demo when it ships</h2>
+            <p>A recorded client-server tech demo is in preparation. Leave your email and you will get one message when it is out.</p>
+          </div>
+          <div>
+            {/* Plain HTML post: Buttondown may show its own confirmation or CAPTCHA page. */}
+            <form className={styles.signupForm} action="https://buttondown.com/api/emails/embed-subscribe/mstislav" method="post" target="_blank">
+              <input type="hidden" name="tag" value="tech-demo" />
+              <input type="email" name="email" required autoComplete="email" placeholder="you@studio.com" aria-label="Email address" />
+              <button type="submit" className="button button--primary">Notify me</button>
+            </form>
+            <p className={styles.signupNote}><a href="https://buttondown.com/refer/mstislav" target="_blank" rel="noopener noreferrer">Powered by Buttondown</a></p>
+          </div>
+        </div>
         <div className={styles.founder} id="contact">
           <div>
             <span className="cdb-kicker">Founder</span>
             <h2>Talk to Mstislav Pavlov</h2>
-            <p>For a studio pilot, contact Mstislav directly. A recorded client-server tech demo is in preparation: send an email and you will get it when it ships.</p>
+            <p>For a studio pilot, contact Mstislav directly.</p>
           </div>
           <div className={styles.actions}>
             <a href="mailto:mstislav@conjuredb.com">mstislav@conjuredb.com</a>
