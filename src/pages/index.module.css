@@ -355,6 +355,14 @@
 .replaceCard:hover { color: inherit; text-decoration: none; }
 .replaceCard p { flex: 1; }
 .replaceMore { margin-top: 1rem; color: var(--ifm-color-primary); font-size: var(--fs-sm); font-weight: 600; }
+.alsoTitle { margin: 3rem 0 1.2rem; color: var(--cdb-muted); font-size: var(--fs-sm); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.alsoList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 2rem; margin: 0; padding: 0; list-style: none; text-align: left; }
+.alsoList li { display: flex; flex-direction: column; gap: .25rem; padding-left: .9rem; border-left: 2px solid var(--ifm-color-primary); }
+.alsoList li a, .alsoList li strong { font-weight: 600; }
+.alsoList li strong { color: var(--ifm-heading-color); }
+.alsoList li span { color: var(--cdb-muted); font-size: var(--fs-sm); line-height: 1.5; }
+@media (max-width: 996px) { .alsoList { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .alsoList { grid-template-columns: 1fr; } }
 .fit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3rem); max-width: 56rem; margin: 2.5rem auto 0; text-align: left; }
 .fit h3 { margin: 0 0 .8rem; font-size: var(--fs-h3); }
 .fit ul { margin: 0; padding-left: 1.1rem; }

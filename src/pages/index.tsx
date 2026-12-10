@@ -52,12 +52,24 @@ const REPLACES = [
   {title: 'Screen refresh code', text: 'Screens bind to queries. When a balance changes, the rows that depend on it update by themselves.', to: '/demos#companions', more: 'Try it'},
 ];
 
+const ALSO_COVERED: {title: string; text: string; to?: string}[] = [
+  {title: 'Save migrations', text: 'When a table changes between releases, old saves still load, or the load stops until you declare the migration.', to: '/docs/schema/schema-migration'},
+  {title: 'Saves on the device', text: 'Snapshots, a write-ahead journal and optional encryption.', to: '/docs/engine/persistence'},
+  {title: 'State shared between players', text: 'Clans, a treasury, a limited stock. One command can change several players.', to: '/platform'},
+  {title: 'Server time', text: 'Cooldowns, daily resets and season windows check the server clock, not the device clock.'},
+  {title: 'Server storage', text: 'Player state is kept in Postgres, with snapshots in object storage.'},
+  {title: 'Support commands', text: 'Grants and corrections are schema commands limited by role.'},
+  {title: 'Player data deletion', text: 'The server erases a player on request and destroys their keys.'},
+  {title: 'Fast queries on both sides', text: 'Declared queries compile to C# at build time and use the indexes you declare. The server runs the same compiled queries and commands as the client.', to: '/data-layer'},
+  {title: 'Editor support', text: 'Completion, go to definition, rename and formatting for schema files in VS Code.', to: '/docs/schema/schema-tooling'},
+];
+
 function Replaces(): ReactNode {
   return (
     <section className="cdb-section cdb-surface" aria-labelledby="replaces-title">
       <div className="container">
         <span className="cdb-kicker">What it replaces</span>
-        <h2 className="cdb-h2" id="replaces-title">Six things your team stops building</h2>
+        <h2 className="cdb-h2" id="replaces-title">What your team stops building</h2>
         <div className="cdb-grid">
           {REPLACES.map(item => (
             <Link key={item.title} className={`cdb-card cdb-card--link ${styles.replaceCard}`} to={item.to}>
@@ -67,6 +79,15 @@ function Replaces(): ReactNode {
             </Link>
           ))}
         </div>
+        <h3 className={styles.alsoTitle}>Also covered</h3>
+        <ul className={styles.alsoList}>
+          {ALSO_COVERED.map(item => (
+            <li key={item.title}>
+              {item.to ? <Link to={item.to}>{item.title}</Link> : <strong>{item.title}</strong>}
+              <span>{item.text}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
