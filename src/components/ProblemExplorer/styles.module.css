@@ -1,0 +1,389 @@
+/* ProblemExplorer — Engine Blueprint interactive 4-scenario studio problem explorer. */
+
+.explorer {
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-md);
+  background: var(--cdb-surface);
+  overflow: hidden;
+}
+
+/* ---- Top 4-tab selector rail ----------------------------------------- */
+.tabRail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cdb-line);
+  border-bottom: 1px solid var(--cdb-line);
+}
+
+.tabBtn {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.88rem 1rem;
+  border: 0;
+  background: var(--cdb-surface);
+  color: var(--cdb-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.tabBtn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ifm-color-primary);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.tabBtn:hover {
+  background: var(--cdb-surface-2);
+  color: var(--cdb-ink);
+}
+
+.tabBtnActive {
+  background: var(--ifm-background-color);
+  color: var(--cdb-ink);
+}
+
+.tabBtnActive::before {
+  opacity: 1;
+}
+
+.tabNum {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--cdb-dim);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.tabBtnActive .tabNum {
+  color: var(--ifm-color-primary);
+}
+
+.tabText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.tabText strong {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  line-height: 1.25;
+  color: inherit;
+}
+
+.tabText small {
+  font-family: var(--cdb-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: var(--cdb-dim);
+}
+
+.tabBtnActive .tabText small {
+  color: var(--cdb-server);
+}
+
+/* ---- Scenario header & 2-column comparison --------------------------- */
+.panel {
+  background: var(--ifm-background-color);
+}
+
+.panelHead {
+  padding: clamp(1.1rem, 2.2vw, 1.55rem) clamp(1.1rem, 2.5vw, 1.75rem);
+  border-bottom: 1px solid var(--cdb-line);
+  background: var(--cdb-surface-2);
+}
+
+.panelTag {
+  display: block;
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  color: var(--ifm-color-primary);
+}
+
+.panelHead h3 {
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  color: var(--cdb-ink);
+  margin: 0.42rem 0 0;
+}
+
+.compareGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cdb-line);
+}
+
+.breaksPane,
+.solvedPane {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.2rem, 2.4vw, 1.75rem);
+  background: var(--ifm-background-color);
+}
+
+.breaksPane {
+  border-top: 2px solid var(--cdb-wire);
+}
+
+.solvedPane {
+  border-top: 2px solid var(--ifm-color-primary);
+  background: var(--cdb-surface);
+}
+
+.paneHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.9rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--cdb-line);
+}
+
+.badgeBad,
+.badgeGood {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 0.16rem 0.48rem;
+  border-radius: var(--r-sm);
+}
+
+.badgeBad {
+  color: var(--cdb-wire);
+  background: var(--cdb-wire-soft);
+  border: 1px solid color-mix(in srgb, var(--cdb-wire) 42%, transparent);
+}
+
+.badgeGood {
+  color: var(--ifm-color-primary);
+  background: var(--cdb-primary-soft);
+  border: 1px solid var(--cdb-primary-line);
+}
+
+.paneSub {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--cdb-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--cdb-dim);
+  text-transform: uppercase;
+}
+
+.paneSub img {
+  display: block;
+  object-fit: contain;
+}
+
+/* Left pane: What breaks today */
+.failureList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+}
+
+.failureList li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: baseline;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--cdb-line);
+}
+
+.failureList li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.failCode {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--cdb-wire);
+}
+
+.failureList strong {
+  display: block;
+  color: var(--cdb-ink);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.failureList p {
+  margin: 0;
+  color: var(--cdb-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.56;
+}
+
+/* Right pane: Concrete Conjure flow trace */
+.traceList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.85rem;
+  flex: 1 1 auto;
+}
+
+.traceList li {
+  display: grid;
+  grid-template-columns: 7.4rem minmax(0, 1fr);
+  gap: 0.35rem 0.85rem;
+  align-items: baseline;
+  padding: 0.72rem 0.85rem;
+  border: 1px solid var(--cdb-line);
+  border-left-width: 2px;
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+}
+
+.traceGold {
+  border-left-color: var(--ifm-color-primary) !important;
+}
+
+.traceServer {
+  border-left-color: var(--cdb-server) !important;
+}
+
+.traceWire {
+  border-left-color: var(--cdb-wire) !important;
+}
+
+.traceTag {
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.traceGold .traceTag { color: var(--ifm-color-primary); }
+.traceServer .traceTag { color: var(--cdb-server); }
+.traceWire .traceTag { color: var(--cdb-wire); }
+
+.traceList p {
+  margin: 0;
+  color: var(--cdb-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.54;
+}
+
+.traceList strong {
+  color: var(--cdb-ink);
+}
+
+/* Optional subtle rule peek */
+.peekDetails {
+  margin-top: 1rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+}
+
+.peekDetails summary {
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--cdb-muted);
+  user-select: none;
+}
+
+.peekDetails summary:hover {
+  color: var(--ifm-color-primary);
+}
+
+.peekCode {
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border: 0;
+  border-top: 1px solid var(--cdb-line);
+  border-radius: 0;
+  background: var(--cdb-surface-2);
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  color: var(--cdb-ink);
+}
+
+.peekCode code {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Action links */
+.paneLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.35rem;
+  margin-top: 1.25rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--cdb-line);
+}
+
+.paneLinks a {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+}
+
+.paneLinks a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---- Responsive breakpoints ------------------------------------------ */
+@media (max-width: 1024px) {
+  .tabRail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compareGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .tabRail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .traceList li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

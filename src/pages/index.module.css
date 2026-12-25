@@ -1,7 +1,7 @@
 /* Homepage — Engine Blueprint (Precision Systems & Architectural Engineering).
-   Continuous architectural vertical rails, CAD corner ticks, interactive
-   Compiler Workbench, 2x2 Pillar Matrix, Dogfood Dossier + Engineering Notes,
-   and unified Status & Scope Ledger. */
+   Continuous architectural vertical rails, CAD corner ticks, Problem Explorer,
+   TangleToSchema root cause, Studio Plumbing datasheet, Ashen Paths Dossier +
+   Economy Deep Dives, and unified Status & Scope Ledger. */
 
 .blueprintPage {
   background: var(--ifm-background-color);
@@ -116,7 +116,7 @@
   letter-spacing: -0.036em;
   color: var(--cdb-ink);
   margin: 0.55rem 0 0;
-  max-width: 22ch;
+  max-width: 23ch;
   text-wrap: balance;
 }
 
@@ -148,7 +148,7 @@
   text-underline-offset: 4px;
 }
 
-/* ---- HERO: Engine Spec + Framed Runtime Viewport --------------------- */
+/* ---- HERO: Studio Outcome + Framed Runtime Viewport ------------------ */
 .heroGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
@@ -205,7 +205,7 @@
 
 .heroTitle {
   font-family: var(--ifm-heading-font-family);
-  font-size: clamp(2.4rem, 4.25vw, 3.95rem);
+  font-size: clamp(2.4rem, 4.3vw, 4rem);
   font-weight: 700;
   line-height: 0.99;
   letter-spacing: -0.042em;
@@ -226,16 +226,9 @@
   margin: 1.5rem 0 2rem;
   color: var(--cdb-muted);
   font-size: var(--fs-lg);
-  line-height: 1.6;
+  line-height: 1.62;
   max-width: 49ch;
   text-wrap: pretty;
-}
-
-.heroLead code {
-  font-size: 0.88em;
-  padding: 0.08rem 0.32rem;
-  color: var(--cdb-ink);
-  background: var(--cdb-surface);
 }
 
 .heroCtas {
@@ -268,7 +261,7 @@
   animation: cdb-pulse 2.4s ease-in-out infinite;
 }
 
-/* Right column: Framed Engine Viewport + Docked SchemaDSL */
+/* Right column: Framed Engine Viewport + Docked Studio Outcome Ledger */
 .heroViewportCol {
   display: flex;
   flex-direction: column;
@@ -300,7 +293,7 @@
 .viewportMedia {
   position: relative;
   flex: 1 1 auto;
-  min-height: 16.5rem;
+  min-height: 17.5rem;
   overflow: hidden;
   background: #0a0b0d;
 }
@@ -309,8 +302,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 16.5rem;
-  max-height: 22rem;
+  min-height: 17.5rem;
+  max-height: 23.5rem;
   object-fit: cover;
   object-position: center 50%;
 }
@@ -319,7 +312,7 @@
   content: '';
   position: absolute;
   inset: auto 0 0 0;
-  height: 30%;
+  height: 28%;
   background: linear-gradient(180deg, transparent, rgba(10, 11, 13, 0.72));
   pointer-events: none;
 }
@@ -380,298 +373,81 @@
   border-right-width: 1.5px;
 }
 
-/* Docked SchemaDSL strip under viewport */
-.codeDock {
+/* Docked Studio Pain → Outcome Ledger under viewport */
+.outcomeDock {
   border-top: 1px solid var(--cdb-line-strong);
-  background: var(--cdb-surface-2);
-}
-
-.codeDockHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 1.15rem;
-  border-bottom: 1px solid var(--cdb-line);
-  background: var(--cdb-surface);
-  font-family: var(--cdb-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.codeFile {
-  color: var(--ifm-color-primary);
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0.02em;
-}
-
-.codeMeta {
-  color: var(--cdb-dim);
-}
-
-.codeBody {
-  margin: 0;
-  padding: 0.85rem 1.15rem;
-  overflow-x: auto;
-  border: 0;
-  border-radius: 0;
-  background: var(--ifm-background-color);
-  font-family: var(--cdb-mono);
-  font-size: 0.74rem;
-  line-height: 1.55;
-  color: var(--cdb-ink);
-}
-
-.codeBody code {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font-size: inherit;
-  color: inherit;
-}
-
-.tkKw { color: var(--ifm-color-primary); font-weight: 500; }
-.tkTy { color: var(--cdb-server); }
-.tkFn { color: var(--cdb-ink); font-weight: 600; }
-.tkVar { color: var(--cdb-wire); }
-.tkNum { color: var(--ifm-color-primary); }
-
-.emitRail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.58rem 1.15rem;
-  border-top: 1px solid var(--cdb-line);
-  background: var(--cdb-surface);
-  font-family: var(--cdb-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.03em;
-}
-
-.emitSource {
-  color: var(--cdb-muted);
-}
-
-.emitArrow,
-.emitPlus {
-  color: var(--cdb-dim);
-}
-
-.emitCheck,
-.emitClient,
-.emitServer {
-  padding: 0.14rem 0.45rem;
-  border-radius: var(--r-sm);
-  font-weight: 600;
-}
-
-.emitCheck {
-  border: 1px solid color-mix(in srgb, var(--cdb-wire) 45%, transparent);
-  background: var(--cdb-wire-soft);
-  color: var(--cdb-wire);
-}
-
-.emitClient {
-  border: 1px solid var(--cdb-primary-line);
-  background: var(--cdb-primary-soft);
-  color: var(--ifm-color-primary);
-}
-
-.emitServer {
-  border: 1px solid var(--cdb-server-line);
-  background: var(--cdb-server-soft);
-  color: var(--cdb-server);
-}
-
-/* ---- SEC 02: 2x2 Architectural Pillars + Runtime Datasheet ----------- */
-.pillarGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--cdb-line);
-  border: 1px solid var(--cdb-line);
-}
-
-.pillarCell {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: clamp(1.4rem, 2.8vw, 2rem);
-  background: var(--ifm-background-color);
-  transition: background var(--dur-fast) var(--ease);
-}
-
-.pillarCell::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--ifm-color-primary);
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease);
-}
-
-.pillarCell:hover {
-  background: var(--cdb-surface-2);
-}
-
-.pillarCell:hover::before {
-  opacity: 1;
-}
-
-.pillarMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 0.8rem;
-  margin-bottom: 1rem;
-  font-family: var(--cdb-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
-
-.pillarId {
-  color: var(--ifm-color-primary);
-  font-weight: 600;
-}
-
-.pillarSpec {
-  padding: 0.14rem 0.45rem;
-  border: 1px solid var(--cdb-server-line);
-  border-radius: var(--r-sm);
-  background: var(--cdb-server-soft);
-  color: var(--cdb-server);
-  font-weight: 600;
-}
-
-.pillarCell h3 {
-  font-family: var(--ifm-heading-font-family);
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: var(--cdb-ink);
-  margin: 0 0 0.65rem;
-}
-
-.pillarCell p {
-  flex: 1 1 auto;
-  margin: 0;
-  color: var(--cdb-muted);
-  font-size: var(--fs-md);
-  line-height: 1.6;
-}
-
-.pillarLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 1.35rem;
-  margin-top: 1.25rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--cdb-line);
-}
-
-.pillarLinks a {
-  font-family: var(--cdb-mono);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--ifm-color-primary);
-}
-
-.pillarLinks a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* Compact 3x3 Technical Datasheet */
-.specTableWrap {
-  margin-top: clamp(1.75rem, 3.2vw, 2.5rem);
-  border: 1px solid var(--cdb-line);
   background: var(--ifm-background-color);
 }
 
-.specTableBar {
+.outcomeHead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem 1rem;
-  padding: 0.62rem 1.15rem;
+  padding: 0.52rem 1.15rem;
   border-bottom: 1px solid var(--cdb-line);
   background: var(--cdb-surface-2);
   font-family: var(--cdb-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.11em;
+  font-size: 0.65rem;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--cdb-muted);
+  color: var(--cdb-dim);
 }
 
-.specTableBar span:first-child {
+.outcomeHead span:first-child {
   color: var(--ifm-color-primary);
   font-weight: 600;
 }
 
-.specGrid {
+.outcomeList {
+  margin: 0;
+}
+
+.outcomeList > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  background: var(--cdb-line);
-}
-
-.specCell {
-  padding: 0.95rem 1.15rem;
-  background: var(--ifm-background-color);
-  display: flex;
-  flex-direction: column;
-  gap: 0.32rem;
-}
-
-.specCellHead {
-  display: flex;
+  grid-template-columns: 10.6rem minmax(0, 1fr);
+  gap: 0.3rem 0.9rem;
   align-items: baseline;
-  gap: 0.55rem;
+  padding: 0.78rem 1.15rem;
+  border-left: 2px solid transparent;
 }
 
-.specId {
+.outcomeList > div + div {
+  border-top: 1px solid var(--cdb-line);
+}
+
+.outcomeRowGold {
+  border-left-color: var(--ifm-color-primary) !important;
+}
+
+.outcomeRowServer {
+  border-left-color: var(--cdb-server) !important;
+}
+
+.outcomeList dt {
   font-family: var(--cdb-mono);
-  font-size: var(--fs-2xs);
+  font-size: 0.67rem;
   font-weight: 600;
-  color: var(--ifm-color-primary);
-  font-variant-numeric: tabular-nums;
-  flex: none;
+  letter-spacing: 0.08em;
 }
 
-.specLink,
-.specName {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--cdb-ink);
-}
-
-.specLink:hover {
+.outcomeRowGold dt {
   color: var(--ifm-color-primary);
 }
 
-.specCell p {
+.outcomeRowServer dt {
+  color: var(--cdb-server);
+}
+
+.outcomeList dd {
   margin: 0;
-  color: var(--cdb-muted);
-  font-size: var(--fs-xs);
-  line-height: 1.52;
+  color: var(--cdb-ink);
+  font-size: var(--fs-sm);
+  line-height: 1.48;
 }
 
-/* ---- SEC 03: Schematic frame around TangleToSchema ------------------- */
+/* ---- SEC 02: Schematic frame around TangleToSchema ------------------- */
 .schematicFrame {
   border: 1px solid var(--cdb-line);
   border-radius: var(--r-md);
@@ -708,7 +484,86 @@
   background-size: 28px 28px;
 }
 
-/* ---- SEC 04: Proof Dossier + Engineering Notes ----------------------- */
+/* ---- SEC 03: Compact 3x3 Studio Plumbing Datasheet ------------------- */
+.specTableWrap {
+  border: 1px solid var(--cdb-line);
+  background: var(--ifm-background-color);
+}
+
+.specTableBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.62rem 1.15rem;
+  border-bottom: 1px solid var(--cdb-line);
+  background: var(--cdb-surface-2);
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--cdb-muted);
+}
+
+.specTableBar span:first-child {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+.specGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--cdb-line);
+}
+
+.specCell {
+  padding: 1.05rem 1.2rem;
+  background: var(--ifm-background-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.specCellHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.specId {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.specLink,
+.specName {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--cdb-ink);
+}
+
+.specLink:hover {
+  color: var(--ifm-color-primary);
+}
+
+.specCell p {
+  margin: 0;
+  color: var(--cdb-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.54;
+}
+
+/* ---- SEC 04: Ashen Paths Dossier + Economy Deep Dives ---------------- */
 .dossier {
   border: 1px solid var(--cdb-line);
   background: var(--cdb-surface);
@@ -932,7 +787,7 @@
   line-height: 1.58;
 }
 
-/* Part B — Featured Engineering Notes */
+/* Deep Dives / Economy Failure Modes */
 .notesWrap {
   margin-top: clamp(1.75rem, 3.2vw, 2.5rem);
   border: 1px solid var(--cdb-line);
@@ -1421,7 +1276,6 @@
 }
 
 @media (max-width: 880px) {
-  .pillarGrid,
   .specGrid,
   .caseStrip,
   .notesGrid,
@@ -1438,6 +1292,10 @@
 
   .tick {
     display: none;
+  }
+
+  .outcomeList > div {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .dossierStats {

@@ -4,7 +4,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {FOUNDER_LINKEDIN} from '@site/src/components/LinkedInContact';
-import CompilerWorkbench from '@site/src/components/CompilerWorkbench';
+import ProblemExplorer from '@site/src/components/ProblemExplorer';
 import TangleToSchema from '@site/src/components/TangleToSchema';
 import styles from './index.module.css';
 
@@ -43,55 +43,73 @@ function SectionHeader({
   );
 }
 
+const HERO_OUTCOMES = [
+  {
+    label: 'DUPE & CRASH GAPS',
+    text: 'Transfers hold, decide, and settle once — even if a server drops mid-flight.',
+    tone: 'gold' as const,
+  },
+  {
+    label: 'OFFLINE VS. CHEATS',
+    text: 'Players keep playing offline; the server replays actions and rejects tampering.',
+    tone: 'server' as const,
+  },
+  {
+    label: 'STALE SCREENS',
+    text: 'Spend a currency once; every dependent shop card and button updates itself.',
+    tone: 'gold' as const,
+  },
+] as const;
+
 function Hero(): ReactNode {
   return (
     <header className={styles.heroBand}>
       <div className={styles.rail}>
         <div className={styles.heroGrid}>
-          {/* Left column: Authoritative Compiler Positioning */}
+          {/* Left column: Problem & Outcome First */}
           <div className={styles.heroSpec}>
             <div className={styles.specStrip}>
               <span className={styles.specBrand}>CONJURE</span>
               <span className={styles.specSlash} aria-hidden="true">//</span>
-              <span className={styles.specTopic}>GAME ECONOMY COMPILER</span>
+              <span className={styles.specTopic}>GAME INFRASTRUCTURE</span>
               <span className={styles.specDot} aria-hidden="true">·</span>
-              <span className={styles.specClient}>UNITY .NET</span>
+              <span className={styles.specClient}>UNITY CLIENT</span>
               <span className={styles.specPlus} aria-hidden="true">+</span>
-              <span className={styles.specServer}>SELF-HOSTED ORLEANS</span>
+              <span className={styles.specServer}>SELF-HOSTED .NET SERVER</span>
             </div>
 
             <div className={styles.heroCopy}>
               <h1 className={styles.heroTitle}>
-                A compiler for game economies.
-                <span>One schema. Client, server, and safety.</span>
+                Build the metagame once.
+                <span>Without sync drift or economy bugs.</span>
               </h1>
               <p className={styles.heroLead}>
-                Shops, passes, upgrades, clans, auctions. Declare your state, commands, and views
-                once in a <code>.conjure</code> schema. The compiler emits plain AOT C# for Unity
-                and a self-hosted Orleans backend — with offline replay, reactive UI, and
-                compile-time checks that reject rules capable of losing or duplicating currency.
+                Shops, passes, upgrades, clans, auctions. Today studios implement every rule twice
+                — on the Unity client for instant offline play, and again on the server to stop
+                cheats — then spend months chasing dupe bugs, retries, and stale UI. With Conjure
+                you define each rule once and get both sides ready to host yourself.
               </p>
               <div className={styles.heroCtas}>
                 <Link className="button button--primary button--lg" to="#tech-demo">
                   Get the tech demo
                 </Link>
-                <Link className="button button--secondary button--lg" to="#compiler-workbench">
-                  Inspect schema &amp; output ↓
+                <Link className="button button--secondary button--lg" to="#problems">
+                  See the problems we solve ↓
                 </Link>
               </div>
             </div>
 
             <div className={styles.statusBar}>
               <span className={styles.statusDot} aria-hidden="true" />
-              <span>IN DEVELOPMENT · DOGFOODED ON ASHEN PATHS (179 TABLES) · TECH DEMO IN PREPARATION</span>
+              <span>IN DEVELOPMENT · PROVEN ON ASHEN PATHS (179 TABLES) · TECH DEMO IN PREPARATION</span>
             </div>
           </div>
 
-          {/* Right column: Framed Runtime Viewport + Docked DonateToClan SchemaDSL */}
+          {/* Right column: Framed Runtime Viewport + Studio Pain → Outcome Ledger */}
           <div className={styles.heroViewportCol}>
             <div className={styles.viewportHud}>
-              <span>VIEWPORT // ASHEN_PATHS · CINDERWOOD_REACH</span>
-              <span className={styles.hudMode}>CLIENT: LOCAL JOURNAL · SERVER: ORLEANS</span>
+              <span>ASHEN PATHS // CINDERWOOD REACH</span>
+              <span className={styles.hudMode}>OFFLINE CLIENT · SELF-HOSTED SERVER</span>
             </div>
 
             <div className={styles.viewportMedia}>
@@ -108,58 +126,23 @@ function Hero(): ReactNode {
               <span className={styles.viewportTag}>REF_GAME // ASHEN PATHS</span>
             </div>
 
-            <div className={styles.codeDock} aria-label="SchemaDSL example: DonateToClan">
-              <div className={styles.codeDockHead}>
-                <span className={styles.codeFile}>schema.conjure</span>
-                <span className={styles.codeMeta}>SCHEMADSL · CROSS-OWNER TRANSFER</span>
+            <div className={styles.outcomeDock} aria-label="Production problems Conjure solves">
+              <div className={styles.outcomeHead}>
+                <span>PRODUCTION PROBLEMS // SOLVED OUT OF THE BOX</span>
+                <span>ONE SET OF RULES</span>
               </div>
-              <pre className={styles.codeBody}>
-                <code>
-                  <span className={styles.tkKw}>command</span>{' '}
-                  <span className={styles.tkFn}>DonateToClan</span>(amount:{' '}
-                  <span className={styles.tkTy}>long</span>) -&gt;{' '}
-                  <span className={styles.tkTy}>long</span> {'{\n'}
-                  {'  '}
-                  <span className={styles.tkKw}>require</span>{' '}
-                  <span className={styles.tkVar}>@amount</span> &gt;{' '}
-                  <span className={styles.tkNum}>0</span>{' '}
-                  <span className={styles.tkKw}>else</span> InvalidAmount{'\n'}
-                  {'  '}
-                  <span className={styles.tkKw}>require</span> me.Gold &gt;={' '}
-                  <span className={styles.tkVar}>@amount</span>{' '}
-                  <span className={styles.tkKw}>else</span> NotEnoughGold{'\n'}
-                  {'  '}
-                  <span className={styles.tkKw}>require</span> me.ClanId != null{' '}
-                  <span className={styles.tkKw}>else</span> NotInClan{'\n'}
-                  {'  '}
-                  <span className={styles.tkKw}>require</span>{' '}
-                  <span className={styles.tkTy}>ClanMembership</span> m (m.Clan == me.ClanId{'\n'}
-                  {'    '}&amp;&amp; m.Player == me.Id){' '}
-                  <span className={styles.tkKw}>else</span> NotInClan{'\n'}
-                  {'  '}
-                  <span className={styles.tkKw}>require</span>{' '}
-                  <span className={styles.tkTy}>Clan</span> c (c.Id == me.ClanId){' '}
-                  <span className={styles.tkKw}>else</span> NoClan{'\n'}
-                  {'  '}
-                  <span className={styles.tkKw}>update</span> me {'{'} Gold -={' '}
-                  <span className={styles.tkVar}>@amount</span> {'}\n'}
-                  {'  '}
-                  <span className={styles.tkKw}>update</span> c {'{'} Treasury +={' '}
-                  <span className={styles.tkVar}>@amount</span> {'}\n'}
-                  {'  '}
-                  <span className={styles.tkKw}>return</span> me.Gold{'\n'}
-                  {'}'}
-                </code>
-              </pre>
-              <div className={styles.emitRail}>
-                <span className={styles.emitSource}>schema.conjure</span>
-                <span className={styles.emitArrow} aria-hidden="true">→</span>
-                <span className={styles.emitCheck}>DP1203 check</span>
-                <span className={styles.emitArrow} aria-hidden="true">→</span>
-                <span className={styles.emitClient}>Client.g.cs</span>
-                <span className={styles.emitPlus} aria-hidden="true">+</span>
-                <span className={styles.emitServer}>ServerGrain.g.cs</span>
-              </div>
+              <dl className={styles.outcomeList}>
+                {HERO_OUTCOMES.map(item => (
+                  <div
+                    key={item.label}
+                    className={
+                      item.tone === 'server' ? styles.outcomeRowServer : styles.outcomeRowGold
+                    }>
+                    <dt>{item.label}</dt>
+                    <dd>{item.text}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
         </div>
@@ -168,173 +151,135 @@ function Hero(): ReactNode {
   );
 }
 
-function WorkbenchSection(): ReactNode {
-  useBrokenLinks().collectAnchor('compiler-workbench');
+function ProblemsSection(): ReactNode {
+  useBrokenLinks().collectAnchor('problems');
   return (
-    <section className={styles.band} id="compiler-workbench" aria-labelledby="workbench-title">
+    <section className={styles.band} id="problems" aria-labelledby="problems-title">
       <div className={styles.rail}>
         <span className={`${styles.tick} ${styles.tickTL}`} aria-hidden="true">+</span>
         <span className={`${styles.tick} ${styles.tickTR}`} aria-hidden="true">+</span>
         <div className={styles.railPad}>
           <SectionHeader
             code="SEC 01"
-            tag="COMPILER WORKBENCH"
-            title="Read the schema. Read the output."
-            titleId="workbench-title"
-            lead="Real SchemaDSL rules, real compiler diagnostics, plain AOT C#, and live Unity bindings — taken verbatim from the Conjure test corpus and Ashen Paths."
+            tag="PROBLEMS WE SOLVE"
+            title="The bugs that eat months of live-ops"
+            titleId="problems-title"
+            lead="Four production failures every studio hits when building a metagame — and what happens when client and server run from one set of rules."
             action={<Link className={styles.inlineLink} to="/demos">Try all interactive demos →</Link>}
           />
-          <CompilerWorkbench />
+          <ProblemExplorer />
         </div>
       </div>
     </section>
   );
 }
 
-const PILLARS = [
-  {
-    id: '01',
-    area: 'ECONOMY SAFETY',
-    spec: 'DP1203 · HOLD → DECIDE → OBLIGATE',
-    title: 'A borrow checker for cross-partition transfers',
-    body: 'Multi-owner mutations (clans, auctions, trades) compile into a 3-stage escrow protocol over Orleans grains and a Postgres commit log. Retries keep operation identity (Duplicate, applied once); unsafe post-decision writes refuse to compile.',
-    links: [
-      {label: 'Borrow-checker breakdown', to: '/articles/borrow-checker-game-economies'},
-      {label: 'Recovery test', to: '/platform#running-demo'},
-    ],
-  },
-  {
-    id: '02',
-    area: 'OFFLINE & ANTI-CHEAT',
-    spec: 'LOCAL JOURNAL · REPLAY',
-    title: 'Instant offline play, zero-trust verification',
-    body: 'Player-owned rules run locally on the compiled ConjureDB client engine with zero network latency. On reconnect, the server replays the journal using the same compiled C# and rejects any forged or altered action.',
-    links: [
-      {label: 'See tamper rejection', to: '/demos#replay'},
-      {label: 'What the server verifies', to: '/platform#sync'},
-    ],
-  },
-  {
-    id: '03',
-    area: 'REACTIVE UI',
-    spec: 'Z-SET IVM · COMPILE-TIME',
-    title: 'Maintained views instead of event-bus spaghetti',
-    body: 'UI screens bind directly to reactive queries. When a currency or shared stock changes, only affected rows update — no manual OnChanged wiring, no full-table frame rescans.',
-    links: [
-      {label: 'Try companion IVM', to: '/demos#companions'},
-      {label: 'How IVM works', to: '/how-it-works#ivm'},
-    ],
-  },
-  {
-    id: '04',
-    area: 'ARCHITECTURE & OWNERSHIP',
-    spec: 'AOT / IL2CPP · ORLEANS',
-    title: 'Plain C#, self-hosted, zero CCU tax',
-    body: 'ConjureDB runs the local data layer (fast enough for dense queries and frame state); Orleans runs authoritative shared state on infrastructure you control. Rendering, combat simulation, auth, and payments stay in your ordinary C#.',
-    links: [
-      {label: 'Data layer & benchmarks', to: '/data-layer'},
-      {label: 'Feature modules', to: '/architecture'},
-    ],
-  },
-] as const;
-
-const DATASHEET: {id: string; title: string; text: string; to?: string}[] = [
-  {
-    id: 'A.01',
-    title: 'Save migrations',
-    text: 'Schema-checked upgrades: old saves migrate cleanly or fail closed until declared.',
-    to: '/docs/schema/schema-migration',
-  },
-  {
-    id: 'A.02',
-    title: 'Device WAL & encryption',
-    text: 'Local snapshots, write-ahead journal, and optional on-device encryption.',
-    to: '/docs/engine/persistence',
-  },
-  {
-    id: 'A.03',
-    title: 'Shared state partitions',
-    text: 'Clans, treasuries, and limited stock coordinated safely across separate owners.',
-    to: '/platform',
-  },
-  {
-    id: 'A.04',
-    title: 'Authoritative server time',
-    text: 'Cooldowns, daily resets, and season windows check the server clock, not device time.',
-  },
-  {
-    id: 'A.05',
-    title: 'Postgres + object storage',
-    text: 'Commit log in PostgreSQL with partition snapshots stored in S3/MinIO-compatible storage.',
-  },
-  {
-    id: 'A.06',
-    title: 'Role-gated support commands',
-    text: 'Grants and economy corrections declared as audited schema commands gated by role.',
-  },
-  {
-    id: 'A.07',
-    title: 'Player data deletion',
-    text: 'Erase a player partition on request and destroy associated encryption keys.',
-  },
-  {
-    id: 'A.08',
-    title: 'Compiled queries (ConjureDB)',
-    text: 'AOT C# queries over declared indexes; identical compiled code on client and server.',
-    to: '/data-layer',
-  },
-  {
-    id: 'A.09',
-    title: 'VS Code LSP tooling',
-    text: 'Completion, go-to-definition, rename, diagnostics, and formatting for .conjure files.',
-    to: '/docs/schema/schema-tooling',
-  },
-];
-
-function CoreGuarantees(): ReactNode {
+function RootCause(): ReactNode {
+  useBrokenLinks().collectAnchor('one-schema');
   return (
-    <section className={`${styles.band} ${styles.bandAlt}`} aria-labelledby="guarantees-title">
+    <section className={`${styles.band} ${styles.bandAlt}`} id="one-schema" aria-labelledby="one-schema-title">
       <div className={styles.rail}>
         <span className={`${styles.tick} ${styles.tickTL}`} aria-hidden="true">+</span>
         <span className={`${styles.tick} ${styles.tickTR}`} aria-hidden="true">+</span>
         <div className={styles.railPad}>
           <SectionHeader
             code="SEC 02"
-            tag="CORE GUARANTEES"
-            title="Four engineering guarantees, compiled in"
-            titleId="guarantees-title"
-            lead="Replace hand-rolled sync layers, fragile cross-partition escrow scripts, and UI refresh plumbing with code emitted from a single declarative model."
+            tag="ROOT CAUSE"
+            title="Why every feature takes twice as long"
+            titleId="one-schema-title"
+            lead="The client needs each rule to feel instant and work offline. The server needs it to stop cheats. Keeping two separate implementations in step — plus the glue between them — is where bugs and delays multiply."
+            action={<Link className={styles.inlineLink} to="/how-it-works">How it works under the hood →</Link>}
           />
-
-          <div className={styles.pillarGrid}>
-            {PILLARS.map(pillar => (
-              <article key={pillar.id} className={styles.pillarCell}>
-                <div className={styles.pillarMeta}>
-                  <span className={styles.pillarId}>
-                    {pillar.id} // {pillar.area}
-                  </span>
-                  <span className={styles.pillarSpec}>{pillar.spec}</span>
-                </div>
-                <h3>{pillar.title}</h3>
-                <p>{pillar.body}</p>
-                <div className={styles.pillarLinks}>
-                  {pillar.links.map(link => (
-                    <Link key={link.to} to={link.to}>
-                      {link.label} →
-                    </Link>
-                  ))}
-                </div>
-              </article>
-            ))}
+          <div className={styles.schematicFrame}>
+            <div className={styles.schematicBar}>
+              <span>FIG 02.A // TWO PROGRAMS → ONE SET OF RULES</span>
+              <span>CLIENT + SELF-HOSTED SERVER</span>
+            </div>
+            <div className={styles.schematicBody}>
+              <TangleToSchema />
+            </div>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const ALSO_HANDLED: {id: string; title: string; text: string; to?: string}[] = [
+  {
+    id: 'A.01',
+    title: 'Save migrations',
+    text: 'When game data changes between patches, old player saves still load — or flag missing migration steps before shipping.',
+    to: '/docs/schema/schema-migration',
+  },
+  {
+    id: 'A.02',
+    title: 'Device saves & encryption',
+    text: 'Local snapshots, crash-safe journaling, and optional on-device encryption without hand-rolling file formats.',
+    to: '/docs/engine/persistence',
+  },
+  {
+    id: 'A.03',
+    title: 'Shared state across players',
+    text: 'Clans, treasuries, and limited-stock shops where one player action safely updates shared records.',
+    to: '/platform',
+  },
+  {
+    id: 'A.04',
+    title: 'Server clock',
+    text: 'Cooldowns, daily resets, and season windows check server time so players cannot skip timers by changing device clocks.',
+  },
+  {
+    id: 'A.05',
+    title: 'Postgres + snapshot storage',
+    text: 'Player state persists cleanly in PostgreSQL with snapshots stored in S3-compatible object storage you own.',
+  },
+  {
+    id: 'A.06',
+    title: 'Role-gated support commands',
+    text: 'Customer support grants and economy fixes run through audited, role-restricted commands instead of raw database edits.',
+  },
+  {
+    id: 'A.07',
+    title: 'Player data deletion',
+    text: 'Erase a player’s records on request and destroy their encryption keys cleanly for GDPR and store compliance.',
+  },
+  {
+    id: 'A.08',
+    title: 'Fast local & server queries',
+    text: 'Inventory lookups, shop filters, and leaderboards stay fast on mobile frame budgets and run identically on the server.',
+    to: '/data-layer',
+  },
+  {
+    id: 'A.09',
+    title: 'VS Code editor support',
+    text: 'Autocomplete, go-to-definition, rename, and inline checks while writing your game rules in VS Code.',
+    to: '/docs/schema/schema-tooling',
+  },
+];
+
+function AlsoHandled(): ReactNode {
+  return (
+    <section className={styles.band} aria-labelledby="also-handled-title">
+      <div className={styles.rail}>
+        <span className={`${styles.tick} ${styles.tickTL}`} aria-hidden="true">+</span>
+        <span className={`${styles.tick} ${styles.tickTR}`} aria-hidden="true">+</span>
+        <div className={styles.railPad}>
+          <SectionHeader
+            code="SEC 03"
+            tag="ALSO HANDLED FOR YOU"
+            title="The plumbing your team stops building"
+            titleId="also-handled-title"
+            lead="Every live game ends up rebuilding these nine pieces of infrastructure by hand. Conjure handles them out of the box."
+          />
 
           <div className={styles.specTableWrap}>
             <div className={styles.specTableBar}>
-              <span>SPEC // RUNTIME &amp; TOOLING</span>
+              <span>INCLUDED INFRASTRUCTURE // STUDIO PLUMBING</span>
               <span>ITEMS A.01 – A.09</span>
             </div>
             <ul className={styles.specGrid}>
-              {DATASHEET.map(item => (
+              {ALSO_HANDLED.map(item => (
                 <li key={item.id} className={styles.specCell}>
                   <div className={styles.specCellHead}>
                     <span className={styles.specId}>{item.id}</span>
@@ -357,61 +302,30 @@ function CoreGuarantees(): ReactNode {
   );
 }
 
-function OneSourceOfTruth(): ReactNode {
-  useBrokenLinks().collectAnchor('one-schema');
-  return (
-    <section className={styles.band} id="one-schema" aria-labelledby="one-schema-title">
-      <div className={styles.rail}>
-        <span className={`${styles.tick} ${styles.tickTL}`} aria-hidden="true">+</span>
-        <span className={`${styles.tick} ${styles.tickTR}`} aria-hidden="true">+</span>
-        <div className={styles.railPad}>
-          <SectionHeader
-            code="SEC 03"
-            tag="ONE SOURCE OF TRUTH"
-            title="Delete the hand-wired sync layer"
-            titleId="one-schema-title"
-            lead="Client prediction and server authority drift whenever they live in two codebases. Declare state, views, and rules once — let the compiler emit both sides and the replay verifier between them."
-            action={<Link className={styles.inlineLink} to="/how-it-works">Inside the compiler →</Link>}
-          />
-          <div className={styles.schematicFrame}>
-            <div className={styles.schematicBar}>
-              <span>FIG 03.A // TWO PROGRAMS → ONE SCHEMA</span>
-              <span>CLIENT + ORLEANS SERVER</span>
-            </div>
-            <div className={styles.schematicBody}>
-              <TangleToSchema />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 const TEST_CASES = [
   {
     code: 'CASE 01',
-    module: 'CLAN_PIN',
+    module: 'CLAN_BONUS',
     title: 'Offline clan bonus',
-    summary: 'Pinned clan bonus stays active offline and verifies on reconnect without double payout.',
+    summary: 'Saved clan bonus stays active while offline and verifies on reconnect without double payout.',
     img: '/img/clan-treasury/outpost.webp',
     pos: 'center 48%',
     to: '/demos#gameplay-example',
   },
   {
     code: 'CASE 02',
-    module: 'AUCTION_DP1203',
+    module: 'AUCTION_PAYOUT',
     title: 'Auction payout safety',
-    summary: 'Compiler diagnostic DP1203 refuses a payout that can fail after a sale commits.',
+    summary: 'Payouts that could fail after a sale closes are caught before shipping, preventing lost gold.',
     img: '/img/auction-vault.webp',
     pos: 'center 42%',
     to: '/demos#auction-safety',
   },
   {
     code: 'CASE 03',
-    module: 'SHOP_IVM',
-    title: 'Reactive shop & stock',
-    summary: 'Shared stock across currencies and payment priorities kept current via incremental view maintenance.',
+    module: 'SHARED_SHOP',
+    title: 'Multi-currency shop',
+    summary: 'Shared shelf stock and alternate payment buttons stay in sync across offers automatically.',
     img: '/img/ashen-shop/market.webp',
     pos: 'center 46%',
     to: '/demos#reactive-ui',
@@ -420,27 +334,27 @@ const TEST_CASES = [
 
 const ARTICLES = [
   {
-    code: 'ARTICLE 01',
-    category: 'DISTRIBUTED STATE',
-    title: 'A Borrow Checker for Game Economies',
+    code: 'CASE STUDY 01',
+    category: 'TRANSFERS & DUPES',
+    title: 'Why cross-partition transfers dupe or lose currency',
     summary:
-      'How cross-partition transfers cause crash gaps, double-spends, and broken refunds — and how Hold → Decide → Obligate + DP1203 catch them at compile time.',
+      'A Borrow Checker for Game Economies: crash gaps, double-spends, and stuck auction payouts — and how to eliminate them before launch.',
     cta: 'Read breakdown',
     to: '/articles/borrow-checker-game-economies',
   },
   {
-    code: 'ARTICLE 02',
-    category: 'COMMERCE DESIGN',
-    title: 'Why gems -= 500 Breaks Game Economies',
+    code: 'CASE STUDY 02',
+    category: 'STORE REFUNDS',
+    title: 'Why gems -= 500 breaks store refunds',
     summary:
-      'Four refund failure modes found across 30+ design reviews — negative balances, bundle clawbacks, discounted pass rebuys, and out-of-order store events.',
+      'Four refund failure modes found across 30+ design reviews: negative balances, bundle clawbacks, discounted pass rebuys, and out-of-order store events.',
     cta: 'Read design review',
     to: '/articles/four-refund-bugs',
   },
 ] as const;
 
 // Figures counted in the Ashen Paths schema on 9 December 2026; recount before changing them.
-function ProofAndNotes(): ReactNode {
+function RealGameProof(): ReactNode {
   useBrokenLinks().collectAnchor('ashen-paths');
   const imgPrefix = useBaseUrl('/');
   return (
@@ -451,17 +365,17 @@ function ProofAndNotes(): ReactNode {
         <div className={styles.railPad}>
           <SectionHeader
             code="SEC 04"
-            tag="PROOF & ENGINEERING NOTES"
-            title="Dogfooded on a real 179-table RPG"
+            tag="BUILT ON A REAL GAME"
+            title="Tested on a 179-table RPG before you touch it"
             titleId="proof-title"
-            lead="We build Ashen Paths — a full mid-core RPG — on Conjure to find where our abstractions break before studios hit them. Purchases, rewards, and upgrades are schema commands; battle simulation and UI stay in C#."
-            action={<Link className={styles.inlineLink} to="/demos">Explore all interactive demos →</Link>}
+            lead="We build Ashen Paths — a full mid-core RPG — on Conjure so real game complexity tests every edge case before studios hit it. Purchases, rewards, and upgrades live in shared rules; battle simulation and UI stay in C#."
+            action={<Link className={styles.inlineLink} to="/demos">Try all interactive demos →</Link>}
           />
 
-          {/* Part A — Ashen Paths Dogfooding Dossier */}
+          {/* Ashen Paths Build Dossier */}
           <div className={styles.dossier}>
             <div className={styles.dossierBar}>
-              <span>DOGFOOD DOSSIER // ASHEN_PATHS</span>
+              <span>REFERENCE GAME // ASHEN PATHS</span>
               <span>COUNTED: 9 DEC 2026</span>
             </div>
 
@@ -526,10 +440,10 @@ function ProofAndNotes(): ReactNode {
             </div>
           </div>
 
-          {/* Part B — Engineering Notes / Deep Dives */}
+          {/* Problem-focused Deep Dives */}
           <div className={styles.notesWrap}>
             <div className={styles.notesBar}>
-              <span>ENGINEERING NOTES // DEEP DIVES</span>
+              <span>DEEP DIVES // ECONOMY FAILURE MODES</span>
               <Link to="/articles">ALL ARTICLES →</Link>
             </div>
             <div className={styles.notesGrid}>
@@ -560,10 +474,10 @@ const STATUS_LEDGER = [
     tone: 'ready' as const,
     marker: '[✓]',
     items: [
-      'SchemaDSL compiler + VS Code editor tooling',
-      'Compiled client data layer (ConjureDB: AOT/IL2CPP, IVM, WAL, snapshots)',
-      'Ashen Paths 179-table economy running offline on the client data layer',
-      'Orleans + Postgres + MinIO clan donation & mid-flight crash-recovery test (Duplicate on retry)',
+      'Game rules language & VS Code editor tooling',
+      'Client engine (offline progression, instant UI updates, encrypted local saves)',
+      'Ashen Paths full 179-table economy running offline today',
+      'Self-hosted Orleans + Postgres + MinIO clan donation & mid-flight crash-recovery test',
     ],
   },
   {
@@ -579,7 +493,7 @@ const STATUS_LEDGER = [
   },
   {
     id: '03',
-    label: 'INTENTIONALLY YOURS',
+    label: 'YOUR STUDIO OWNS',
     tone: 'yours' as const,
     marker: '[→]',
     items: [
@@ -604,9 +518,9 @@ function StatusFitLicensing(): ReactNode {
           <SectionHeader
             code="SEC 05"
             tag="STATUS, FIT & LICENSING"
-            title="Clear boundaries. Predictable terms."
+            title="Where Conjure is today. How studios license it."
             titleId="licensing-title"
-            lead="One engineering ledger of what runs today, what is actively in progress, and what stays under your studio’s ownership."
+            lead="Plain boundaries on what runs today, what is in progress, and what stays under your studio’s control."
           />
 
           {/* Unified STATUS & SCOPE ledger */}
@@ -659,7 +573,7 @@ function StatusFitLicensing(): ReactNode {
             <dl className={styles.licenseGrid}>
               <div>
                 <span className={styles.licenseId}>L.01</span>
-                <dt>One compiler license per game</dt>
+                <dt>One license per game</dt>
                 <dd>Pay from soft launch, not per concurrent player.</dd>
               </div>
               <div>
@@ -675,19 +589,19 @@ function StatusFitLicensing(): ReactNode {
             </dl>
           </div>
 
-          {/* Upgraded #tech-demo Dispatch Terminal */}
+          {/* #tech-demo Dispatch Terminal */}
           <div className={styles.terminalBox} id="tech-demo">
             <div className={styles.terminalBar}>
               <span>DISPATCH // TECH_DEMO_SIGNUP</span>
-              <span>ONE EMAIL · NO DRIP SEQUENCE</span>
+              <span>ONE EMAIL · NOTHING ELSE</span>
             </div>
             <div className={styles.terminalBody}>
               <div className={styles.terminalCopy}>
                 <h3>Get the recorded client-server tech demo</h3>
                 <p>
-                  One walkthrough when it ships: a single <code>.conjure</code> schema compiling to
-                  Unity and an Orleans cluster, offline play with tamper rejection, and a
-                  mid-transfer host stop that settles once. One email, no drip sequence.
+                  One walkthrough when it ships: a Unity client and self-hosted server running from
+                  one set of rules — offline progression, tamper rejection, and a clan donation
+                  surviving a server crash without duplicating gold. One email, nothing else.
                 </p>
               </div>
               <div className={styles.terminalFormCol}>
@@ -735,14 +649,14 @@ function StatusFitLicensing(): ReactNode {
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="A compiler for game economies — Unity .NET + Self-Hosted Orleans"
-      description="Declare game state, commands, and reactive views once in a .conjure schema. Conjure emits plain AOT C# for Unity and a self-hosted Orleans backend with compile-time economy safety and offline replay.">
+      title="Build the metagame once — Unity client + self-hosted .NET server"
+      description="Shops, passes, upgrades, clans, auctions. Define each game rule once and get a Unity client with offline progression and a self-hosted .NET server without sync drift or dupe bugs.">
       <main className={styles.blueprintPage}>
         <Hero />
-        <WorkbenchSection />
-        <CoreGuarantees />
-        <OneSourceOfTruth />
-        <ProofAndNotes />
+        <ProblemsSection />
+        <RootCause />
+        <AlsoHandled />
+        <RealGameProof />
         <StatusFitLicensing />
       </main>
     </Layout>
