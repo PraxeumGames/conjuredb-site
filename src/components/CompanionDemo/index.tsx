@@ -1,13 +1,12 @@
 // Companion upgrades: two companions read one wallet, so upgrading one changes
-// what the other can afford. Moved from the landing page; styles stay in the
-// landing page's CSS module.
+// what the other can afford.
 import {useState, type ReactNode} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import CodeBlock from '@theme/CodeBlock';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
-import styles from '@site/src/pages/index.module.css';
+import styles from './styles.module.css';
 
 const COMPANIONS = [
   {name: 'Dusk Raven', image: 'dusk-raven', cost: 6, level: 1, maxLevel: 2},

@@ -3,13 +3,13 @@
    server = steel blue (--cdb-server). */
 
 .root {
-  --tts-wire: rgba(205, 118, 104, 0.72);
+  --tts-wire: rgba(229, 107, 85, 0.72);
   --tts-wire-hot: var(--cdb-wire);
   --tts-script-fill: var(--cdb-surface-2);
-  --tts-script-line: rgba(196, 128, 116, 0.38);
+  --tts-script-line: rgba(229, 107, 85, 0.42);
   --tts-script-ink: var(--cdb-muted);
   --tts-gold: var(--ifm-color-primary);
-  --tts-gold-soft: rgba(236, 194, 92, 0.09);
+  --tts-gold-soft: var(--cdb-primary-soft);
   --tts-server: var(--cdb-server);
   --tts-server-soft: var(--cdb-server-soft);
   --tts-card-fill: var(--cdb-surface-2);
@@ -17,13 +17,13 @@
 
   position: relative;
   width: 100%;
-  max-width: 52rem;
+  max-width: 54rem;
   margin: 0 auto;
 }
 :global([data-theme='light']) .root {
-  --tts-wire: rgba(170, 84, 70, 0.5);
-  --tts-script-line: rgba(160, 92, 80, 0.35);
-  --tts-gold-soft: rgba(169, 117, 15, 0.08);
+  --tts-wire: rgba(199, 70, 50, 0.52);
+  --tts-script-line: rgba(199, 70, 50, 0.38);
+  --tts-gold-soft: var(--cdb-primary-soft);
 }
 
 .stage {

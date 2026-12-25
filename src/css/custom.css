@@ -1,159 +1,240 @@
 /**
- * ConjureDB theme — "Editorial" direction.
- * Dark-first, warm-neutral surfaces, a single confident gold accent,
- * Space Grotesk display + Geist text. Infima is the base; page layout
- * lives in CSS modules next to each page/component.
+ * ConjureDB theme — "Engine Blueprint" (Precision Systems & Architectural Engineering).
+ * Dark-first deep carbon-graphite canvas, crisp 1px architectural gridlines,
+ * signal amber-gold (Schema / Compiler / Client) + technical cyan-steel (Orleans Server),
+ * Bricolage Grotesque display + IBM Plex Sans body + IBM Plex Mono telemetry.
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 :root {
-  /* Light mode — warm near-white page, deep gold accent for contrast. */
-  --ifm-color-primary: #a9750f;
-  --ifm-color-primary-dark: #986809;
-  --ifm-color-primary-darker: #8f6208;
-  --ifm-color-primary-darkest: #765107;
-  --ifm-color-primary-light: #bc8417;
-  --ifm-color-primary-lighter: #c68d1d;
-  --ifm-color-primary-lightest: #d9a637;
+  /* ---- Light mode: crisp technical drafting sheet ---------------------- */
+  --ifm-color-primary: #9a6a07;
+  --ifm-color-primary-dark: #875c05;
+  --ifm-color-primary-darker: #7d5504;
+  --ifm-color-primary-darkest: #664503;
+  --ifm-color-primary-light: #b07b0c;
+  --ifm-color-primary-lighter: #bc8512;
+  --ifm-color-primary-lightest: #d19b26;
 
-  --ifm-background-color: #fbf9f5;
-  --ifm-code-font-size: 92%;
-  --ifm-font-family-base: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+  --ifm-background-color: #f5f6f8;
+  --ifm-background-surface-color: #ffffff;
+  --ifm-navbar-background-color: rgba(245, 246, 248, 0.92);
+  --ifm-footer-background-color: #eceff4;
+  --ifm-code-font-size: 90%;
+  --ifm-font-family-base: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     Roboto, Helvetica, Arial, sans-serif;
-  --ifm-heading-font-family: 'Space Grotesk', 'Geist', sans-serif;
-  --cdb-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --ifm-heading-font-weight: 600;
-  --docusaurus-highlighted-code-line-bg: rgba(169, 117, 15, 0.1);
+  --ifm-heading-font-family: 'Bricolage Grotesque', 'IBM Plex Sans', sans-serif;
+  --cdb-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ifm-font-family-monospace: var(--cdb-mono);
+  --ifm-heading-font-weight: 700;
+  --docusaurus-highlighted-code-line-bg: rgba(154, 106, 7, 0.1);
 
-  --cdb-accent: #8a5e0a; /* deeper gold — gradient companion */
-  --cdb-violet: #8a5e0a; /* single-hue: no rainbow gradients */
-  --cdb-ink: #2a2723;
-  --cdb-muted: #6b675f;
-  --cdb-line: #e8e2d6;
-  --cdb-surface: #faf8f4;
+  --cdb-accent: #7d5504;
+  --cdb-violet: #7d5504;
+  --cdb-ink: #12151b;
+  --cdb-muted: #525b6b;
+  --cdb-dim: #737e91;
+  --cdb-line: #d8dde6;
+  --cdb-line-strong: #bcc5d4;
+  --cdb-grid-line: rgba(18, 21, 27, 0.045);
+  --cdb-surface: #eceff4;
   --cdb-surface-2: #ffffff;
-  /* Second semantic colour: the server / cloud side. Gold stays the schema. */
-  --cdb-server: #46627d;
-  --cdb-server-soft: rgba(70, 98, 125, 0.08);
-  /* Third: hand-written wiring, forged and rejected things — muted red. */
-  --cdb-wire: rgba(176, 82, 66, 0.8);
+  --cdb-primary-soft: rgba(154, 106, 7, 0.09);
+  --cdb-primary-line: rgba(154, 106, 7, 0.42);
+  /* Second semantic colour: server / Orleans authority (blueprint cobalt). */
+  --cdb-server: #1e63a3;
+  --cdb-server-soft: rgba(30, 99, 163, 0.09);
+  --cdb-server-line: rgba(30, 99, 163, 0.36);
+  /* Third: diagnostic error / hand-wired glue (sharp compiler coral). */
+  --cdb-wire: #c74632;
+  --cdb-wire-soft: rgba(199, 70, 50, 0.09);
+  --cdb-on-accent: #ffffff;
 
-  /* Text on the gold accent (primary buttons, the phone's Buy button). */
-  --cdb-on-accent: #2a1d04;
-
-  /* ---- Design tokens (shared by both themes) ---- */
-  /* Type scale. Mono labels use exactly two: 2xs (captions) and xs (data). */
+  /* ---- Architectural tokens (shared across themes) --------------------- */
   --fs-2xs: 0.68rem;
   --fs-xs: 0.74rem;
   --fs-sm: 0.84rem;
-  --fs-md: 0.95rem;
-  --fs-lg: 1.08rem;
-  --fs-xl: 1.3rem;
-  --fs-h1: clamp(2.6rem, 4.4vw, 4.2rem);
-  --fs-h2: clamp(1.9rem, 3.4vw, 2.8rem);
-  --fs-h3: 1.25rem;
-  /* Radii */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-pill: 999px;
+  --fs-md: 0.94rem;
+  --fs-lg: 1.05rem;
+  --fs-xl: 1.25rem;
+  --fs-h1: clamp(2.5rem, 4.4vw, 4.1rem);
+  --fs-h2: clamp(1.85rem, 3.2vw, 2.75rem);
+  --fs-h3: 1.2rem;
+
+  /* Sharp, disciplined CAD radii */
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --r-pill: 2px;
+  --ifm-global-radius: 3px;
+  --ifm-button-border-radius: 3px;
+  --ifm-code-border-radius: 3px;
+  --ifm-card-border-radius: 4px;
+  --ifm-navbar-height: 3.75rem;
+
   /* Spacing */
-  --section-y: 6rem;
-  --section-y-tight: 3rem;
+  --section-y: 5rem;
+  --section-y-tight: 2.75rem;
   --card-pad: 1.5rem;
   --gap-sm: 1rem;
   --gap-md: 1.5rem;
   --gap-lg: 2.5rem;
+
   /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --dur-fast: 180ms;
-  --dur: 320ms;
-  --dur-slow: 700ms;
+  --dur-fast: 150ms;
+  --dur: 280ms;
+  --dur-slow: 650ms;
 }
 
 [data-theme='dark'] {
-  --ifm-color-primary: #ecc25c;
-  --ifm-color-primary-dark: #e9b840;
-  --ifm-color-primary-darker: #e7b232;
-  --ifm-color-primary-darkest: #c9941a;
-  --ifm-color-primary-light: #efcc78;
-  --ifm-color-primary-lighter: #f1d287;
-  --ifm-color-primary-lightest: #f6e0ad;
+  --ifm-color-primary: #eab844;
+  --ifm-color-primary-dark: #dda62a;
+  --ifm-color-primary-darker: #ce981e;
+  --ifm-color-primary-darkest: #aa7b12;
+  --ifm-color-primary-light: #f0c662;
+  --ifm-color-primary-lighter: #f4d07a;
+  --ifm-color-primary-lightest: #f9e1a4;
 
-  /* Deep, warm-neutral near-black. */
-  --ifm-background-color: #121419;
-  --ifm-background-surface-color: #171a20;
-  --ifm-navbar-background-color: rgba(18, 20, 25, 0.72);
-  --ifm-footer-background-color: #0f1116;
-  --docusaurus-highlighted-code-line-bg: rgba(236, 194, 92, 0.16);
+  /* Deep carbon-graphite architectural blueprint canvas */
+  --ifm-background-color: #0a0b0d;
+  --ifm-background-surface-color: #101216;
+  --ifm-navbar-background-color: rgba(10, 11, 13, 0.88);
+  --ifm-footer-background-color: #08090b;
+  --docusaurus-highlighted-code-line-bg: rgba(234, 184, 68, 0.14);
 
-  --cdb-accent: #e09a34; /* deeper amber — gradient companion */
-  --cdb-violet: #e09a34; /* single-hue: no rainbow gradients */
-  --cdb-ink: #ece9e3;
-  --cdb-muted: #9a958c;
-  --cdb-line: #262a31;
-  --cdb-surface: #171a20;
-  --cdb-surface-2: #1b1e25;
-  --cdb-server: #8ea7bf;
-  --cdb-server-soft: rgba(142, 167, 191, 0.1);
-  --cdb-wire: rgba(232, 138, 120, 0.95);
+  --cdb-accent: #ce981e;
+  --cdb-violet: #ce981e;
+  --cdb-ink: #edf0f5;
+  --cdb-muted: #8c95a6;
+  --cdb-dim: #616a7b;
+  --cdb-line: #222630;
+  --cdb-line-strong: #323847;
+  --cdb-grid-line: rgba(255, 255, 255, 0.032);
+  --cdb-surface: #101216;
+  --cdb-surface-2: #15181e;
+  --cdb-primary-soft: rgba(234, 184, 68, 0.1);
+  --cdb-primary-line: rgba(234, 184, 68, 0.45);
+  --cdb-server: #58a6e8;
+  --cdb-server-soft: rgba(88, 166, 232, 0.11);
+  --cdb-server-line: rgba(88, 166, 232, 0.38);
+  --cdb-wire: #e56b55;
+  --cdb-wire-soft: rgba(229, 107, 85, 0.11);
+  --cdb-on-accent: #0a0b0d;
 }
 
 html {
   scroll-behavior: smooth;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
-/* One visible focus ring everywhere: buttons, step buttons, links, pills. */
-:where(a, button, summary, [role='button'], [tabindex]):focus-visible {
+/* Tabular numbers across all data, tables, metrics and code */
+code,
+pre,
+table,
+.cdb-stat b,
+.cdb-kicker {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp focus ring */
+:where(a, button, summary, [role='button'], [tabindex], input):focus-visible {
   outline: 2px solid var(--ifm-color-primary);
   outline-offset: 2px;
 }
 
-/* ---- Navbar: glassy, subtle bottom hairline ---------------------------- */
+/* ---- Navbar: architectural hairline rail ----------------------------- */
 .navbar {
   border-bottom: 1px solid var(--cdb-line);
   box-shadow: none;
 }
-/* The blur lives on a pseudo-element: backdrop-filter on .navbar itself would
-   make it the containing block of the position:fixed mobile .navbar-sidebar
-   and collapse that panel to the navbar's height. */
 .navbar::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  backdrop-filter: saturate(150%) blur(14px);
+  backdrop-filter: saturate(140%) blur(12px);
+}
+.navbar__brand {
+  margin-right: 1.4rem;
 }
 .navbar__title {
   font-family: var(--ifm-heading-font-family);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.navbar__link {
-  font-weight: 450;
-  transition: color var(--dur-fast) var(--ease);
-}
-/* Active item: a 2px gold underline, 6px below the text. */
-.navbar__link--active {
-  text-decoration: underline;
-  text-decoration-color: var(--ifm-color-primary);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: -0.03em;
+  color: var(--cdb-ink);
 }
 .navbar__logo {
   height: 24px;
-  margin-right: 0.5rem;
+  margin-right: 0.55rem;
 }
 .navbar__logo img {
   height: 24px;
   width: 24px;
 }
+.navbar__link {
+  font-family: var(--cdb-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cdb-muted);
+  transition: color var(--dur-fast) var(--ease);
+}
+.navbar__link:hover {
+  color: var(--cdb-ink);
+}
+/* Crisp bottom rule on active nav item */
+.navbar__link--active {
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+  box-shadow: inset 0 -2px 0 var(--ifm-color-primary);
+}
+.dropdown__menu {
+  border: 1px solid var(--cdb-line-strong);
+  border-radius: var(--r-md);
+  background: var(--cdb-surface-2);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  padding: 0.25rem;
+}
+.dropdown__link {
+  font-family: var(--cdb-mono);
+  font-size: 0.78rem;
+  border-radius: var(--r-sm);
+  color: var(--cdb-muted);
+}
+.dropdown__link:hover,
+.dropdown__link--active {
+  background: var(--cdb-primary-soft);
+  color: var(--ifm-color-primary);
+}
 
-/* ---- Footer: brand column + three link columns, hairline on top ------- */
+/* Sharp rectangular navbar CTA */
+.navbar__item.cdb-nav-cta {
+  margin-right: 0.55rem;
+  padding: 0.38rem 0.85rem;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: var(--r-md);
+  background: var(--ifm-color-primary);
+  color: var(--cdb-on-accent);
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.navbar__item.cdb-nav-cta:hover {
+  color: var(--cdb-on-accent);
+  background: var(--ifm-color-primary-light);
+  border-color: var(--ifm-color-primary-light);
+}
+
+/* ---- Footer: precision colophon + hairline columns ------------------- */
 .footer {
-  background: var(--cdb-surface);
+  background: var(--ifm-footer-background-color);
   border-top: 1px solid var(--cdb-line);
   padding: var(--section-y-tight) 0;
 }
@@ -164,14 +245,18 @@ html {
   flex-grow: 1.6;
 }
 .footer__title {
-  font-family: var(--ifm-heading-font-family);
-  font-size: var(--fs-sm);
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--cdb-ink);
+  margin-bottom: 0.85rem;
 }
 .footer__link-item {
   color: var(--cdb-muted);
   font-size: var(--fs-sm);
+  line-height: 1.85;
   transition: color var(--dur-fast) var(--ease);
 }
 .footer__link-item:hover {
@@ -181,8 +266,11 @@ html {
 .footer__copyright {
   font-family: var(--cdb-mono);
   font-size: var(--fs-xs);
-  color: var(--cdb-muted);
+  letter-spacing: 0.04em;
+  color: var(--cdb-dim);
   text-align: left;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--cdb-line);
 }
 .cdb-footer-brand {
   display: grid;
@@ -190,89 +278,97 @@ html {
   align-items: center;
   column-gap: 0.55rem;
   row-gap: 0.6rem;
-  max-width: 18rem;
+  max-width: 19rem;
 }
 .cdb-footer-mark {
-  width: 13px;
-  height: 13px;
-  margin: 0 3px;
-  border-radius: 2px;
-  background: var(--ifm-color-primary);
-  transform: rotate(45deg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--cdb-muted);
 }
 .cdb-footer-word {
   font-family: var(--ifm-heading-font-family);
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--fs-lg);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--cdb-ink);
 }
 .cdb-footer-brand p {
   grid-column: 1 / -1;
   margin: 0;
   font-size: var(--fs-sm);
+  line-height: 1.55;
   color: var(--cdb-muted);
 }
 
-/* Navbar call to action: a small gold button on the right. */
-.navbar__item.cdb-nav-cta {
-  margin-right: .5rem;
-  padding: .32rem .85rem;
-  border-radius: var(--ifm-button-border-radius);
-  background: var(--ifm-color-primary);
-  color: var(--cdb-on-accent);
+/* ---- Buttons: razor-sharp architectural controls, zero neon glow ----- */
+.button {
+  border-radius: var(--r-md);
+  font-family: var(--cdb-mono);
+  font-size: 0.8rem;
   font-weight: 600;
-  text-decoration: none;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.68rem 1.15rem;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
-.navbar__item.cdb-nav-cta:hover { color: var(--cdb-on-accent); filter: brightness(1.06); }
-
-/* ---- Buttons: premium, with glow on the primary CTA -------------------- */
+.button--lg {
+  font-size: 0.8rem;
+  padding: 0.78rem 1.3rem;
+}
 .button.button--primary {
   --ifm-button-background-color: var(--ifm-color-primary);
-  border: none;
-  font-weight: 560;
+  --ifm-button-border-color: var(--ifm-color-primary);
+  border: 1px solid var(--ifm-color-primary);
   color: var(--cdb-on-accent);
-  box-shadow: 0 8px 24px -8px rgba(236, 194, 92, 0.5);
-  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
+  box-shadow: none;
 }
 .button.button--primary:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.05);
-  box-shadow: 0 12px 30px -8px rgba(236, 194, 92, 0.68);
+  background: var(--ifm-color-primary-light);
+  border-color: var(--ifm-color-primary-light);
+  color: var(--cdb-on-accent);
+  transform: none;
+  box-shadow: none;
 }
 .button.button--secondary {
   background: transparent;
   color: var(--cdb-ink);
-  border: 1px solid var(--cdb-line);
-  font-weight: 540;
-  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  border: 1px solid var(--cdb-line-strong);
+  box-shadow: none;
 }
 .button.button--secondary:hover {
   border-color: var(--ifm-color-primary);
-  background: rgba(236, 194, 92, 0.07);
+  background: var(--cdb-primary-soft);
+  color: var(--cdb-ink);
 }
 
-/* ---- Shared marketing helpers ----------------------------------------- */
+/* ---- Shared marketing & architectural helpers ------------------------ */
 .cdb-section {
   padding: var(--section-y) 0;
   position: relative;
+  border-top: 1px solid var(--cdb-line);
 }
 .cdb-section--tight {
   padding: var(--section-y-tight) 0;
 }
 
-/* Editorial: centered section intros; card grids stay left-aligned. */
-.cdb-section > .container > .cdb-kicker,
-.cdb-section > .container > .cdb-h2,
-.cdb-section > .container > .cdb-lead {
+/* Left-aligned technical editorial by default; explicit .cdb-center centers */
+.cdb-section > .container {
+  text-align: left;
+}
+.cdb-center,
+.cdb-center > .container {
   text-align: center;
 }
-.cdb-section > .container > .cdb-lead {
+.cdb-center .cdb-h2,
+.cdb-center .cdb-lead {
   margin-left: auto;
   margin-right: auto;
-}
-.cdb-section > .container {
-  text-align: center;
 }
 .cdb-grid,
 .cdb-card {
@@ -280,7 +376,9 @@ html {
 }
 
 .cdb-kicker {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   color: var(--ifm-color-primary);
   font-family: var(--cdb-mono);
   font-weight: 500;
@@ -289,31 +387,36 @@ html {
   text-transform: uppercase;
 }
 .cdb-kicker::before {
-  content: '◆ ';
-  opacity: 0.85;
+  content: '//';
+  color: var(--cdb-server);
+  font-weight: 600;
+  opacity: 0.9;
 }
 .cdb-h2 {
   font-family: var(--ifm-heading-font-family);
   font-size: var(--fs-h2);
   line-height: 1.04;
-  letter-spacing: -0.03em;
-  margin: 0.7rem auto 1rem;
-  font-weight: 600;
-  max-width: 20ch;
+  letter-spacing: -0.032em;
+  margin: 0.65rem 0 1rem;
+  font-weight: 700;
+  max-width: 24ch;
+  color: var(--cdb-ink);
 }
 .cdb-lead {
   color: var(--cdb-muted);
   font-size: var(--fs-lg);
-  line-height: 1.6;
-  max-width: 52rem;
+  line-height: 1.62;
+  max-width: 54rem;
   text-wrap: pretty;
 }
 
 .cdb-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--gap-sm);
-  margin-top: 3rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 2.4rem;
+  background: var(--cdb-line);
+  border: 1px solid var(--cdb-line);
 }
 @media (max-width: 996px) {
   .cdb-grid {
@@ -321,29 +424,49 @@ html {
   }
 }
 
-/* Content cards: no border — a surface step and spacing separate them.
-   Borders belong to interactive or "window" surfaces only; a linked card
-   (cdb-card--link) shows one on hover as its affordance. */
+/* Architectural hairline cell cards */
 .cdb-card {
   position: relative;
   background: var(--cdb-surface-2);
-  border: 1px solid transparent;
-  border-radius: var(--r-lg);
+  border: none;
+  border-radius: 0;
   padding: var(--card-pad);
-  transition: border-color var(--dur-fast) var(--ease);
+  transition: background var(--dur-fast) var(--ease);
+}
+/* Standalone cards outside a flush .cdb-grid keep a crisp 1px frame */
+.cdb-card:not(.cdb-grid > .cdb-card) {
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-md);
 }
 .cdb-surface .cdb-card {
   background: var(--ifm-background-color);
 }
+.cdb-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ifm-color-primary);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+  pointer-events: none;
+}
+.cdb-card:hover::before,
+.cdb-card--link:hover::before {
+  opacity: 1;
+}
 .cdb-card--link:hover {
-  border-color: rgba(236, 194, 92, 0.45);
+  background: var(--cdb-surface-2);
 }
 .cdb-card h3 {
   font-family: var(--ifm-heading-font-family);
   font-size: var(--fs-h3);
   margin: 0 0 0.5rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--cdb-ink);
 }
 .cdb-card p {
   color: var(--cdb-muted);
@@ -351,89 +474,161 @@ html {
   font-size: var(--fs-md);
   line-height: 1.6;
 }
-.cdb-center {
-  text-align: center;
-}
 
-/* A soft gradient backdrop used behind alternating sections. */
+/* Surface band — clean tonal shift with subtle blueprint coordinate lines */
 .cdb-surface {
-  background:
-    radial-gradient(1100px 480px at 50% -30%, rgba(236, 194, 92, 0.06), transparent 70%),
-    var(--cdb-surface);
+  background: var(--cdb-surface);
 }
 
-/* ---- Polish ------------------------------------------------------------ */
-
-/* Glowing gold hairline between major sections. */
-.cdb-section + .cdb-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(1100px, 92%);
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(236, 194, 92, 0.4),
-    transparent
-  );
-}
-
-/* Cards get a faint gold ring that ignites on hover. */
-[data-theme='dark'] .cdb-card {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 40%),
-    var(--cdb-surface-2);
-}
-.cdb-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(140deg, rgba(236, 194, 92, 0.45), rgba(224, 154, 52, 0.22), transparent 60%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease);
-  pointer-events: none;
-}
-.cdb-card:hover::after {
-  opacity: 1;
-}
-
-/* Stat band — a row of glowing mono metrics. */
+/* Stat band — hairline-divided tabular spec cells */
 .cdb-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--gap-md);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cdb-line);
+  border: 1px solid var(--cdb-line);
 }
 @media (max-width: 768px) {
   .cdb-stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .cdb-stat {
-  padding: 0.4rem 0.6rem;
-  text-align: center;
+  padding: 1.25rem 1.15rem;
+  background: var(--cdb-surface-2);
+  text-align: left;
 }
 .cdb-stat b {
   display: block;
   font-family: var(--ifm-heading-font-family);
   font-size: var(--fs-h2);
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1;
   letter-spacing: -0.03em;
   color: var(--ifm-color-primary);
 }
 .cdb-stat span {
   display: block;
-  margin-top: 0.5rem;
+  margin-top: 0.55rem;
   font-family: var(--cdb-mono);
   font-size: var(--fs-xs);
+  line-height: 1.45;
   color: var(--cdb-muted);
+}
+
+/* ---- Docusaurus Docs / Code / Tabs / Admonition Blueprint Shell ------ */
+.theme-doc-sidebar-container {
+  border-right: 1px solid var(--cdb-line) !important;
+  background: var(--cdb-surface);
+}
+.menu__link {
+  font-size: 0.88rem;
+  border-radius: var(--r-sm);
+  border-left: 2px solid transparent;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.menu__link--active:not(.menu__link--sublist) {
+  border-left-color: var(--ifm-color-primary);
+  background: var(--cdb-primary-soft);
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+.menu__list-item-collapsible .menu__link--sublist {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.table-of-contents {
+  border-left: 1px solid var(--cdb-line);
+  font-size: 0.8rem;
+}
+.table-of-contents__link--active {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+/* Crisp code blocks site-wide */
+.theme-code-block {
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-md) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+div[class*='codeBlockTitle'] {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--cdb-line) !important;
+  background: var(--cdb-surface) !important;
+  color: var(--cdb-muted) !important;
+}
+code {
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  font-family: var(--cdb-mono);
+}
+pre code {
+  border: none;
+}
+
+/* Crisp Docusaurus tabs */
+.tabs {
+  border-bottom: 1px solid var(--cdb-line);
+}
+.tabs__item {
+  border-radius: 0;
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+}
+.tabs__item--active {
+  border-bottom-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+/* Crisp admonitions */
+.theme-admonition {
+  border-radius: var(--r-md);
+  border: 1px solid var(--cdb-line);
+  border-left-width: 3px;
+  box-shadow: none;
+}
+
+/* Markdown tables in docs & articles */
+.markdown table {
+  border-collapse: collapse;
+  border: 1px solid var(--cdb-line);
+}
+.markdown table th {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--cdb-surface);
+}
+.markdown table th,
+.markdown table td {
+  border-color: var(--cdb-line);
+}
+
+/* Pagination links in docs */
+.pagination-nav__link {
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-md);
+  background: var(--cdb-surface);
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.pagination-nav__link:hover {
+  border-color: var(--ifm-color-primary);
+}
+.pagination-nav__sublabel {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 @keyframes cdb-float {
@@ -441,8 +636,8 @@ html {
   50% { transform: translate3d(0, -18px, 0); }
 }
 @keyframes cdb-pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 10px 1px var(--ifm-color-primary); }
-  50% { opacity: 0.55; box-shadow: 0 0 4px 0 var(--ifm-color-primary); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 @media (prefers-reduced-motion: reduce) {
   * {
