@@ -31,7 +31,7 @@ const EXTENDED_CATALOG = [
 const EXTENDED_STAGE_DEMOS = [
   {
     id: 'gameplay-state',
-    tag: '07 // CLIENT ENGINE · FRAME STATE',
+    tag: '07 · CLIENT ENGINE · FRAME STATE',
     title: 'A collision in one frame updates lasting progression.',
     description:
       'Watch the fighter collide with an orb. A transient HitEvent appears for one frame, then a rule updates persistent XP after the frame commits.',
@@ -43,10 +43,10 @@ const EXTENDED_STAGE_DEMOS = [
   },
   {
     id: 'feature-slice',
-    tag: '08 // FEATURE MODULARITY',
+    tag: '08 · FEATURE MODULARITY',
     title: 'Keep a feature’s data, rules, and UI together.',
     description:
-      'A battle pass illustrates how one module owns its tables, commands, and UI views so features don’t sprawl across global managers. The LiveOps toggles shown here are an exploratory prototype.',
+      'A battle pass illustrates how one module owns its tables, commands, and UI views so features don’t sprawl across global managers and can be carried into your next game.',
     links: [{url: '/architecture', text: 'Explore feature modules →'}],
     visual: <FeatureSlice />,
   },
@@ -147,7 +147,7 @@ export default function Demos(): ReactNode {
             <div className="container">
               <div className={styles.promotedHead}>
                 <div>
-                  <span className="cdb-kicker">03 / Multi-currency shop · Checked rules</span>
+                  <span className="cdb-kicker">03 · Multi-currency shop · Checked rules</span>
                   <h2>Two offers. One shared shelf.</h2>
                 </div>
                 <div>
@@ -174,7 +174,7 @@ export default function Demos(): ReactNode {
             <div className="container">
               <div className={styles.promotedHead}>
                 <div>
-                  <span className="cdb-kicker">05 / Offline &amp; anti-cheat · Client ↔ server</span>
+                  <span className="cdb-kicker">05 · Offline &amp; anti-cheat · Client ↔ server</span>
                   <h2>Play offline. The server still checks.</h2>
                 </div>
                 <div>
@@ -246,9 +246,9 @@ export default function Demos(): ReactNode {
                   <span className="cdb-kicker">Next step</span>
                   <h2>See it running end-to-end on Unity + .NET</h2>
                   <p>
-                    A recorded client-server walkthrough is in preparation: offline play, tamper
-                    rejection, and a clan donation surviving a server restart without duplicating
-                    gold.
+                    We’re recording a full walkthrough of a Unity client connected to a self-hosted
+                    Orleans server from one rule set. Leave your email to get the link when it
+                    drops.
                   </p>
                 </div>
                 <div className={styles.ctaActions}>

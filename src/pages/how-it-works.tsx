@@ -14,7 +14,7 @@ function Header(): ReactNode {
   return (
     <header className={`${styles.pageHead} ${styles.engineeringHead}`}>
       <div className="container">
-        <span className="cdb-kicker">Engineering // Under the hood</span>
+        <span className="cdb-kicker">Engineering · Under the hood</span>
         <h1 className={styles.pageTitle}>How Conjure works under the hood.</h1>
         <p className={styles.pageLead}>
           This deep dive covers the build-time compiler pipeline: how a game schema becomes plain
@@ -54,18 +54,18 @@ function Chain(): ReactNode {
   );
 }
 
-// Anchors from the chain: #determinism lands on this section, #replay on the visual.
+// Anchors from the chain & incoming links: #determinism and #replay both land cleanly on the section header.
 function OneCommand(): ReactNode {
   return (
-    <section id="determinism" className="cdb-section cdb-surface">
-      <div className="container">
+    <section id="replay" className="cdb-section cdb-surface">
+      <div id="determinism" className="container">
         <span className="cdb-kicker">Same code, both sides</span>
         <h2 className="cdb-h2">Same command, same result with the same inputs.</h2>
         <p className="cdb-lead">
           This example starts both runtimes from the same verified state and runs the same compiled
           BuyItem(sword) command with matching inputs.
         </p>
-        <TwoPlaces id="replay" />
+        <TwoPlaces />
         <p className={styles.visualCaption}>
           Matching inputs produce matching results for a deterministic command. That does not make
           the client authoritative: the server can reject an invalid journal.{' '}
@@ -113,7 +113,7 @@ function Optimizer(): ReactNode {
           unapproved or schema-mismatched profile is rejected, never silently used.{' '}
           <Link to="/docs/performance/pgo">Profile-guided optimization →</Link>
         </p>
-        <div style={{maxWidth: '42rem', marginTop: '1.6rem'}}>
+        <div style={{marginTop: '1.6rem'}}>
           <CodeWindow tabs={PLAN_TABS} />
           <p className={styles.codeCaption}>
             Ask for the plan and read what it picked — an index walk, bounded, no sort, no allocations.
@@ -223,18 +223,18 @@ function NoMagic(): ReactNode {
 export default function HowItWorks(): ReactNode {
   // Section anchors the mechanism chain (and other pages) link to.
   const brokenLinks = useBrokenLinks();
-  ['declarative', 'closed-world', 'compiler', 'determinism', 'ivm'].forEach((id) => brokenLinks.collectAnchor(id));
+  ['declarative', 'closed-world', 'compiler', 'determinism', 'replay', 'ivm'].forEach((id) => brokenLinks.collectAnchor(id));
   return (
     <Layout
       title="Under the hood | How Conjure generates gameplay code"
       description="The stages of the Conjure build pipeline, inspectable query plans, incremental view maintenance and deterministic commands.">
       <Header />
       <main>
-        <InsideCompiler />
         <Chain />
+        <Declarative />
+        <InsideCompiler />
         <Optimizer />
         <Ivm />
-        <Declarative />
         <OneCommand />
         <Limits />
         <NoMagic />

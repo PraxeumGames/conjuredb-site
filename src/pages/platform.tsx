@@ -14,7 +14,7 @@ const LAYERS = [
     title: 'Instant feel and offline progression where the player is.',
     description:
       'The client stores local state and runs eligible gameplay rules on the device with zero network wait. Live views update every dependent UI element automatically whenever a wallet or shared stock changes.',
-    boundary: 'Unity is the primary integration target; the underlying .NET core has no Unity dependency.',
+    boundary: 'Unity (IL2CPP / AOT-safe, zero reflection) is the primary target; the underlying .NET core has no Unity dependency.',
     links: [
       {url: '/data-layer', label: 'Client data layer'},
       {url: '/demos#gameplay-state', label: 'See frame state and progression'},
@@ -60,7 +60,7 @@ function RuntimeMap(): ReactNode {
         <small>Tables, commands, ownership &amp; views</small>
       </div>
       <div className={styles.branch}>
-        <span>Emits Unity C# + Orleans C#</span>
+        <span>Generates Unity client + Orleans server</span>
       </div>
       <nav className={styles.runtimeLinks} aria-label="Platform layers">
         <Link className={styles.runtimeNode} to="#client">
@@ -109,7 +109,7 @@ function BuildFlow(): ReactNode {
       <div className="container">
         <div className={styles.sectionHead}>
           <div>
-            <span className="cdb-kicker">01 // Division of labor</span>
+            <span className="cdb-kicker">01 · Division of labor</span>
             <h2 id="build-flow-title">What your team writes. What Conjure handles.</h2>
           </div>
           <p>
@@ -139,7 +139,7 @@ function PlatformLayers(): ReactNode {
       <div className="container">
         <div className={styles.sectionHead}>
           <div>
-            <span className="cdb-kicker">03 // Authority boundary</span>
+            <span className="cdb-kicker">03 · Authority boundary</span>
             <h2 id="layer-title">Where each responsibility lives.</h2>
           </div>
           <p>
@@ -182,7 +182,9 @@ const DONATE_TO_CLAN = `command DonateToClan(amount: long) -> long {
     require @amount > 0 else InvalidAmount
     require me.Gold >= @amount else NotEnoughGold
     require me.ClanId != null else NotInClan
-    require ClanMembership m (m.Clan == me.ClanId && m.Player == me.Id) else NotInClan
+    require ClanMembership m (
+        m.Clan == me.ClanId && m.Player == me.Id
+    ) else NotInClan
     require Clan c (c.Id == me.ClanId) else NoClan
     update me { Gold -= @amount }
     update c { Treasury += @amount }
@@ -194,7 +196,7 @@ function RunningDemo(): ReactNode {
     <section id="running-demo" className={styles.evidence} aria-labelledby="running-demo-title">
       <div className={`container ${styles.evidenceGrid}`}>
         <div className={styles.evidenceCopy}>
-          <span className="cdb-kicker">02 // Recovery test</span>
+          <span className="cdb-kicker">02 · Recovery test</span>
           <h2 id="running-demo-title">Surviving a host crash mid-transfer.</h2>
           <p>
             A clan donation updates two independent owners: the player’s purse and the clan’s
@@ -228,8 +230,8 @@ function RunningDemo(): ReactNode {
             </div>
           </dl>
           <p className={styles.runNote}>
-            Test harness: 2-node Orleans cluster · PostgreSQL commit log · MinIO snapshots (verifies
-            correctness and recovery, not peak load capacity).
+            Correctness &amp; crash-recovery harness · 2-node Orleans + PostgreSQL + MinIO ·
+            multi-node soak benchmarks in progress.
           </p>
         </div>
         <div className={styles.trace}>
@@ -261,8 +263,8 @@ function RunningDemo(): ReactNode {
                 debit or credit a second time.
               </li>
             </ol>
-            <Link to="/demos#gameplay-example">
-              Try the interactive browser demos →
+            <Link to="/demos#auction-safety">
+              Try the auction payout safety demo →
             </Link>
           </div>
         </div>
@@ -277,7 +279,7 @@ function Scope(): ReactNode {
       <div className="container">
         <div className={styles.sectionHead}>
           <div>
-            <span className="cdb-kicker">04 // Evaluating Conjure</span>
+            <span className="cdb-kicker">04 · Evaluating Conjure</span>
             <h2 id="scope-title">Infrastructure for a whole metagame, not a plug-in.</h2>
           </div>
           <p>
@@ -300,11 +302,24 @@ function Scope(): ReactNode {
             <dd>
               A recorded end-to-end client-server tech demo is in preparation, with studio pilots
               following after. Your team keeps sign-in, store payments, LiveOps dashboards, and
-              hosting under its own control.{' '}
-              <Link to="/#tech-demo">Leave your email to get the tech demo when it ships →</Link>
+              hosting under its own control.
             </dd>
           </div>
         </dl>
+        <div className={styles.scopeCta}>
+          <div>
+            <strong>Ready to see the Unity + Orleans loop end-to-end?</strong>
+            <p>Leave your email for one link when the recorded walkthrough ships, or explore the browser scenarios today.</p>
+          </div>
+          <div className={styles.scopeActions}>
+            <Link className="button button--primary button--lg" to="/#tech-demo">
+              Get the tech demo
+            </Link>
+            <Link className="button button--secondary button--lg" to="/demos">
+              Interactive demos →
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -323,7 +338,7 @@ export default function Platform(): ReactNode {
         <header className={styles.hero}>
           <div className={`container ${styles.heroGrid}`}>
             <div>
-              <span className="cdb-kicker">Conjure // Platform</span>
+              <span className="cdb-kicker">Conjure · Platform</span>
               <h1>What runs on the device. What stays on your server.</h1>
               <p>
                 Follow the boundary between instant offline play on Unity and authoritative shared

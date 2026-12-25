@@ -1,8 +1,8 @@
 .section{scroll-margin-top:5rem}
-.intro{max-width:69rem;margin:0 auto 1.65rem;display:grid;grid-template-columns:1.35fr 1fr;gap:2rem;align-items:end;text-align:left}
-.intro h2{margin:.45rem 0 0;font-size:clamp(2rem,4vw,3.8rem);line-height:1.06;letter-spacing:-.045em;text-wrap:balance}
+.intro{margin:0 0 1.65rem;display:grid;grid-template-columns:1.35fr 1fr;gap:2rem;align-items:end;text-align:left}
+.intro h2{margin:.45rem 0 0;font-size:clamp(2rem,4vw,3.4rem);line-height:1.05;letter-spacing:-.04em;text-wrap:balance}
 .intro p{margin:0;color:var(--cdb-muted);max-width:45ch}
-.frame{max-width:69rem;margin:auto;text-align:left;color:#f0e5e9;background:#191522;border:1px solid #6d5570;border-radius:12px;box-shadow:0 24px 70px #0005;overflow:hidden}
+.frame{text-align:left;color:#f0e5e9;background:#191522;border:1px solid var(--cdb-line-strong);border-radius:var(--r-md);box-shadow:none;overflow:hidden}
 .top,.footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem 1rem;padding:.75rem clamp(.8rem,2vw,1.35rem);background:#241c2c}
 .top{border-bottom:1px solid #73577576}
 .brand,.kicker,.simBadge{font: .71rem/1.45 var(--cdb-mono,monospace);letter-spacing:.11em}
@@ -75,11 +75,11 @@
 .price s{color:#c3aabf}
 .price strong{font-size:.92rem;color:#ffe4ad;margin-inline:.14rem}
 .offer .action{width:auto;min-width:8rem;margin:0;gap:.7rem}
-.storeTools{display:grid;gap:.26rem;margin:.75rem 0 0;padding:.52rem .6rem;border:1px dashed #7b6390;border-radius:6px;background:#1a1424}
-.storeTools .kicker{color:#cdb4e0;font-size:.62rem}
-.storeTools p{margin:0;color:#d6c6df;font-size:.73rem}
-.toolButton{margin:0;border:1px solid #7e6396;border-radius:4px;padding:.35rem .5rem;background:#30243c;color:#f0dff9;text-align:left;font:inherit;font-size:.75rem;cursor:pointer}
-.toolButton:hover{background:#453151}
+.storeTools{display:grid;gap:.35rem;margin:.75rem 0 0;padding:.58rem .65rem;border:1px solid #6d5570;border-radius:4px;background:#1a1424}
+.storeTools .kicker{color:#cdb4e0;font-size:.66rem}
+.storeTools p{margin:0;color:#d6c6df;font-size:.76rem}
+.toolButton{margin:0;border:1px solid #ffdc9b;border-radius:4px;padding:.5rem .65rem;background:linear-gradient(#f6d590,#d9a154);color:#271820;text-align:center;font:inherit;font-size:.82rem;font-weight:750;cursor:pointer}
+.toolButton:hover{background:#ffdfa0}
 
 .viewPicker{display:flex;align-items:center;gap:.45rem .7rem;flex-wrap:wrap}
 .tabs{display:flex;gap:.22rem;padding:.19rem;border:1px solid #735679;border-radius:6px;background:#1a1424}

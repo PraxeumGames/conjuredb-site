@@ -39,7 +39,7 @@ export default function ClanRewardDemo(): ReactNode {
         <div className={styles.flowWrap}>
           <div className={styles.flowIntro}>
             <div>
-              <span className="cdb-kicker">Offline play · Pinned clan bonuses</span>
+              <span className="cdb-kicker">01 · Offline clan bonus · Checked rules</span>
               <h2>Go offline. Keep your clan bonus.</h2>
             </div>
             <p>Lose the connection and win a battle. The game still uses your clan’s +20% gold bonus, then verifies the same reward when you reconnect.</p>

@@ -383,8 +383,41 @@
   border-inline-start: 1px solid var(--cdb-line);
 }
 
+.scopeCta {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.25rem 2rem;
+  align-items: center;
+  padding: clamp(1.2rem, 2.5vw, 1.8rem);
+  border: 1px solid var(--cdb-line-strong);
+  border-left: 3px solid var(--ifm-color-primary);
+  border-radius: var(--r-md);
+  background: var(--cdb-surface);
+}
+
+.scopeCta strong {
+  display: block;
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.25rem;
+  color: var(--cdb-ink);
+  margin-bottom: 0.3rem;
+}
+
+.scopeCta p {
+  margin: 0;
+  color: var(--cdb-muted);
+  font-size: var(--fs-md);
+}
+
+.scopeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
 @media (max-width: 900px) {
-  .heroGrid, .sectionHead, .evidenceGrid {
+  .heroGrid, .sectionHead, .evidenceGrid, .scopeCta {
     grid-template-columns: minmax(0, 1fr);
   }
   .runtime {

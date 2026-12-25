@@ -69,7 +69,7 @@ export default function BlogListPage(props: Props): ReactNode {
           <div className={`container ${styles.inner}`}>
             <header className={styles.masthead}>
               <div>
-                <span className={styles.kicker}>Conjure // Case studies</span>
+                <span className="cdb-kicker">Conjure · Case studies</span>
                 <h1>Economy failure modes &amp; engineering notes.</h1>
               </div>
               <p>Deep dives into the bugs that break live game economies — from cross-partition dupes to store refunds.</p>

@@ -1,4 +1,4 @@
-/* ProblemExplorer — Engine Blueprint interactive 4-scenario studio problem explorer. */
+/* ProblemExplorer — Engine Blueprint interactive 3-scenario studio problem explorer. */
 
 .explorer {
   border: 1px solid var(--cdb-line);
@@ -7,10 +7,10 @@
   overflow: hidden;
 }
 
-/* ---- Top 4-tab selector rail ----------------------------------------- */
+/* ---- Top 3-tab selector rail ----------------------------------------- */
 .tabRail {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   background: var(--cdb-line);
   border-bottom: 1px solid var(--cdb-line);
@@ -21,7 +21,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.7rem;
-  padding: 0.88rem 1rem;
+  padding: 0.92rem 1.05rem;
   border: 0;
   background: var(--cdb-surface);
   color: var(--cdb-muted);
@@ -87,8 +87,8 @@
 
 .tabText small {
   font-family: var(--cdb-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
   color: var(--cdb-dim);
 }
 
@@ -102,7 +102,7 @@
 }
 
 .panelHead {
-  padding: clamp(1.1rem, 2.2vw, 1.55rem) clamp(1.1rem, 2.5vw, 1.75rem);
+  padding: clamp(1rem, 2.2vw, 1.5rem) clamp(1rem, 2.5vw, 1.75rem);
   border-bottom: 1px solid var(--cdb-line);
   background: var(--cdb-surface-2);
 }
@@ -110,20 +110,20 @@
 .panelTag {
   display: block;
   font-family: var(--cdb-mono);
-  font-size: var(--fs-2xs);
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.1em;
   color: var(--ifm-color-primary);
 }
 
 .panelHead h3 {
   font-family: var(--ifm-heading-font-family);
-  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+  font-size: clamp(1.28rem, 2.2vw, 1.75rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.028em;
   color: var(--cdb-ink);
-  margin: 0.42rem 0 0;
+  margin: 0.4rem 0 0;
 }
 
 .compareGrid {
@@ -137,7 +137,7 @@
 .solvedPane {
   display: flex;
   flex-direction: column;
-  padding: clamp(1.2rem, 2.4vw, 1.75rem);
+  padding: clamp(1.1rem, 2.4vw, 1.7rem);
   background: var(--ifm-background-color);
 }
 
@@ -156,18 +156,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem 0.9rem;
-  padding-bottom: 0.9rem;
-  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.95rem;
   border-bottom: 1px solid var(--cdb-line);
 }
 
 .badgeBad,
 .badgeGood {
   font-family: var(--cdb-mono);
-  font-size: var(--fs-2xs);
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  padding: 0.16rem 0.48rem;
+  letter-spacing: 0.08em;
+  padding: 0.16rem 0.5rem;
   border-radius: var(--r-sm);
 }
 
@@ -188,9 +188,9 @@
   align-items: center;
   gap: 0.35rem;
   font-family: var(--cdb-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  color: var(--cdb-dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--cdb-muted);
   text-transform: uppercase;
 }
 
@@ -201,7 +201,7 @@
 
 /* ---- Live Blueprint micro-simulator box ------------------------------ */
 .simBox {
-  margin-bottom: 1rem;
+  margin-bottom: 0.95rem;
   border: 1px solid var(--cdb-line-strong);
   border-radius: var(--r-sm);
   background: var(--ifm-background-color);
@@ -217,22 +217,22 @@
 }
 
 .simMeters > div {
-  padding: 0.72rem 0.85rem;
+  padding: 0.7rem 0.85rem;
   background: var(--ifm-background-color);
 }
 
 .simMeters span {
   display: block;
   font-family: var(--cdb-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.09em;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
   color: var(--cdb-dim);
   text-transform: uppercase;
 }
 
 .simMeters strong {
   display: block;
-  margin-top: 0.2rem;
+  margin-top: 0.18rem;
   font-family: var(--ifm-heading-font-family);
   font-size: 1.35rem;
   font-weight: 700;
@@ -249,8 +249,27 @@
   display: block;
   margin-top: 0.25rem;
   font-family: var(--cdb-mono);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   color: var(--cdb-muted);
+}
+
+.simReceipt {
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--cdb-line);
+  background: var(--cdb-surface);
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.receiptGood {
+  color: var(--cdb-server);
+  font-weight: 600;
+}
+
+.receiptWarn {
+  color: var(--cdb-wire);
+  font-weight: 600;
 }
 
 .simControls {
@@ -269,10 +288,10 @@
 .simDisabled {
   border-radius: var(--r-sm);
   font-family: var(--cdb-mono);
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 0.42rem 0.75rem;
+  letter-spacing: 0.03em;
+  padding: 0.44rem 0.78rem;
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
@@ -317,25 +336,18 @@
 }
 
 .simVerdictGood,
-.simVerdictBad,
 .simHint {
   font-family: var(--cdb-mono);
-  font-size: 0.67rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
 .simVerdictGood {
+  font-weight: 600;
   color: var(--cdb-server);
 }
 
-.simVerdictBad {
-  color: var(--cdb-wire);
-}
-
 .simHint {
-  font-weight: 400;
   color: var(--cdb-muted);
 }
 
@@ -367,8 +379,8 @@
 
 .walletMeta {
   font-family: var(--cdb-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.07em;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
   color: var(--cdb-server);
 }
 
@@ -386,6 +398,11 @@
   gap: 0.7rem;
   padding: 0.58rem 0.85rem;
   background: var(--ifm-background-color);
+  transition: background var(--dur) var(--ease);
+}
+
+.petRowUpdated {
+  background: var(--cdb-server-soft);
 }
 
 .petRow img {
@@ -400,43 +417,32 @@
 }
 
 .petMeta strong {
-  display: block;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
   font-size: var(--fs-sm);
   color: var(--cdb-ink);
   line-height: 1.25;
 }
 
-.petMeta small {
-  font-family: var(--cdb-mono);
-  font-size: 0.68rem;
-  color: var(--cdb-muted);
-}
-
-/* Tab 04 stack comparison toggle */
-.stackSwitch {
-  display: inline-flex;
-  border: 1px solid var(--cdb-line-strong);
-  border-radius: var(--r-sm);
-  overflow: hidden;
-  background: var(--ifm-background-color);
-}
-
-.stackSwitch button {
-  border: 0;
-  padding: 0.25rem 0.6rem;
-  background: transparent;
-  color: var(--cdb-muted);
+.autoTag {
   font-family: var(--cdb-mono);
   font-size: 0.65rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
+  letter-spacing: 0.07em;
+  padding: 0.08rem 0.36rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--cdb-server-line);
+  background: var(--ifm-background-color);
+  color: var(--cdb-server);
 }
 
-.stackSwitch button[aria-pressed='true'] {
-  background: var(--ifm-color-primary);
-  color: var(--cdb-on-accent);
+.petMeta small {
+  display: block;
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  color: var(--cdb-muted);
 }
 
 /* Left pane: What breaks today */
@@ -445,7 +451,7 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 1rem;
+  gap: 0.95rem;
 }
 
 .failureList li {
@@ -453,7 +459,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.7rem;
   align-items: baseline;
-  padding-bottom: 1rem;
+  padding-bottom: 0.95rem;
   border-bottom: 1px solid var(--cdb-line);
 }
 
@@ -490,16 +496,16 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.7rem;
+  gap: 0.65rem;
   flex: 1 1 auto;
 }
 
 .traceList li {
   display: grid;
-  grid-template-columns: 7.4rem minmax(0, 1fr);
-  gap: 0.35rem 0.85rem;
+  grid-template-columns: 8.2rem minmax(0, 1fr);
+  gap: 0.3rem 0.85rem;
   align-items: baseline;
-  padding: 0.68rem 0.85rem;
+  padding: 0.65rem 0.85rem;
   border: 1px solid var(--cdb-line);
   border-left-width: 2px;
   border-radius: var(--r-sm);
@@ -526,9 +532,9 @@
 
 .traceTag {
   font-family: var(--cdb-mono);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -547,16 +553,16 @@
   color: var(--cdb-ink);
 }
 
-/* Optional subtle rule peek */
+/* Optional subtle rule peek with real Prism CodeBlock */
 .peekDetails {
-  margin-top: 0.9rem;
+  margin-top: 0.85rem;
   border: 1px solid var(--cdb-line);
   border-radius: var(--r-sm);
   background: var(--ifm-background-color);
 }
 
 .peekDetails summary {
-  padding: 0.52rem 0.85rem;
+  padding: 0.55rem 0.85rem;
   cursor: pointer;
   font-family: var(--cdb-mono);
   font-size: var(--fs-xs);
@@ -569,26 +575,20 @@
   color: var(--ifm-color-primary);
 }
 
-.peekCode {
-  margin: 0;
-  padding: 0.75rem 0.85rem;
-  border: 0;
+.peekBody {
+  padding: 0.75rem 0.85rem 0.85rem;
   border-top: 1px solid var(--cdb-line);
-  border-radius: 0;
-  background: var(--cdb-surface-2);
-  font-family: var(--cdb-mono);
-  font-size: 0.74rem;
-  line-height: 1.55;
-  overflow-x: auto;
-  color: var(--cdb-ink);
 }
 
-.peekCode code {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  font-size: inherit;
-  color: inherit;
+.peekNote {
+  margin: 0 0 0.65rem;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--cdb-muted);
+}
+
+.peekBody :global(.theme-code-block) {
+  margin-bottom: 0;
 }
 
 /* Action links */
@@ -596,8 +596,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem 1.35rem;
-  margin-top: 1.15rem;
-  padding-top: 0.9rem;
+  margin-top: 1.1rem;
+  padding-top: 0.85rem;
   border-top: 1px solid var(--cdb-line);
 }
 
@@ -614,23 +614,40 @@
 }
 
 /* ---- Responsive breakpoints ------------------------------------------ */
-@media (max-width: 1024px) {
-  .tabRail {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+@media (max-width: 960px) {
   .compareGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 640px) {
-  .tabRail,
+  .tabRail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tabBtn {
+    padding: 0.72rem 0.85rem;
+  }
+
+  .breaksPane,
+  .solvedPane {
+    padding: 0.95rem;
+  }
+
+  .failureList {
+    gap: 0.72rem;
+  }
+
+  .failureList li {
+    padding-bottom: 0.72rem;
+  }
+
   .simMeters {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .traceList li {
     grid-template-columns: minmax(0, 1fr);
+    padding: 0.58rem 0.75rem;
   }
 }

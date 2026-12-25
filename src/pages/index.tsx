@@ -43,20 +43,20 @@ function SectionHeader({
   );
 }
 
-const HERO_OUTCOMES = [
+const HERO_SPECS = [
   {
-    label: 'DUPE & CRASH GAPS',
-    text: 'Transfers hold, decide, and settle once — even if a server drops mid-flight.',
+    label: 'UNITY CLIENT',
+    text: 'Plain IL2CPP / AOT-safe C# (zero reflection) · offline journal · reactive UI.',
     tone: 'gold' as const,
   },
   {
-    label: 'OFFLINE VS. CHEATS',
-    text: 'Players keep playing offline; the server replays actions and rejects tampering.',
+    label: 'SELF-HOSTED SERVER',
+    text: '.NET Orleans + PostgreSQL + S3 snapshots you control · zero per-CCU tax.',
     tone: 'server' as const,
   },
   {
-    label: 'STALE SCREENS',
-    text: 'Spend a currency once; every dependent shop card and button updates itself.',
+    label: 'REAL-GAME SCOPE',
+    text: '179 tables & 319 commands built in Ashen Paths (client runs offline today).',
     tone: 'gold' as const,
   },
 ] as const;
@@ -71,8 +71,6 @@ function Hero(): ReactNode {
             <div className={styles.specStrip}>
               <span className={styles.specBrand}>CONJURE</span>
               <span className={styles.specSlash} aria-hidden="true">//</span>
-              <span className={styles.specTopic}>GAME INFRASTRUCTURE</span>
-              <span className={styles.specDot} aria-hidden="true">·</span>
               <span className={styles.specClient}>UNITY CLIENT</span>
               <span className={styles.specPlus} aria-hidden="true">+</span>
               <span className={styles.specServer}>SELF-HOSTED .NET SERVER</span>
@@ -101,14 +99,14 @@ function Hero(): ReactNode {
 
             <div className={styles.statusBar}>
               <span className={styles.statusDot} aria-hidden="true" />
-              <span>IN DEVELOPMENT · PROVEN ON ASHEN PATHS (179 TABLES) · TECH DEMO IN PREPARATION</span>
+              <span>PRE-RELEASE · 179-TABLE CLIENT IN ASHEN PATHS · SERVER RECOVERY TESTED</span>
             </div>
           </div>
 
-          {/* Right column: Framed Runtime Viewport + Studio Pain → Outcome Ledger */}
+          {/* Right column: Framed Runtime Viewport + Studio Architecture Spec */}
           <div className={styles.heroViewportCol}>
             <div className={styles.viewportHud}>
-              <span>ASHEN PATHS // CINDERWOOD REACH</span>
+              <span>ASHEN PATHS · CINDERWOOD REACH</span>
               <span className={styles.hudMode}>OFFLINE CLIENT · SELF-HOSTED SERVER</span>
             </div>
 
@@ -123,16 +121,22 @@ function Hero(): ReactNode {
               <span className={`${styles.reticle} ${styles.retTR}`} aria-hidden="true" />
               <span className={`${styles.reticle} ${styles.retBL}`} aria-hidden="true" />
               <span className={`${styles.reticle} ${styles.retBR}`} aria-hidden="true" />
-              <span className={styles.viewportTag}>REF_GAME // ASHEN PATHS</span>
+              <div className={styles.viewportOverlay}>
+                <span className={styles.viewportTag}>REF GAME · ASHEN PATHS</span>
+                <div className={styles.viewportTelemetry} aria-hidden="true">
+                  <span className={styles.telClient}>LOCAL JOURNAL: +60g · 0ms</span>
+                  <span className={styles.telServer}>SERVER: op #8f4a verified</span>
+                </div>
+              </div>
             </div>
 
-            <div className={styles.outcomeDock} aria-label="Production problems Conjure solves">
+            <div className={styles.outcomeDock} aria-label="Platform architecture at a glance">
               <div className={styles.outcomeHead}>
-                <span>PRODUCTION PROBLEMS // SOLVED OUT OF THE BOX</span>
+                <span>RUNTIME ARCHITECTURE · AT A GLANCE</span>
                 <span>ONE SET OF RULES</span>
               </div>
               <dl className={styles.outcomeList}>
-                {HERO_OUTCOMES.map(item => (
+                {HERO_SPECS.map(item => (
                   <div
                     key={item.label}
                     className={
@@ -164,7 +168,7 @@ function ProblemsSection(): ReactNode {
             tag="PROBLEMS WE SOLVE"
             title="The bugs that eat months of live-ops"
             titleId="problems-title"
-            lead="Four production failures every studio hits when building a metagame — and what happens when client and server run from one set of rules."
+            lead="Three production failures every studio hits when building a metagame — click through each scenario to test what happens when client and server run from one set of rules."
             action={<Link className={styles.inlineLink} to="/demos">Try all interactive demos →</Link>}
           />
           <ProblemExplorer />
@@ -205,24 +209,27 @@ function RootCause(): ReactNode {
   );
 }
 
-const ALSO_HANDLED: {id: string; title: string; text: string; to?: string}[] = [
+const ALSO_HANDLED: {id: string; title: string; text: string; to?: string; linkLabel?: string}[] = [
   {
     id: 'A.01',
     title: 'Save migrations',
     text: 'When game data changes between patches, old player saves still load — or flag missing migration steps before shipping.',
     to: '/docs/schema/schema-migration',
+    linkLabel: 'Migration docs',
   },
   {
     id: 'A.02',
     title: 'Device saves & encryption',
     text: 'Local snapshots, crash-safe journaling, and optional on-device encryption without hand-rolling file formats.',
     to: '/docs/engine/persistence',
+    linkLabel: 'Persistence docs',
   },
   {
     id: 'A.03',
     title: 'Shared state across players',
     text: 'Clans, treasuries, and limited-stock shops where one player action safely updates shared records.',
     to: '/platform',
+    linkLabel: 'Platform overview',
   },
   {
     id: 'A.04',
@@ -246,15 +253,17 @@ const ALSO_HANDLED: {id: string; title: string; text: string; to?: string}[] = [
   },
   {
     id: 'A.08',
-    title: 'Fast local & server queries',
-    text: 'Inventory lookups, shop filters, and leaderboards stay fast on mobile frame budgets and run identically on the server.',
+    title: 'Fast AOT queries (IL2CPP-safe)',
+    text: 'Zero-reflection inventory lookups, shop filters, and leaderboards stay inside mobile frame budgets and run identically on the server.',
     to: '/data-layer',
+    linkLabel: 'Data layer & benchmarks',
   },
   {
     id: 'A.09',
     title: 'VS Code editor support',
     text: 'Autocomplete, go-to-definition, rename, and inline checks while writing your game rules in VS Code.',
     to: '/docs/schema/schema-tooling',
+    linkLabel: 'Tooling docs',
   },
 ];
 
@@ -275,7 +284,7 @@ function AlsoHandled(): ReactNode {
 
           <div className={styles.specTableWrap}>
             <div className={styles.specTableBar}>
-              <span>INCLUDED INFRASTRUCTURE // STUDIO PLUMBING</span>
+              <span>INCLUDED INFRASTRUCTURE · STUDIO PLUMBING</span>
               <span>ITEMS A.01 – A.09</span>
             </div>
             <ul className={styles.specGrid}>
@@ -283,15 +292,14 @@ function AlsoHandled(): ReactNode {
                 <li key={item.id} className={styles.specCell}>
                   <div className={styles.specCellHead}>
                     <span className={styles.specId}>{item.id}</span>
-                    {item.to ? (
-                      <Link className={styles.specLink} to={item.to}>
-                        {item.title} <span aria-hidden="true">↗</span>
-                      </Link>
-                    ) : (
-                      <strong className={styles.specName}>{item.title}</strong>
-                    )}
+                    <strong className={styles.specName}>{item.title}</strong>
                   </div>
                   <p>{item.text}</p>
+                  {item.to && (
+                    <Link className={styles.specMore} to={item.to}>
+                      {item.linkLabel ?? 'Details'} →
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -304,28 +312,28 @@ function AlsoHandled(): ReactNode {
 
 const TEST_CASES = [
   {
-    code: 'CASE 01',
-    module: 'CLAN_BONUS',
-    title: 'Offline clan bonus',
-    summary: 'Saved clan bonus stays active while offline and verifies on reconnect without double payout.',
+    code: 'SYSTEM 01',
+    module: 'CLAN_PROGRESSION',
+    title: 'Ashwood Outpost & Clan Buffs',
+    summary: 'Passive guild modifiers travel offline with a freshness window and reconcile cleanly when players return.',
     img: '/img/clan-treasury/outpost.webp',
     pos: 'center 48%',
     to: '/demos#gameplay-example',
   },
   {
-    code: 'CASE 02',
-    module: 'AUCTION_PAYOUT',
-    title: 'Auction payout safety',
-    summary: 'Payouts that could fail after a sale closes are caught before shipping, preventing lost gold.',
+    code: 'SYSTEM 02',
+    module: 'NIGHT_MARKET',
+    title: 'Player-to-Player Auction House',
+    summary: 'Three independent owners — buyer, auction lot, and seller — settled without stranded payouts.',
     img: '/img/auction-vault.webp',
     pos: 'center 42%',
     to: '/demos#auction-safety',
   },
   {
-    code: 'CASE 03',
-    module: 'SHARED_SHOP',
-    title: 'Multi-currency shop',
-    summary: 'Shared shelf stock and alternate payment buttons stay in sync across offers automatically.',
+    code: 'SYSTEM 03',
+    module: 'QUARTERMASTER',
+    title: '103-Offer Multi-Currency Store',
+    summary: 'Shared shelf limits and fallback ad-to-key buttons kept current across gold, gems, and guild marks.',
     img: '/img/ashen-shop/market.webp',
     pos: 'center 46%',
     to: '/demos#reactive-ui',
@@ -343,11 +351,11 @@ const ARTICLES = [
     to: '/articles/borrow-checker-game-economies',
   },
   {
-    code: 'CASE STUDY 02',
-    category: 'STORE REFUNDS',
+    code: 'DESIGN REVIEW 02',
+    category: 'STORE REFUNDS (RFC)',
     title: 'Why gems -= 500 breaks store refunds',
     summary:
-      'Four refund failure modes found across 30+ design reviews: negative balances, bundle clawbacks, discounted pass rebuys, and out-of-order store events.',
+      'Proposed commerce design review covering four refund failure modes: negative balances, bundle clawbacks, discounted pass rebuys, and out-of-order webhooks.',
     cta: 'Read design review',
     to: '/articles/four-refund-bugs',
   },
@@ -599,9 +607,15 @@ function StatusFitLicensing(): ReactNode {
               <div className={styles.terminalCopy}>
                 <h3>Get the recorded client-server tech demo</h3>
                 <p>
-                  One walkthrough when it ships: a Unity client and self-hosted server running from
-                  one set of rules — offline progression, tamper rejection, and a clan donation
-                  surviving a server crash without duplicating gold. One email, nothing else.
+                  We’re recording an unedited walkthrough of Unity talking to a self-hosted Orleans
+                  cluster from one set of rules. Leave your email and we’ll send one link when it
+                  is live.
+                </p>
+                <p className={styles.directWalkthrough}>
+                  Starting a new Unity project now?{' '}
+                  <a href="mailto:mstislav@conjuredb.com?subject=Conjure%20architecture%20walkthrough">
+                    Email Mstislav for a 20-minute architecture walkthrough →
+                  </a>
                 </p>
               </div>
               <div className={styles.terminalFormCol}>
@@ -649,7 +663,7 @@ function StatusFitLicensing(): ReactNode {
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="Build the metagame once — Unity client + self-hosted .NET server"
+      title="Build the metagame once"
       description="Shops, passes, upgrades, clans, auctions. Define each game rule once and get a Unity client with offline progression and a self-hosted .NET server without sync drift or dupe bugs.">
       <main className={styles.blueprintPage}>
         <Hero />

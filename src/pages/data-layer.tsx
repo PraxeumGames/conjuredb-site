@@ -20,7 +20,7 @@ function Header(): ReactNode {
   return (
     <header className={`${styles.pageHead} ${styles.engineeringHead}`}>
       <div className="container">
-        <span className="cdb-kicker">Engineering // Client data layer</span>
+        <span className="cdb-kicker">Engineering · Client data layer</span>
         <h1 className={styles.pageTitle}>ConjureDB: the local engine inside Conjure.</h1>
         <p className={styles.pageLead}>
           Conjure is the full client-plus-server platform; <strong>ConjureDB</strong> is the
@@ -172,7 +172,7 @@ function Table({
             {rows.map((r) => (
               <tr key={r.q}>
                 <td>{r.q}</td>
-                <td style={{color: 'var(--cdb-muted)'}}>{r.what}</td>
+                <td style={{color: 'var(--cdb-ink)', opacity: 0.82}}>{r.what}</td>
                 <td className="num">{r.sqlite}</td>
                 {secondaryBaseline ? <td className="num">{r.dictDefault ?? '—'}</td> : null}
                 <td className="num">{r.cdb}</td>
@@ -268,7 +268,7 @@ function FrameState(): ReactNode {
           same RNG draw order and identical digests. Measured September 2026 on a release IL2CPP player,
           Apple M4 Max.
         </p>
-        <div className={styles.tableWrap} style={{maxWidth: '44rem', margin: '1.6rem auto 0'}}>
+        <div className={styles.tableWrap} style={{maxWidth: '46rem', margin: '1.6rem 0 0'}}>
           <table className={styles.benchTable}>
             <thead>
               <tr>
@@ -403,7 +403,7 @@ function NoJitRuntime(): ReactNode {
                 {INTERP_SCENARIOS.map((r) => (
                   <tr key={r.q}>
                     <td>{r.q}</td>
-                    <td style={{color: 'var(--cdb-muted)'}}>{r.what}</td>
+                    <td style={{color: 'var(--cdb-ink)', opacity: 0.82}}>{r.what}</td>
                     <td className="num">{r.sqlite}</td>
                     <td className="num">{r.cdb}</td>
                     <td className={styles.win}>{r.x}</td>
@@ -445,7 +445,7 @@ const NOT_FOR: Item[] = [
   },
   {
     title: 'Trivially small or throwaway state',
-    body: 'Three booleans behind an options menu, or a prototype you delete in two weeks, do not need a schema. A dictionary is the right answer.',
+    body: 'An options menu with three booleans or a quick game-jam prototype does not need a compiled data layer; plain C# collections are simpler.',
   },
   {
     title: 'A multi-writer server database',

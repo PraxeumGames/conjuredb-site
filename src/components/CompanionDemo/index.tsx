@@ -92,7 +92,7 @@ function UpgradeSource(): ReactNode {
         </TabItem>
         <TabItem value="upgrade" label="Upgrade">
           <p className={styles.sourceNote}>The command checks the price, spends the ore and raises the selected companion’s level.</p>
-          <CodeBlock language="conjure" title="UpgradePetIntent · local DSL command">{COMPANION_COMMAND}</CodeBlock>
+          <CodeBlock language="conjure" title="UpgradePetIntent · companion upgrade rule">{COMPANION_COMMAND}</CodeBlock>
         </TabItem>
         <TabItem value="unity" label="Unity">
           <p className={styles.sourceNote}>Unity subscribes to the roster. The template applies the unbonded style from the row’s <code>Bonded</code> flag. The upgrade button uses <code>CanBondUp</code>, so it also responds to an empty wallet or the level cap.</p>
@@ -125,11 +125,11 @@ export default function CompanionDemo(): ReactNode {
     <section id="companions" className={styles.companions} aria-labelledby="companion-title">
       <div className={`container ${styles.demoGrid}`}>
         <div className={styles.demoIntro}>
-          <span className="cdb-kicker">Ashen Paths · Interactive illustration</span>
+          <span className="cdb-kicker">04 · Companion upgrades · Ashen Paths</span>
           <h2 id="companion-title">Two companions share the last of your ore.</h2>
           <p>Upgrade the raven or the wisp. Its level rises and the ore is spent. The other upgrade now costs more than you have left.</p>
           <h3>Why does the other button change?</h3>
-          <p>The raven and the wisp read the same wallet. The studio defines when an upgrade is affordable. As the balance changes, Conjure updates the affected rows automatically. That’s incremental view maintenance (IVM).</p>
+          <p>Both companion rows read the same wallet. When the balance drops, Conjure updates only the affected rows automatically — without manual refresh callbacks or event-bus wiring.</p>
         </div>
         <div className={styles.demoPanel}>
           <Tabs className={styles.demoTabs} defaultValue="play" queryString="companions">

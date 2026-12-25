@@ -29,10 +29,9 @@
   --docusaurus-highlighted-code-line-bg: rgba(154, 106, 7, 0.1);
 
   --cdb-accent: #7d5504;
-  --cdb-violet: #7d5504;
   --cdb-ink: #12151b;
-  --cdb-muted: #525b6b;
-  --cdb-dim: #737e91;
+  --cdb-muted: #4b5463;
+  --cdb-dim: #576173;
   --cdb-line: #d8dde6;
   --cdb-line-strong: #bcc5d4;
   --cdb-grid-line: rgba(18, 21, 27, 0.045);
@@ -70,6 +69,8 @@
   --ifm-code-border-radius: 3px;
   --ifm-card-border-radius: 4px;
   --ifm-navbar-height: 3.75rem;
+  --ifm-container-width: 1240px;
+  --ifm-container-width-xl: 1240px;
 
   /* Spacing */
   --section-y: 5rem;
@@ -103,10 +104,9 @@
   --docusaurus-highlighted-code-line-bg: rgba(234, 184, 68, 0.14);
 
   --cdb-accent: #ce981e;
-  --cdb-violet: #ce981e;
   --cdb-ink: #edf0f5;
-  --cdb-muted: #8c95a6;
-  --cdb-dim: #616a7b;
+  --cdb-muted: #9aa3b4;
+  --cdb-dim: #838da1;
   --cdb-line: #222630;
   --cdb-line-strong: #323847;
   --cdb-grid-line: rgba(255, 255, 255, 0.032);
@@ -230,6 +230,21 @@ table,
   color: var(--cdb-on-accent);
   background: var(--ifm-color-primary-light);
   border-color: var(--ifm-color-primary-light);
+}
+
+/* Solid opaque mobile navigation drawer (overrides translucent navbar bg) */
+.navbar-sidebar {
+  background: var(--ifm-background-color) !important;
+  opacity: 1 !important;
+  border-right: 1px solid var(--cdb-line-strong);
+}
+.navbar-sidebar__brand {
+  background: var(--cdb-surface);
+  border-bottom: 1px solid var(--cdb-line);
+  box-shadow: none;
+}
+.navbar-sidebar__backdrop {
+  background: rgba(6, 7, 9, 0.72);
 }
 
 /* ---- Footer: precision colophon + hairline columns ------------------- */
@@ -357,18 +372,9 @@ table,
   padding: var(--section-y-tight) 0;
 }
 
-/* Left-aligned technical editorial by default; explicit .cdb-center centers */
+/* Left-aligned technical editorial by default */
 .cdb-section > .container {
   text-align: left;
-}
-.cdb-center,
-.cdb-center > .container {
-  text-align: center;
-}
-.cdb-center .cdb-h2,
-.cdb-center .cdb-lead {
-  margin-left: auto;
-  margin-right: auto;
 }
 .cdb-grid,
 .cdb-card {
@@ -453,12 +459,8 @@ table,
   transition: opacity var(--dur-fast) var(--ease);
   pointer-events: none;
 }
-.cdb-card:hover::before,
-.cdb-card--link:hover::before {
+.cdb-card:hover::before {
   opacity: 1;
-}
-.cdb-card--link:hover {
-  background: var(--cdb-surface-2);
 }
 .cdb-card h3 {
   font-family: var(--ifm-heading-font-family);
@@ -645,6 +647,11 @@ pre code {
 .markdown table td {
   border-color: var(--cdb-line);
 }
+.markdown table td :not(pre) > code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 
 /* Pagination links in docs */
 .pagination-nav__link {
@@ -663,10 +670,6 @@ pre code {
   text-transform: uppercase;
 }
 
-@keyframes cdb-float {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -18px, 0); }
-}
 @keyframes cdb-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }

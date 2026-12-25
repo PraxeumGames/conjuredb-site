@@ -16,18 +16,18 @@ A reader asked a question after my article on building a [borrow checker for gam
 {/* truncate */}
 
 :::note[Design note]
-This article describes the ConjureDB commerce and refunds design. It does not announce a released payment integration.
+This article describes the Conjure commerce and refunds design. It does not announce a released payment integration.
 :::
 
 > The worst dupes I saw were never in the core economy. They were in the edges: store purchases, refunds, cross-platform grants, compensation mail after an outage. Does the compiler model external systems like payments too, or only in-game transfers? That's where most of the money leaks.
 
-Yes. ConjureDB applies the same model to store purchases and refunds. Store events enter through typed runtime ports: Store.Granted, Store.Revoked, and Store.RefundReversed. The compiler checks that the handlers are total (they can’t fail midway) and operate within the player’s partition. It also rejects direct writes to currency columns in refund handlers.
+Yes. Conjure applies the same model to store purchases and refunds. Store events enter through typed runtime ports: Store.Granted, Store.Revoked, and Store.RefundReversed. The compiler checks that the handlers are total (they can’t fail midway) and operate within the player’s partition. It also rejects direct writes to currency columns in refund handlers.
 
 Compensation mail and cross-partition transfers use the same paired-transfer and overflow mechanisms. We’ll cover those separately.
 
 Most game payment tutorials stop at receipt validation. Verify the Apple JWS token or Google Play purchase, run player.gems += 500, and ship. Refunds get a webhook that runs player.gems -= 500. But what happens if the player has already spent the gems, or the refund arrives before the grant?
 
-While designing the commerce layer for ConjureDB, our backend database and runtime for live-service games, we stress-tested those scenarios on paper. Across more than thirty design reviews, four failure modes kept coming up. Here’s where the simple subtraction breaks and how we designed around it.
+While designing the commerce layer for Conjure, our client-and-server platform for live-service games, we stress-tested those scenarios on paper. Across more than thirty design reviews, four failure modes kept coming up. Here’s where the simple subtraction breaks and how we designed around it.
 
 ## Why Getting Refunds Right Matters
 
@@ -53,9 +53,9 @@ When your database only knows about tables and integers, game code has to enforc
 
 4\. Out-of-order webhooks lose honest purchases. Store notifications are asynchronous. A Google auto-refund on an unacknowledged purchase, or a fast Apple refund, can hit your server before the grant finishes processing. If you abort the late grant, a later REFUND\_REVERSED has nothing left to deliver—the player paid and received nothing. If you run the grant and immediately run the refund, the player ends up holding an unwanted item and a debt for a purchase the store already refunded.
 
-## How We Designed Around This in ConjureDB
+## How We Designed Around This in Conjure
 
-In ConjureDB, we separated financial mechanics from game policy.
+In Conjure, we separated financial mechanics from game policy.
 
 The database runtime owns receipt deduplication, immutable purchase snapshots, residual valuation, refund caps, paid/free currency buckets, debt lots, and out-of-order reconciliation. Game code only declares what a purchase grants and what should happen to tracked items on a full refund.
 
@@ -122,7 +122,7 @@ That leaves the game engineer writing ten lines of policy:
 
 [Try the Season Pass refund demo](/demos#pass-refunds) to replay the same purchases and refunds with both rules.
 
-To close the battle pass rebuy loop without stranding players, ConjureDB uses rebuy adoption. When a player rebuys a refunded pass, the platform adopts the tiers they already consumed and issues an adoption credit per tier equal to:
+To close the battle pass rebuy loop without stranding players, Conjure uses rebuy adoption. When a player rebuys a refunded pass, the platform adopts the tiers they already consumed and issues an adoption credit per tier equal to:
 
 ```text
 min(what the old refund took, max(direct gems that tier granted, the tier’s allocated value in the new pass))
@@ -138,7 +138,7 @@ That credit pays down the old debt lot and is recorded as direct currency grante
 
 
 
-And when a full refund arrives before the grant finalizes, ConjureDB does not abort the grant and does not open debt. It records the purchase as Suspended—saving what the player bought without delivering items or charging anything (net zero value). If the store reverses the refund later, that single reversal transaction delivers the original purchase cleanly from the saved snapshot.
+And when a full refund arrives before the grant finalizes, Conjure does not abort the grant and does not open debt. It records the purchase as Suspended—saving what the player bought without delivering items or charging anything (net zero value). If the store reverses the refund later, that single reversal transaction delivers the original purchase cleanly from the saved snapshot.
 
 ## Player Experience, Reversals, and Account Deletion (GDPR)
 
@@ -146,12 +146,12 @@ What an indebted player sees. Instead of a broken negative number, the player se
 
 Store reversals. If Apple later sends REFUND\_REVERSED, the unpaid debt lot is forgiven, any debited or repaid paid/free buckets are restored, and every frozen item tied to that refund unlocks automatically.
 
-Account deletion (GDPR). Debt and item locks never block erasure. When a player requests account deletion, ConjureDB deletes all item locks, writes off open debt cleanly in the ledger, deletes personal player data, and retains only a pseudonymized financial journal for accounting and audit.
+Account deletion (GDPR). Debt and item locks never block erasure. When a player requests account deletion, Conjure deletes all item locks, writes off open debt cleanly in the ledger, deletes personal player data, and retains only a pseudonymized financial journal for accounting and audit.
 
 Refunds touch currency caps, crafting lineage, entitlements, accounting, and out-of-order distributed messages all at once. Putting those invariants into the database layer won’t eliminate refunds, and gem debt won’t turn refunded orders back into cash—but it closes the exploits, keeps your books clean, and reduces game-side refund code to a few lines of policy.
 
 In Part 2, we’ll look at Chargebacks and Store Disputes—why Google’s August 2026 policy change makes dispute responses a direct cash lever, why telling Apple or Google delivered = 100% consumed backfires, and how to prove a sound lower bound of usage without logging every spend.
 
-*A recorded client-server tech demo of ConjureDB is in preparation. [Leave your email](/#tech-demo) to get it when it ships.*
+*A recorded client-server tech demo of Conjure is in preparation. [Leave your email](/#tech-demo) to get it when it ships.*
 
 *Originally published on [LinkedIn](https://www.linkedin.com/pulse/why-gems-500-breaks-game-economies-four-refund-bugs-mstislav-pavlov-tcqsf/).*

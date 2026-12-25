@@ -40,21 +40,6 @@
   line-height: 1.6;
 }
 
-/* Two-column hero: copy left, code window right. */
-.splitHead {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.05fr 1.1fr;
-  gap: 3rem;
-  align-items: center;
-}
-@media (max-width: 996px) {
-  .splitHead {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-}
-
 .pageTitle {
   font-family: var(--ifm-heading-font-family);
   font-size: var(--fs-h1);
@@ -173,13 +158,6 @@
 }
 
 /* Data layer page */
-.kickerRow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
 .footnote {
   margin: 0.9rem 0 0;
   font-family: var(--cdb-mono);

@@ -64,21 +64,23 @@
 }
 
 /* ---- Act 1: the tangle ------------------------------------------------- */
-/* Base rules are phase 01. Coming back to it is a quick cross-fade in place,
-   never the collapse played backwards. */
 .tangleGroup {
-  transition: opacity var(--dur) var(--ease);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 220ms var(--ease), visibility 0s linear 0s;
 }
 .drift {
   animation: tts-drift 8s ease-in-out infinite;
 }
 .isSchema .tangleGroup,
 .isGenerated .tangleGroup {
-  transform: rotate(24deg) scale(0.05);
+  transform: rotate(16deg) scale(0.15);
   opacity: 0;
+  visibility: hidden;
   transition:
-    transform var(--dur-slow) var(--tts-ease),
-    opacity var(--dur-slow) var(--ease) 0.45s;
+    transform 240ms var(--tts-ease),
+    opacity 200ms var(--ease),
+    visibility 0s linear 240ms;
 }
 
 .wire {
@@ -139,18 +141,22 @@
 /* ---- Act 2: the card --------------------------------------------------- */
 .card {
   opacity: 0;
-  transform: scale(0.6);
+  visibility: hidden;
+  transform: scale(0.78);
   transition:
-    opacity var(--dur) var(--ease),
-    transform 0s linear 0.35s;
+    opacity 160ms var(--ease),
+    visibility 0s linear 160ms,
+    transform 0s linear 160ms;
 }
 .isSchema .card,
 .isGenerated .card {
   opacity: 1;
+  visibility: visible;
   transform: none;
   transition:
-    transform var(--dur-slow) var(--ease) 0.55s,
-    opacity var(--dur) var(--ease) 0.55s;
+    transform 300ms var(--ease) 80ms,
+    opacity 240ms var(--ease) 80ms,
+    visibility 0s linear 0s;
 }
 
 .cardBox {
@@ -195,6 +201,14 @@
 }
 
 /* ---- Act 3: rays + generated modules ----------------------------------- */
+.output {
+  visibility: hidden;
+  transition: visibility 0s linear 180ms;
+}
+.isGenerated .output {
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
 .ray {
   fill: none;
   stroke: var(--tts-gold);
@@ -204,15 +218,15 @@
   stroke-dashoffset: 1;
   opacity: 0;
   transition:
-    opacity var(--dur) var(--ease),
-    stroke-dashoffset 0s linear 0.35s;
+    opacity 160ms var(--ease),
+    stroke-dashoffset 0s linear 160ms;
 }
 .isGenerated .ray {
   opacity: 1;
   stroke-dashoffset: 0;
   transition:
-    opacity 0s,
-    stroke-dashoffset var(--dur-slow) var(--tts-ease) calc(0.15s + var(--d, 0s));
+    opacity 140ms var(--ease) 60ms,
+    stroke-dashoffset 320ms var(--tts-ease) calc(60ms + var(--d, 0s));
 }
 .flow {
   fill: none;
@@ -221,28 +235,28 @@
   stroke-linecap: round;
   stroke-dasharray: 0.1 11.9;
   opacity: 0;
-  transition: opacity var(--dur) var(--ease);
+  transition: opacity 160ms var(--ease);
   animation: tts-flow 1.4s linear infinite paused;
 }
 .isGenerated .flow {
   opacity: 0.9;
   animation-play-state: running;
-  transition: opacity var(--dur) var(--ease) calc(0.9s + var(--d, 0s));
+  transition: opacity 220ms var(--ease) calc(280ms + var(--d, 0s));
 }
 
 .module {
   opacity: 0;
-  transform: translate(var(--dx), var(--dy)) scale(0.3);
+  transform: translate(var(--dx), var(--dy)) scale(0.5);
   transition:
-    opacity var(--dur) var(--ease),
-    transform 0s linear 0.35s;
+    opacity 160ms var(--ease),
+    transform 0s linear 160ms;
 }
 .isGenerated .module {
   opacity: 1;
   transform: none;
   transition:
-    transform var(--dur-slow) var(--ease) var(--d, 0s),
-    opacity var(--dur) var(--ease) var(--d, 0s);
+    transform 320ms var(--ease) calc(60ms + var(--d, 0s)),
+    opacity 240ms var(--ease) calc(60ms + var(--d, 0s));
 }
 .moduleBase {
   fill: var(--tts-card-fill);
@@ -296,11 +310,11 @@
    when the server has replayed it. */
 .stream {
   opacity: 0;
-  transition: opacity var(--dur) var(--ease);
+  transition: opacity 160ms var(--ease);
 }
 .isGenerated .stream {
   opacity: 1;
-  transition: opacity var(--dur) var(--ease) 1s;
+  transition: opacity 240ms var(--ease) 280ms;
 }
 .streamLine {
   fill: none;

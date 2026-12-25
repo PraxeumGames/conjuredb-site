@@ -14,7 +14,7 @@ function Header(): ReactNode {
   return (
     <header className={`${styles.pageHead} ${styles.engineeringHead}`}>
       <div className="container">
-        <span className="cdb-kicker">Engineering // Feature modules</span>
+        <span className="cdb-kicker">Engineering · Feature modules</span>
         <h1 className={styles.pageTitle}>Organize the game by feature.</h1>
         <p className={styles.pageLead}>
           A feature module keeps its tables, commands and queries together. Follow a battle

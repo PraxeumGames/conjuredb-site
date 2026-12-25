@@ -16,11 +16,11 @@ output, not a second schema.
 
 ## Install the client tools {#install}
 
-Use the client runtime and compatible compiler from your Conjure distribution.
-If the client package is available from your configured NuGet source:
+With a studio pilot distribution (private NuGet feed), add the client runtime and
+MessagePack to your project:
 
 ```bash
-dotnet add package ConjureDB
+dotnet add package ConjureDB --source <studio-pilot-feed>
 dotnet add package MessagePack
 ```
 
@@ -100,8 +100,12 @@ mutation GrantItem(playerId: int, itemType: string, quantity: int) {
 > [Mutations](/docs/query-language/mutations#upsert), and a `GrantItem` command appears in
 > [Build Your First Game](/docs/build-your-first-game); they are distinct examples.
 
-Use compiled mutations or compiled commands for write-side behavior. Normal game
-validation failures should be modeled as typed command outcomes.
+Use compiled mutations or compiled commands for gameplay write logic — normal
+validation failures should be modeled as typed command outcomes. The snippet
+below shows the lower-level `DbContext` bootstrap and row transaction API used
+for setup and tests (for full command and mutation invocation, see
+[Build Your First Game](/docs/build-your-first-game) and
+[Mutations](/docs/query-language/mutations)):
 
 ## Create a Context
 
@@ -161,8 +165,9 @@ dotnet run --project ConjureDB.Compiler -- generate MyGame.csproj \
 dotnet run --project ConjureDB.Compiler -- verify MyGame.csproj
 ```
 
-Generated files are compiler output. If generated C# is wrong, fix the schema
-parser, binder, planner, or emitter and regenerate.
+Generated files are build output. Do not hand-edit files in `Generated/` — update
+your `.conjure` schema and re-run generation instead. If generated C# ever looks
+wrong, report the issue rather than patching emitted files.
 
 ## Troubleshooting
 

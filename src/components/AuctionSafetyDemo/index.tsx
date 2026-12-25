@@ -43,7 +43,7 @@ export default function AuctionSafetyDemo(): ReactNode {
       <div className="container">
         <header className={styles.intro}>
           <div>
-            <span className="cdb-kicker">Economy safety · Interactive demo</span>
+            <span className="cdb-kicker">02 · Auction payout safety · Pre-ship check</span>
             <h2 id="auction-title">The lot sold. Can the seller still get paid?</h2>
           </div>
           <p>Three owners: the buyer, the auction house and the seller. Try a payout that can fail after the sale is final, then fix the rule without writing a refund handler.</p>
@@ -74,7 +74,7 @@ export default function AuctionSafetyDemo(): ReactNode {
               </div>
             ) : (
               <div className={styles.code}>
-                <span className={styles.small}>SCHEMADSL · AUCTION MODULE</span>
+                <span className={styles.small}>CONJURE RULES · AUCTION MODULE</span>
                 <CodeBlock language="conjure" showLineNumbers metastring={rule === 'direct' ? `{${rejectedLine}}` : undefined} title={rule === 'direct' ? 'Buy — direct seller credit' : 'Buy — record the sale'}>
                   {rule === 'direct' ? rejectedBuy : buy}
                 </CodeBlock>

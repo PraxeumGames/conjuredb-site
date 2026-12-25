@@ -24,8 +24,8 @@ const PHASE_CLASS: Record<Phase, string | undefined> = {
 
 const NARRATION: Record<Phase, string> = {
   tangle: 'A client and a server have different responsibilities. When they share a game rule, teams often implement the rule and wire up the two sides by hand.',
-  schema: 'With Conjure, describe game state, commands and queries in one schema.',
-  generated: 'The compiler emits C# for the client and server. An Orleans backend replays eligible client actions to verify them.',
+  schema: 'With Conjure, describe game state, rules, and UI views once in a .conjure file.',
+  generated: 'Both sides are generated from that single file: a Unity client runtime and a self-hosted Orleans backend that replays and verifies eligible client actions.',
 };
 
 const STEPS: {key: Phase; n: string; label: string; alt?: boolean; live?: string}[] = [
@@ -276,7 +276,7 @@ function Scene({layout, phase, className}: {layout: Layout; phase: Phase; classN
       <g className={styles.output}>
         {layout.outputs.map(({at: [mx, my]}, i) => {
           const d = `M${card.cx} ${card.cy} L${mx} ${my}`;
-          const delay = {'--d': `${0.12 * i}s`} as CSSProperties;
+          const delay = {'--d': `${0.05 * i}s`} as CSSProperties;
           return (
             <g key={i} style={delay} className={clsx(OUTPUTS[i].tone === 'server' && styles.tServer)}>
               <path className={styles.ray} d={d} pathLength={1} />
@@ -319,7 +319,7 @@ function Scene({layout, phase, className}: {layout: Layout; phase: Phase; classN
           const lines = sub ?? [out.sub];
           const titleY = (-lines.length * lh) / 2 + 3;
           const style = {
-            '--d': `${0.25 + 0.12 * i}s`,
+            '--d': `${0.05 * i}s`,
             '--dx': `${card.cx - mx}px`,
             '--dy': `${card.cy - my}px`,
           } as CSSProperties;
@@ -435,7 +435,7 @@ export default function TangleToSchema(): ReactNode {
 
   return (
     <div ref={rootRef} className={clsx(styles.root, PHASE_CLASS[phase])}>
-      <DemoHeader title="two programs, one schema" onReplay={replay} seen={visible} />
+      <DemoHeader title="two programs → one .conjure rule file" onReplay={replay} seen={visible} />
       <div className={styles.stage}>
         <Scene layout={WIDE} phase={phase} className={styles.wide} />
         <Scene layout={NARROW} phase={phase} className={styles.narrow} />

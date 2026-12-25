@@ -1,76 +1,68 @@
-import {useState, type ReactNode} from 'react';
+import {useState, type KeyboardEvent, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import CodeBlock from '@theme/CodeBlock';
 import styles from './styles.module.css';
 
-// Verbatim DonateToClan rule from platform.tsx — tucked inside an optional
-// disclosure so curious engineers can peek without putting syntax on stage.
+// Verbatim DonateToClan rule from platform.tsx (wrapped cleanly to avoid horizontal clipping)
 const DONATE_TO_CLAN = `command DonateToClan(amount: long) -> long {
     require @amount > 0 else InvalidAmount
     require me.Gold >= @amount else NotEnoughGold
     require me.ClanId != null else NotInClan
-    require ClanMembership m (m.Clan == me.ClanId && m.Player == me.Id) else NotInClan
+    require ClanMembership m (
+        m.Clan == me.ClanId && m.Player == me.Id
+    ) else NotInClan
     require Clan c (c.Id == me.ClanId) else NoClan
     update me { Gold -= @amount }
     update c { Treasury += @amount }
     return me.Gold
 }`;
 
-type ProblemId = 'dupes' | 'offline' | 'ui' | 'plumbing';
+type ProblemId = 'dupes' | 'offline' | 'ui';
 type DupeStep = 'idle' | 'crashed' | 'recovered';
 type OfflineStep = 'offline' | 'pending_honest' | 'pending_tampered' | 'verified' | 'rejected';
-type StackView = 'conjure' | 'traditional';
 
 const TABS: {id: ProblemId; num: string; label: string; sub: string}[] = [
   {id: 'dupes', num: '01', label: 'DUPES & CRASHES', sub: 'TRANSFERS & PAYOUTS'},
   {id: 'offline', num: '02', label: 'OFFLINE & ANTI-CHEAT', sub: 'SIGNAL VS. TAMPERING'},
   {id: 'ui', num: '03', label: 'STALE UI & SPAGHETTI', sub: 'SHARED STATE ON SCREEN'},
-  {id: 'plumbing', num: '04', label: 'PLUMBING & LOCK-IN', sub: 'BOILERPLATE & HOSTING'},
 ];
-
-const STACK_ROWS = [
-  {
-    area: 'Metagame rules',
-    traditional: 'Written twice (Unity C# + server code) and kept in sync manually on every patch.',
-    conjure: 'Defined once per feature module; both Unity client and server run the same rules.',
-  },
-  {
-    area: 'Offline & anti-cheat',
-    traditional: 'Either block offline play or maintain custom replay/validation handlers per feature.',
-    conjure: 'Local journal runs offline immediately; server replays actions and rejects tampering.',
-  },
-  {
-    area: 'Hosting & scaling cost',
-    traditional: 'Managed cloud bills grow per concurrent player, inside a runtime you cannot modify.',
-    conjure: 'Self-hosted .NET / Orleans + Postgres + object snapshots on servers you own. No per-CCU tax.',
-  },
-  {
-    area: 'Combat, UI & auth',
-    traditional: 'Often coupled to backend SDKs or split across fragile global manager singletons.',
-    conjure: 'Rendering, combat feel, UI layout, sign-in, and payments stay in ordinary C#.',
-  },
-] as const;
 
 export default function ProblemExplorer(): ReactNode {
   const [active, setActive] = useState<ProblemId>('dupes');
 
-  // Tab 01 live crash-recovery micro-sim
+  // Tab 01 live crash-recovery + double-spend block micro-sim
   const [dupeStep, setDupeStep] = useState<DupeStep>('idle');
+  const [doubleSpendBlocked, setDoubleSpendBlocked] = useState(false);
+
   // Tab 02 live offline & tamper micro-sim
   const [offlineStep, setOfflineStep] = useState<OfflineStep>('offline');
+
   // Tab 03 live companion shared-wallet micro-sim
   const [upgradedPet, setUpgradedPet] = useState<'raven' | 'wisp' | null>(null);
-  // Tab 04 stack toggle
-  const [stackView, setStackView] = useState<StackView>('conjure');
 
   const oreImg = useBaseUrl('/img/ashen-ore.webp');
   const goldImg = useBaseUrl('/img/clan-treasury/gold.webp');
   const ravenImg = useBaseUrl('/img/dusk-raven.webp');
   const wispImg = useBaseUrl('/img/astral-wisp.webp');
 
-  // Derived values for Tab 01
-  const playerGold = dupeStep === 'idle' ? 200 : 100;
-  const clanTreasury = dupeStep === 'idle' ? 1000 : 1100;
+  function onTabKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number | null = null;
+    if (e.key === 'ArrowRight') next = (index + 1) % TABS.length;
+    else if (e.key === 'ArrowLeft') next = (index - 1 + TABS.length) % TABS.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = TABS.length - 1;
+    if (next !== null) {
+      e.preventDefault();
+      const target = TABS[next];
+      setActive(target.id);
+      document.getElementById(`prob-tab-${target.id}`)?.focus();
+    }
+  }
+
+  // Derived values for Tab 01 (1,000g player balance, 5,000g clan treasury, 500g transfer)
+  const playerGold = dupeStep === 'idle' ? 1000 : 500;
+  const clanTreasury = dupeStep === 'idle' ? 5000 : 5500;
 
   // Derived values for Tab 02
   const deviceGold =
@@ -87,11 +79,16 @@ export default function ProblemExplorer(): ReactNode {
   const ravenLv = upgradedPet === 'raven' ? 2 : 1;
   const wispLv = upgradedPet === 'wisp' ? 2 : 1;
 
+  function resetDupe() {
+    setDupeStep('idle');
+    setDoubleSpendBlocked(false);
+  }
+
   return (
     <div className={styles.explorer}>
-      {/* Top 4-tab scenario selector */}
+      {/* Top 3-tab WAI-ARIA scenario selector */}
       <div className={styles.tabRail} role="tablist" aria-label="Metagame production problems">
-        {TABS.map(tab => {
+        {TABS.map((tab, idx) => {
           const selected = active === tab.id;
           return (
             <button
@@ -99,10 +96,12 @@ export default function ProblemExplorer(): ReactNode {
               type="button"
               role="tab"
               id={`prob-tab-${tab.id}`}
+              tabIndex={selected ? 0 : -1}
               aria-selected={selected}
               aria-controls={`prob-panel-${tab.id}`}
               className={selected ? `${styles.tabBtn} ${styles.tabBtnActive}` : styles.tabBtn}
-              onClick={() => setActive(tab.id)}>
+              onClick={() => setActive(tab.id)}
+              onKeyDown={e => onTabKeyDown(e, idx)}>
               <span className={styles.tabNum}>{tab.num}</span>
               <span className={styles.tabText}>
                 <strong>{tab.label}</strong>
@@ -121,7 +120,7 @@ export default function ProblemExplorer(): ReactNode {
           id="prob-panel-dupes"
           aria-labelledby="prob-tab-dupes">
           <div className={styles.panelHead}>
-            <span className={styles.panelTag}>SCENARIO 01 // CROSS-OWNER TRANSFERS</span>
+            <span className={styles.panelTag}>SCENARIO 01 · CROSS-OWNER TRANSFERS</span>
             <h3>A server drops mid-transfer, or a player double-taps</h3>
           </div>
 
@@ -137,8 +136,8 @@ export default function ProblemExplorer(): ReactNode {
                   <div>
                     <strong>The crash gap</strong>
                     <p>
-                      Deduct 1,000 gold from the player, server restarts before the clan receives
-                      it → gold vanishes. Credit first → infinite gold printer.
+                      Deduct 500 gold from the player, server restarts before the clan receives it →
+                      gold vanishes. Credit first → infinite gold printer.
                     </p>
                   </div>
                 </li>
@@ -147,8 +146,8 @@ export default function ProblemExplorer(): ReactNode {
                   <div>
                     <strong>The double-spend</strong>
                     <p>
-                      Player taps <em>Donate</em> and <em>Buy Upgrade</em> on flaky mobile signal →
-                      both read the same balance and succeed.
+                      Player taps <em>Donate 500g</em> and <em>Buy Upgrade</em> on flaky mobile
+                      signal → both read the same 1,000g balance and succeed.
                     </p>
                   </div>
                 </li>
@@ -169,22 +168,22 @@ export default function ProblemExplorer(): ReactNode {
               <div className={styles.paneHeader}>
                 <span className={styles.badgeGood}>TRY IT · WITH CONJURE</span>
                 <span className={styles.paneSub}>
-                  <img src={goldImg} alt="" width="14" height="14" /> DONATE 100G → IRONWOOD CLAN
+                  <img src={goldImg} alt="" width="14" height="14" /> DONATE 500G → IRONWOOD CLAN
                 </span>
               </div>
 
-              {/* Live crash-recovery micro-simulator */}
+              {/* Live crash-recovery + double-spend protection micro-simulator */}
               <div className={styles.simBox} aria-live="polite">
                 <div className={styles.simMeters}>
                   <div>
                     <span>PLAYER AVAILABLE</span>
-                    <strong>{playerGold} gold</strong>
+                    <strong>{playerGold.toLocaleString('en-US')} gold</strong>
                     <small>
                       {dupeStep === 'idle'
-                        ? 'Ready to spend'
+                        ? '1,000g free to spend'
                         : dupeStep === 'crashed'
-                          ? '100g held · cannot double-spend'
-                          : 'Debited once'}
+                          ? '500g held in flight · op #8f4a'
+                          : 'Debited once · 500g remaining'}
                     </small>
                   </div>
                   <div>
@@ -194,39 +193,57 @@ export default function ProblemExplorer(): ReactNode {
                       {dupeStep === 'idle'
                         ? 'Awaiting transfer'
                         : dupeStep === 'crashed'
-                          ? 'Decision committed · host dropped reply'
-                          : 'Credited once · op #8f4a'}
+                          ? 'Clan committed · reply lost on crash'
+                          : 'Credited once · op #8f4a settled'}
                     </small>
                   </div>
                 </div>
+
+                {(doubleSpendBlocked || dupeStep === 'recovered') && (
+                  <div className={styles.simReceipt}>
+                    {doubleSpendBlocked && dupeStep === 'crashed' && (
+                      <span className={styles.receiptWarn}>
+                        [BLOCKED] Second spend of 500g rejected — funds are held until op #8f4a resolves.
+                      </span>
+                    )}
+                    {dupeStep === 'recovered' && (
+                      <span className={styles.receiptGood}>
+                        [RECEIPT] RETRY op #8f4a → Duplicate · 0 extra gold moved (500g settled once).
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className={styles.simControls}>
                   {dupeStep === 'idle' && (
                     <button
                       type="button"
                       className={styles.simPrimary}
-                      onClick={() => setDupeStep('crashed')}>
-                      Donate 100g (drop host mid-flight) →
+                      onClick={() => {
+                        setDupeStep('crashed');
+                        setDoubleSpendBlocked(false);
+                      }}>
+                      Donate 500g (drop host mid-flight) →
                     </button>
                   )}
                   {dupeStep === 'crashed' && (
-                    <button
-                      type="button"
-                      className={styles.simPrimary}
-                      onClick={() => setDupeStep('recovered')}>
-                      Retry same request (op #8f4a) →
-                    </button>
-                  )}
-                  {dupeStep === 'recovered' && (
-                    <span className={styles.simVerdictGood}>
-                      SERVER RETURNED Duplicate · MOVED ONCE (0 LOST, 0 DUPED)
-                    </span>
+                    <>
+                      <button
+                        type="button"
+                        className={styles.simPrimary}
+                        onClick={() => setDupeStep('recovered')}>
+                        Retry same request (op #8f4a) →
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.simDanger}
+                        onClick={() => setDoubleSpendBlocked(true)}>
+                        Try double-spending 500g
+                      </button>
+                    </>
                   )}
                   {dupeStep !== 'idle' && (
-                    <button
-                      type="button"
-                      className={styles.simReset}
-                      onClick={() => setDupeStep('idle')}>
+                    <button type="button" className={styles.simReset} onClick={resetDupe}>
                       Reset
                     </button>
                   )}
@@ -235,40 +252,51 @@ export default function ProblemExplorer(): ReactNode {
 
               <ol className={styles.traceList}>
                 <li
-                  className={`${styles.traceGold} ${dupeStep === 'crashed' ? styles.traceActive : ''}`}>
-                  <span className={styles.traceTag}>STEP 01</span>
+                  className={`${styles.traceGold} ${
+                    dupeStep === 'crashed' && doubleSpendBlocked ? styles.traceActive : ''
+                  }`}>
+                  <span className={styles.traceTag}>STEP 01 · HOLD</span>
                   <p>
-                    Gold is reserved on the player before the clan decides — it cannot be
-                    double-spent while the request is in flight.
+                    500g is reserved on the player before the clan decides — any concurrent spend of
+                    those same funds is rejected immediately.
                   </p>
                 </li>
                 <li
-                  className={`${styles.traceServer} ${dupeStep === 'crashed' ? styles.traceActive : ''}`}>
-                  <span className={styles.traceTag}>STEP 02</span>
-                  <p>Clan validates membership and commits the decision.</p>
+                  className={`${styles.traceServer} ${
+                    dupeStep === 'crashed' && !doubleSpendBlocked ? styles.traceActive : ''
+                  }`}>
+                  <span className={styles.traceTag}>STEP 02 · DECIDE</span>
+                  <p>Clan validates membership and commits the single authoritative decision.</p>
                 </li>
                 <li
-                  className={`${styles.traceServer} ${dupeStep === 'recovered' ? styles.traceActive : ''}`}>
-                  <span className={styles.traceTag}>STEP 03</span>
+                  className={`${styles.traceServer} ${
+                    dupeStep === 'recovered' ? styles.traceActive : ''
+                  }`}>
+                  <span className={styles.traceTag}>STEP 03 · RETRY</span>
                   <p>
-                    Host drops mid-transfer → client retries the same operation → server returns{' '}
-                    <code>Duplicate</code>, gold moves <strong>once</strong>.
+                    Host drops mid-transfer → client retries with op #8f4a → server returns{' '}
+                    <code>Duplicate</code> and moves the 500g <strong>once</strong>.
                   </p>
                 </li>
                 <li className={styles.traceGold}>
                   <span className={styles.traceTag}>PRE-SHIP CHECK</span>
                   <p>
                     Rules whose payout can fail after a sale is final (like crediting a capped
-                    seller purse) are caught before the game ever ships.
+                    seller purse) are caught before the game ships.
                   </p>
                 </li>
               </ol>
 
               <details className={styles.peekDetails}>
-                <summary>Peek at the 8-line rule</summary>
-                <pre className={styles.peekCode}>
-                  <code>{DONATE_TO_CLAN}</code>
-                </pre>
+                <summary>Peek at the DonateToClan rule</summary>
+                <div className={styles.peekBody}>
+                  <p className={styles.peekNote}>
+                    <code>me</code> (Player) and <code>c</code> (Clan) are declared with separate
+                    owners, so Conjure generates the hold, decision, and retry-safe settlement
+                    automatically.
+                  </p>
+                  <CodeBlock language="conjure">{DONATE_TO_CLAN}</CodeBlock>
+                </div>
               </details>
 
               <div className={styles.paneLinks}>
@@ -290,7 +318,7 @@ export default function ProblemExplorer(): ReactNode {
           id="prob-panel-offline"
           aria-labelledby="prob-tab-offline">
           <div className={styles.panelHead}>
-            <span className={styles.panelTag}>SCENARIO 02 // MOBILE CONNECTIVITY &amp; INTEGRITY</span>
+            <span className={styles.panelTag}>SCENARIO 02 · MOBILE CONNECTIVITY &amp; INTEGRITY</span>
             <h3>Players lose signal, but trusting the device breaks the game</h3>
           </div>
 
@@ -366,6 +394,20 @@ export default function ProblemExplorer(): ReactNode {
                   </div>
                 </div>
 
+                {(offlineStep === 'verified' || offlineStep === 'rejected') && (
+                  <div className={styles.simReceipt}>
+                    {offlineStep === 'verified' ? (
+                      <span className={styles.receiptGood}>
+                        [VERIFIED] Server replayed WinBattle with pin v7 → +60g confirmed once.
+                      </span>
+                    ) : (
+                      <span className={styles.receiptWarn}>
+                        [REJECTED] Forged +999g failed replay → reward denied, device rolled back to 100g.
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 <div className={styles.simControls}>
                   {offlineStep === 'offline' && (
                     <>
@@ -394,16 +436,6 @@ export default function ProblemExplorer(): ReactNode {
                       }>
                       Reconnect &amp; replay on server →
                     </button>
-                  )}
-                  {offlineStep === 'verified' && (
-                    <span className={styles.simVerdictGood}>
-                      VERIFIED · +60G CONFIRMED (NEVER PAID TWICE)
-                    </span>
-                  )}
-                  {offlineStep === 'rejected' && (
-                    <span className={styles.simVerdictBad}>
-                      REJECTED · +999G FAILED REPLAY, DEVICE ROLLED BACK
-                    </span>
                   )}
                   {offlineStep !== 'offline' && (
                     <button
@@ -435,7 +467,11 @@ export default function ProblemExplorer(): ReactNode {
                   </p>
                 </li>
                 <li
-                  className={`${styles.traceWire} ${offlineStep === 'pending_tampered' || offlineStep === 'rejected' ? styles.traceActive : ''}`}>
+                  className={`${styles.traceWire} ${
+                    offlineStep === 'pending_tampered' || offlineStep === 'rejected'
+                      ? styles.traceActive
+                      : ''
+                  }`}>
                   <span className={styles.traceTag}>TAMPERED</span>
                   <p>
                     Edited journal claiming <code>+999g</code> fails server replay — reward denied,
@@ -461,7 +497,7 @@ export default function ProblemExplorer(): ReactNode {
           id="prob-panel-ui"
           aria-labelledby="prob-tab-ui">
           <div className={styles.panelHead}>
-            <span className={styles.panelTag}>SCENARIO 03 // LIVE SCREENS &amp; SHARED WALLETS</span>
+            <span className={styles.panelTag}>SCENARIO 03 · LIVE SCREENS &amp; SHARED WALLETS</span>
             <h3>One purchase changes five things on screen</h3>
           </div>
 
@@ -525,30 +561,50 @@ export default function ProblemExplorer(): ReactNode {
                 </div>
 
                 <div className={styles.petRows}>
-                  <div className={styles.petRow}>
+                  <div
+                    className={`${styles.petRow} ${
+                      upgradedPet === 'wisp' ? styles.petRowUpdated : ''
+                    }`}>
                     <img src={ravenImg} alt="" width="34" height="34" />
                     <div className={styles.petMeta}>
-                      <strong>Dusk Raven</strong>
+                      <strong>
+                        Dusk Raven
+                        {upgradedPet === 'wisp' && (
+                          <span className={styles.autoTag}>AUTO-UPDATED</span>
+                        )}
+                      </strong>
                       <small>Level {ravenLv} / 2</small>
                     </div>
                     <button
                       type="button"
-                      className={ravenLv === 1 && oreLeft >= 6 ? styles.simPrimary : styles.simDisabled}
+                      className={
+                        ravenLv === 1 && oreLeft >= 6 ? styles.simPrimary : styles.simDisabled
+                      }
                       disabled={ravenLv > 1 || oreLeft < 6}
                       onClick={() => setUpgradedPet('raven')}>
                       {ravenLv > 1 ? 'Max level' : oreLeft >= 6 ? 'Upgrade · 6 ore' : 'Needs 6 ore'}
                     </button>
                   </div>
 
-                  <div className={styles.petRow}>
+                  <div
+                    className={`${styles.petRow} ${
+                      upgradedPet === 'raven' ? styles.petRowUpdated : ''
+                    }`}>
                     <img src={wispImg} alt="" width="34" height="34" />
                     <div className={styles.petMeta}>
-                      <strong>Astral Wisp</strong>
+                      <strong>
+                        Astral Wisp
+                        {upgradedPet === 'raven' && (
+                          <span className={styles.autoTag}>AUTO-UPDATED</span>
+                        )}
+                      </strong>
                       <small>Level {wispLv} / 2</small>
                     </div>
                     <button
                       type="button"
-                      className={wispLv === 1 && oreLeft >= 5 ? styles.simPrimary : styles.simDisabled}
+                      className={
+                        wispLv === 1 && oreLeft >= 5 ? styles.simPrimary : styles.simDisabled
+                      }
                       disabled={wispLv > 1 || oreLeft < 5}
                       onClick={() => setUpgradedPet('wisp')}>
                       {wispLv > 1 ? 'Max level' : oreLeft >= 5 ? 'Upgrade · 5 ore' : 'Needs 5 ore'}
@@ -559,10 +615,10 @@ export default function ProblemExplorer(): ReactNode {
                 <div className={styles.simControls}>
                   <span className={upgradedPet ? styles.simVerdictGood : styles.simHint}>
                     {upgradedPet === 'raven'
-                      ? 'DUSK RAVEN UPGRADED · ASTRAL WISP AUTO-DISABLED (ONLY 2 ORE LEFT)'
+                      ? 'Dusk Raven upgraded · Astral Wisp auto-disabled (only 2 ore left).'
                       : upgradedPet === 'wisp'
-                        ? 'ASTRAL WISP UPGRADED · DUSK RAVEN AUTO-DISABLED (ONLY 3 ORE LEFT)'
-                        : 'Upgrade either companion — watch the other button update by itself.'}
+                        ? 'Astral Wisp upgraded · Dusk Raven auto-disabled (only 3 ore left).'
+                        : 'Upgrade either companion — watch the other row update by itself.'}
                   </span>
                   {upgradedPet && (
                     <button
@@ -595,103 +651,6 @@ export default function ProblemExplorer(): ReactNode {
               <div className={styles.paneLinks}>
                 <Link to="/demos#companions">Try full companion demo →</Link>
                 <Link to="/demos#reactive-ui">Try multi-currency shop →</Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 04: BACKEND PLUMBING & LOCK-IN */}
-      {active === 'plumbing' && (
-        <div
-          className={styles.panel}
-          role="tabpanel"
-          id="prob-panel-plumbing"
-          aria-labelledby="prob-tab-plumbing">
-          <div className={styles.panelHead}>
-            <span className={styles.panelTag}>SCENARIO 04 // STUDIO VELOCITY &amp; OWNERSHIP</span>
-            <h3>Months spent rebuilding infrastructure instead of your game</h3>
-          </div>
-
-          <div className={styles.compareGrid}>
-            <div className={styles.breaksPane}>
-              <div className={styles.paneHeader}>
-                <span className={styles.badgeBad}>WHAT BREAKS TODAY</span>
-                <span className={styles.paneSub}>INFRASTRUCTURE TAX &amp; VENDOR LOCK-IN</span>
-              </div>
-              <ul className={styles.failureList}>
-                <li>
-                  <span className={styles.failCode}>[!]</span>
-                  <div>
-                    <strong>Endless boilerplate</strong>
-                    <p>
-                      Every studio rewrites save serialization, schema migrations, retry queues,
-                      server clocks, support grants, and GDPR deletion.
-                    </p>
-                  </div>
-                </li>
-                <li>
-                  <span className={styles.failCode}>[!]</span>
-                  <div>
-                    <strong>Per-CCU cloud tax</strong>
-                    <p>
-                      Managed backends scale your bill faster than your revenue — or lock your
-                      economy inside a black box you can&apos;t debug.
-                    </p>
-                  </div>
-                </li>
-                <li>
-                  <span className={styles.failCode}>[!]</span>
-                  <div>
-                    <strong>Feature tangle</strong>
-                    <p>
-                      Logic smeared across global managers makes carrying a battle pass or shop to
-                      the next game impossible.
-                    </p>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            <div className={styles.solvedPane}>
-              <div className={styles.paneHeader}>
-                <span className={styles.badgeGood}>COMPARE ARCHITECTURE</span>
-                <div className={styles.stackSwitch} role="group" aria-label="Compare stack">
-                  <button
-                    type="button"
-                    aria-pressed={stackView === 'conjure'}
-                    onClick={() => setStackView('conjure')}>
-                    With Conjure
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={stackView === 'traditional'}
-                    onClick={() => setStackView('traditional')}>
-                    Traditional
-                  </button>
-                </div>
-              </div>
-
-              <ol className={styles.traceList} aria-live="polite">
-                {STACK_ROWS.map((row, idx) => (
-                  <li
-                    key={row.area}
-                    className={
-                      stackView === 'traditional'
-                        ? styles.traceWire
-                        : idx % 2 === 0
-                          ? styles.traceGold
-                          : styles.traceServer
-                    }>
-                    <span className={styles.traceTag}>{row.area}</span>
-                    <p>{stackView === 'conjure' ? row.conjure : row.traditional}</p>
-                  </li>
-                ))}
-              </ol>
-
-              <div className={styles.paneLinks}>
-                <Link to="/platform">See the platform overview →</Link>
-                <Link to="/how-it-works">See how it works under the hood →</Link>
               </div>
             </div>
           </div>
