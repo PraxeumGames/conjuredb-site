@@ -1,0 +1,515 @@
+/* CompilerWorkbench — Engine Blueprint interactive 4-tab engineering inspector. */
+
+.workbench {
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-md);
+  background: var(--cdb-surface);
+  overflow: hidden;
+}
+
+/* ---- Top 4-tab selector rail ----------------------------------------- */
+.tabRail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cdb-line);
+  border-bottom: 1px solid var(--cdb-line);
+}
+
+.tabBtn {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border: 0;
+  background: var(--cdb-surface);
+  color: var(--cdb-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.tabBtn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ifm-color-primary);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.tabBtn:hover {
+  background: var(--cdb-surface-2);
+  color: var(--cdb-ink);
+}
+
+.tabBtnActive {
+  background: var(--ifm-background-color);
+  color: var(--cdb-ink);
+}
+
+.tabBtnActive::before {
+  opacity: 1;
+}
+
+.tabNum {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--cdb-dim);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.tabBtnActive .tabNum {
+  color: var(--ifm-color-primary);
+}
+
+.tabText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.tabText strong {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  color: inherit;
+}
+
+.tabText small {
+  font-family: var(--cdb-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--cdb-dim);
+}
+
+.tabBtnActive .tabText small {
+  color: var(--cdb-server);
+}
+
+/* ---- 2-column inspector workspace ------------------------------------ */
+.stageGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.82fr);
+  background: var(--ifm-background-color);
+}
+
+.stageLeft {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-inline-end: 1px solid var(--cdb-line);
+}
+
+.stageRight {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.25rem, 2.5vw, 1.85rem);
+  background: var(--cdb-surface);
+}
+
+.railKicker {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ifm-color-primary);
+  text-transform: uppercase;
+}
+
+.stageRight h3 {
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--cdb-ink);
+  margin: 0.55rem 0 0.75rem;
+}
+
+.stageRight > p {
+  margin: 0 0 1.25rem;
+  color: var(--cdb-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.factList {
+  margin: 0;
+  border-top: 1px solid var(--cdb-line);
+  flex: 1 1 auto;
+}
+
+.factList > div {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--cdb-line);
+}
+
+.factList dt {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--cdb-server);
+  margin-bottom: 0.28rem;
+}
+
+.factList dd {
+  margin: 0;
+  color: var(--cdb-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.52;
+}
+
+.railLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+}
+
+.railLinks a {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+  letter-spacing: 0.02em;
+}
+
+.railLinks a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---- Tab 01 inline rejected/safe toggle bar -------------------------- */
+.modeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.9rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--cdb-line);
+  background: var(--cdb-surface-2);
+}
+
+.modeLabel {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.09em;
+  color: var(--cdb-muted);
+}
+
+.modeSwitch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.modeBtn {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--cdb-line-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--cdb-muted);
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.modeBtn:hover {
+  color: var(--cdb-ink);
+  border-color: var(--cdb-ink);
+}
+
+.modeBtnErr {
+  border-color: var(--cdb-wire);
+  background: var(--cdb-wire-soft);
+  color: var(--cdb-wire);
+  font-weight: 600;
+}
+
+.modeBtnOk {
+  border-color: var(--ifm-color-primary);
+  background: var(--cdb-primary-soft);
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+/* ---- Code block with tabular line numbers ---------------------------- */
+.codeBlock {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.codeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.48rem 1rem;
+  border-bottom: 1px solid var(--cdb-line);
+  background: var(--cdb-surface);
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+}
+
+.codeFile {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+.codeMeta {
+  color: var(--cdb-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.codeScroll {
+  overflow: auto;
+  background: var(--ifm-background-color);
+}
+
+.codePre {
+  margin: 0;
+  padding: 0.75rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--cdb-mono);
+  font-size: 0.76rem;
+  line-height: 1.58;
+  color: var(--cdb-ink);
+}
+
+.codePre code {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+  color: inherit;
+  display: block;
+}
+
+.codeLine {
+  display: flex;
+  align-items: baseline;
+  padding: 0 1rem 0 0.85rem;
+  border-left: 3px solid transparent;
+  white-space: pre;
+}
+
+.codeLineErr {
+  border-left-color: var(--cdb-wire);
+  background: var(--cdb-wire-soft);
+}
+
+.lineNum {
+  width: 2.1rem;
+  flex: none;
+  color: var(--cdb-dim);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.codeLineErr .lineNum {
+  color: var(--cdb-wire);
+  font-weight: 600;
+}
+
+.lineText {
+  flex: 1 1 auto;
+}
+
+.errTag {
+  display: inline-block;
+  margin-left: 0.9rem;
+  padding: 0.04rem 0.4rem;
+  border: 1px solid var(--cdb-wire);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  color: var(--cdb-wire);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* Syntax tokens */
+.tkKw { color: var(--ifm-color-primary); font-weight: 500; }
+.tkTy { color: var(--cdb-server); }
+.tkFn { color: var(--cdb-ink); font-weight: 600; }
+.tkVar { color: var(--cdb-wire); }
+.tkAttr { color: var(--cdb-server); font-weight: 600; }
+.tkNum { color: var(--ifm-color-primary); }
+.tkStr { color: var(--cdb-server); }
+.tkCom { color: var(--cdb-dim); font-style: italic; }
+
+/* Divider between stacked panes */
+.splitDivider {
+  padding: 0.45rem 1rem;
+  border-block: 1px solid var(--cdb-line);
+  background: var(--cdb-surface-2);
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--cdb-server);
+}
+
+/* Compiler diagnostic terminal (DP1203) */
+.diagBox {
+  margin-top: auto;
+  border-top: 1px solid var(--cdb-wire);
+  background: var(--cdb-wire-soft);
+}
+
+.diagHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.48rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--cdb-wire) 35%, transparent);
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  color: var(--cdb-wire);
+}
+
+.diagBadge {
+  font-weight: 600;
+}
+
+.diagBody {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  line-height: 1.56;
+  color: var(--cdb-ink);
+}
+
+.diagBody strong {
+  color: var(--cdb-wire);
+}
+
+/* Accepted build bar */
+.okBox {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.62rem 1rem;
+  border-top: 1px solid var(--cdb-primary-line);
+  background: var(--cdb-primary-soft);
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.09em;
+  color: var(--cdb-ink);
+}
+
+.okBadge {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+/* Tab 04 Execution Trace */
+.traceWrap {
+  margin-top: auto;
+  border-top: 1px solid var(--cdb-line);
+  background: var(--cdb-surface);
+}
+
+.traceHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.48rem 1rem;
+  border-bottom: 1px solid var(--cdb-line);
+  background: var(--cdb-surface-2);
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  color: var(--cdb-muted);
+}
+
+.traceList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.traceList li {
+  display: grid;
+  grid-template-columns: 9.2rem minmax(0, 1fr);
+  gap: 0.4rem 0.9rem;
+  align-items: baseline;
+  padding: 0.68rem 1rem;
+  border-bottom: 1px solid var(--cdb-line);
+}
+
+.traceList li:last-child {
+  border-bottom: 0;
+}
+
+.traceStep {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.traceOffline .traceStep { color: var(--ifm-color-primary); }
+.traceSync .traceStep { color: var(--cdb-server); }
+.traceReject .traceStep { color: var(--cdb-wire); }
+
+.traceList p {
+  margin: 0;
+  color: var(--cdb-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+/* ---- Responsive breakpoints ------------------------------------------ */
+@media (max-width: 1024px) {
+  .tabRail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stageGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stageLeft {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--cdb-line);
+  }
+}
+
+@media (max-width: 640px) {
+  .tabRail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .traceList li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
