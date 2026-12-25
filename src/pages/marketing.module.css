@@ -153,8 +153,9 @@
   text-wrap: balance;
 }
 
-:global(section[id]) {
-  scroll-margin-top: 4rem;
+:global(section[id]),
+:global(div[id]) {
+  scroll-margin-top: 4.5rem;
 }
 
 /* Data layer page */

@@ -31,7 +31,7 @@ const EXTENDED_CATALOG = [
 const EXTENDED_STAGE_DEMOS = [
   {
     id: 'gameplay-state',
-    tag: '07 · CLIENT ENGINE · FRAME STATE',
+    kicker: '07 · Client engine · Frame state',
     title: 'A collision in one frame updates lasting progression.',
     description:
       'Watch the fighter collide with an orb. A transient HitEvent appears for one frame, then a rule updates persistent XP after the frame commits.',
@@ -39,15 +39,17 @@ const EXTENDED_STAGE_DEMOS = [
       {url: '/docs/advanced/ephemeral-tables', text: 'Explore frame state →'},
       {url: '/data-layer', text: 'Client data layer benchmarks →'},
     ],
+    surface: true,
     visual: <MetaCore />,
   },
   {
     id: 'feature-slice',
-    tag: '08 · FEATURE MODULARITY',
+    kicker: '08 · Feature modularity · Battle Pass',
     title: 'Keep a feature’s data, rules, and UI together.',
     description:
       'A battle pass illustrates how one module owns its tables, commands, and UI views so features don’t sprawl across global managers and can be carried into your next game.',
     links: [{url: '/architecture', text: 'Explore feature modules →'}],
+    surface: false,
     visual: <FeatureSlice />,
   },
 ];
@@ -212,34 +214,35 @@ export default function Demos(): ReactNode {
 
           <PassRefundDemo />
 
-          <section className="cdb-section cdb-surface">
-            <div className="container">
-              <div className={styles.exampleList}>
-                {EXTENDED_STAGE_DEMOS.map(demo => (
-                  <article key={demo.id} id={demo.id} className={`cdb-card ${styles.example}`}>
-                    <div className={styles.exampleHeader}>
-                      <div>
-                        <span className={styles.exampleNumber}>{demo.tag}</span>
-                        <h3>{demo.title}</h3>
-                      </div>
-                      <p>{demo.description}</p>
-                      <nav aria-label={demo.title}>
-                        {demo.links.map(link => (
-                          <Link key={link.url} to={link.url}>
-                            {link.text}
-                          </Link>
-                        ))}
-                      </nav>
-                    </div>
-                    {demo.visual}
-                  </article>
-                ))}
+          {EXTENDED_STAGE_DEMOS.map(demo => (
+            <section
+              key={demo.id}
+              id={demo.id}
+              className={`cdb-section ${demo.surface ? 'cdb-surface' : ''} ${styles.promotedSection}`}>
+              <div className="container">
+                <div className={styles.promotedHead}>
+                  <div>
+                    <span className="cdb-kicker">{demo.kicker}</span>
+                    <h2>{demo.title}</h2>
+                  </div>
+                  <div>
+                    <p>{demo.description}</p>
+                    <nav className={styles.promotedNav} aria-label={demo.title}>
+                      {demo.links.map(link => (
+                        <Link key={link.url} className={styles.promotedLink} to={link.url}>
+                          {link.text}
+                        </Link>
+                      ))}
+                    </nav>
+                  </div>
+                </div>
+                <div className={styles.promotedStage}>{demo.visual}</div>
               </div>
-            </div>
-          </section>
+            </section>
+          ))}
 
           {/* Bottom conversion strip */}
-          <section className={`cdb-section ${styles.ctaBand}`}>
+          <section className={`cdb-section cdb-surface ${styles.ctaBand}`}>
             <div className="container">
               <div className={styles.ctaBox}>
                 <div>

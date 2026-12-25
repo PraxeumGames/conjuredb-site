@@ -14,8 +14,8 @@ export function BenchVerdict(): ReactNode {
   const kept = c.cases - c.excluded;
   const maxNs = Math.max(c.linqNs, c.sqliteNs, c.cdbNs);
   const bars = [
-    {key: 'linq', label: 'Hand-written LINQ', time: c.linqTime, mult: `${c.cdbVsLinq.toLocaleString()}× slower`, ns: c.linqNs, cls: styles.linq},
-    {key: 'sqlite', label: 'SQLite', time: c.sqliteTime, mult: `${c.cdbVsSqlite.toLocaleString()}× slower`, ns: c.sqliteNs, cls: styles.sqlite},
+    {key: 'linq', label: 'Hand-written LINQ', time: c.linqTime, mult: `${c.cdbVsLinq.toLocaleString('en-US')}× slower`, ns: c.linqNs, cls: styles.linq},
+    {key: 'sqlite', label: 'SQLite', time: c.sqliteTime, mult: `${c.cdbVsSqlite.toLocaleString('en-US')}× slower`, ns: c.sqliteNs, cls: styles.sqlite},
     {key: 'cdb', label: 'ConjureDB', time: c.cdbTime, mult: 'baseline', ns: c.cdbNs, cls: styles.cdb},
   ];
 
@@ -42,11 +42,11 @@ export function BenchVerdict(): ReactNode {
 
       <div className={styles.stats}>
         <div className={styles.stat}>
-          <span className={styles.statNum}>~{c.cdbVsLinq.toLocaleString()}×</span>
+          <span className={styles.statNum}>~{c.cdbVsLinq.toLocaleString('en-US')}×</span>
           <span className={styles.statLabel}>faster than hand-written LINQ (geomean)</span>
         </div>
         <div className={styles.stat}>
-          <span className={styles.statNum}>~{c.cdbVsSqlite.toLocaleString()}×</span>
+          <span className={styles.statNum}>~{c.cdbVsSqlite.toLocaleString('en-US')}×</span>
           <span className={styles.statLabel}>faster than SQLite (geomean)</span>
         </div>
         <div className={styles.stat}>
@@ -69,8 +69,8 @@ export function BenchVerdict(): ReactNode {
           {c.excluded} cases that resolve to a <em>sub-microsecond index probe</em> (primary- and
           foreign-key lookups, top-N off a sorted index) — there ConjureDB does almost no work and
           the ratio is effectively unbounded, which would flatter the average. Counting all{' '}
-          {c.cases} cases it is ~{c.cdbVsSqliteAll.toLocaleString()}× vs SQLite and ~
-          {c.cdbVsLinqAll.toLocaleString()}× vs LINQ; the numbers above are the conservative slice
+          {c.cases} cases it is ~{c.cdbVsSqliteAll.toLocaleString('en-US')}× vs SQLite and ~
+          {c.cdbVsLinqAll.toLocaleString('en-US')}× vs LINQ; the numbers above are the conservative slice
           that still does real scanning, joining and aggregation.
         </p>
         <p className={styles.note}>

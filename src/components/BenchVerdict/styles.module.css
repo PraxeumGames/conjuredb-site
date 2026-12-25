@@ -2,7 +2,7 @@
   margin-top: 1.6rem;
 }
 
-/* Log-scale comparison chart */
+/* Linear-scale comparison chart */
 .chart {
   border: 1px solid var(--cdb-line);
   border-radius: var(--r-lg);
@@ -65,21 +65,23 @@
   min-width: 5.5rem;
 }
 .linq {
-  background: linear-gradient(90deg, #d99a4f, #c98a3c);
+  background: var(--cdb-wire);
 }
 .sqlite {
-  background: linear-gradient(90deg, #8a93a6, #6f7a90);
+  background: var(--cdb-muted);
 }
 .cdb {
   background: linear-gradient(90deg, var(--ifm-color-primary), var(--cdb-accent));
 }
 
-/* Stat highlights */
+/* Stat highlights — flush hairline-divided Blueprint cells */
 .stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
+  gap: 1px;
   margin-top: 1.3rem;
+  background: var(--cdb-line);
+  border: 1px solid var(--cdb-line);
 }
 @media (max-width: 860px) {
   .stats {
@@ -87,8 +89,8 @@
   }
 }
 .stat {
-  border: 1px solid var(--cdb-line);
-  border-radius: var(--r-lg);
+  border: 0;
+  border-radius: 0;
   background: var(--cdb-surface-2);
   padding: 1.1rem 1.2rem;
 }

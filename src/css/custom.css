@@ -7,13 +7,14 @@
 
 :root {
   /* ---- Light mode: crisp technical drafting sheet ---------------------- */
-  --ifm-color-primary: #9a6a07;
-  --ifm-color-primary-dark: #875c05;
-  --ifm-color-primary-darker: #7d5504;
-  --ifm-color-primary-darkest: #664503;
-  --ifm-color-primary-light: #b07b0c;
-  --ifm-color-primary-lighter: #bc8512;
-  --ifm-color-primary-lightest: #d19b26;
+  --ifm-color-primary: #855a04;
+  --ifm-color-primary-dark: #6e4a03;
+  --ifm-color-primary-darker: #634202;
+  --ifm-color-primary-darkest: #4f3402;
+  --ifm-color-primary-light: #9a6a07;
+  --ifm-color-primary-lighter: #a8750c;
+  --ifm-color-primary-lightest: #c28b1a;
+  --cdb-primary-hover: #6e4a03;
 
   --ifm-background-color: #f5f6f8;
   --ifm-background-surface-color: #ffffff;
@@ -43,9 +44,9 @@
   --cdb-server: #1e63a3;
   --cdb-server-soft: rgba(30, 99, 163, 0.09);
   --cdb-server-line: rgba(30, 99, 163, 0.36);
-  /* Third: diagnostic error / hand-wired glue (sharp compiler coral). */
-  --cdb-wire: #c74632;
-  --cdb-wire-soft: rgba(199, 70, 50, 0.09);
+  /* Third: diagnostic error / hand-wired glue (sharp compiler coral, AA-safe). */
+  --cdb-wire: #b83a27;
+  --cdb-wire-soft: rgba(184, 58, 39, 0.09);
   --cdb-on-accent: #ffffff;
 
   /* ---- Architectural tokens (shared across themes) --------------------- */
@@ -95,6 +96,7 @@
   --ifm-color-primary-light: #f0c662;
   --ifm-color-primary-lighter: #f4d07a;
   --ifm-color-primary-lightest: #f9e1a4;
+  --cdb-primary-hover: #f0c662;
 
   /* Deep carbon-graphite architectural blueprint canvas */
   --ifm-background-color: #0a0b0d;
@@ -228,8 +230,8 @@ table,
 }
 .navbar__item.cdb-nav-cta:hover {
   color: var(--cdb-on-accent);
-  background: var(--ifm-color-primary-light);
-  border-color: var(--ifm-color-primary-light);
+  background: var(--cdb-primary-hover);
+  border-color: var(--cdb-primary-hover);
 }
 
 /* Solid opaque mobile navigation drawer (overrides translucent navbar bg) */
@@ -344,8 +346,8 @@ table,
   box-shadow: none;
 }
 .button.button--primary:hover {
-  background: var(--ifm-color-primary-light);
-  border-color: var(--ifm-color-primary-light);
+  background: var(--cdb-primary-hover);
+  border-color: var(--cdb-primary-hover);
   color: var(--cdb-on-accent);
   transform: none;
   box-shadow: none;
@@ -367,6 +369,9 @@ table,
   padding: var(--section-y) 0;
   position: relative;
   border-top: 1px solid var(--cdb-line);
+}
+header + main > .cdb-section:first-child {
+  border-top: 0;
 }
 .cdb-section--tight {
   padding: var(--section-y-tight) 0;

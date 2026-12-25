@@ -4,7 +4,6 @@ import Link from '@docusaurus/Link';
 import {CodeWindow, F, K, T, type CodeTab} from '@site/src/components/CodeWindow';
 import DemoStage, {CompilerNotes, type DemoStep} from '@site/src/components/DemoStage';
 import {DEVICE_STATUS_H, DeviceFrame, ServerFrame} from '@site/src/components/Glyphs';
-import StatusBadge from '@site/src/components/StatusBadge';
 import styles from './styles.module.css';
 import {ASHEN_PASS_QUERY_TABS, ASHEN_PASS_UI_TABS} from './passSource';
 
@@ -188,7 +187,7 @@ function Stage({index, live}: {index: number; live: boolean}): ReactNode {
                   </ServerFrame>
                 </svg>
                 <figcaption className={styles.meta}>
-                  <StatusBadge status="prototype" />
+                  <span className={styles.mono}>verified by server replay</span>
                   <Check t={T_SERVER + 0.3} />
                 </figcaption>
               </figure>

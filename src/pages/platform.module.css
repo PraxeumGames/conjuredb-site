@@ -365,6 +365,8 @@
 
 .scope {
   scroll-margin-top: 4rem;
+  background: var(--cdb-surface);
+  border-top: 1px solid var(--cdb-line);
 }
 
 .scopeList {
@@ -439,8 +441,7 @@
 .buildFlow {
   padding: clamp(2.5rem, 5vw, 4.1rem) 0;
   scroll-margin-top: 4rem;
-  background: var(--cdb-surface);
-  border-bottom: 1px solid var(--cdb-line);
+  background: var(--ifm-background-color);
 }
 
 .buildSteps {

@@ -73,7 +73,7 @@ const config: Config = {
         blog: {
           path: 'articles',
           routeBasePath: 'articles',
-          blogTitle: 'Conjure Engineering Articles',
+          blogTitle: 'Engineering articles',
           blogDescription: 'Engineering notes on game economies, client/server synchronization and game infrastructure.',
           blogSidebarCount: 0,
         },

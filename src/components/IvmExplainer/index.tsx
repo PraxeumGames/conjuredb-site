@@ -134,9 +134,9 @@ const COMPILER = [
   'a materialized result, consistent once per commit',
 ];
 const NUMBERS = [
-  '10 000 rows · 60 fps · 5 changes per frame',
-  '600 000 row evaluations per second re-querying, 300 with IVM',
-  'rebuild every frame: 600 000 with zero changes',
+  '10 000 rows · 60 fps · 5 changes per frame · 2 subscribers',
+  'Rx re-querying: 6 000 000 row evaluations/sec vs 900 with IVM',
+  'rebuild every frame: 600 000 evaluations/sec even with zero changes',
 ];
 
 function Budget({mode}: {mode: Mode}) {

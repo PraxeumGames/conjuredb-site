@@ -146,7 +146,7 @@ export default function ProblemExplorer(): ReactNode {
                   <div>
                     <strong>The double-spend</strong>
                     <p>
-                      Player taps <em>Donate 500g</em> and <em>Buy Upgrade</em> on flaky mobile
+                      Player taps <em>Donate 500g</em> and <em>Buy 800g Upgrade</em> on flaky mobile
                       signal → both read the same 1,000g balance and succeed.
                     </p>
                   </div>
@@ -203,7 +203,7 @@ export default function ProblemExplorer(): ReactNode {
                   <div className={styles.simReceipt}>
                     {doubleSpendBlocked && dupeStep === 'crashed' && (
                       <span className={styles.receiptWarn}>
-                        [BLOCKED] Second spend of 500g rejected — funds are held until op #8f4a resolves.
+                        [BLOCKED] 800g upgrade rejected — only 500g available while op #8f4a holds 500g.
                       </span>
                     )}
                     {dupeStep === 'recovered' && (
@@ -238,7 +238,7 @@ export default function ProblemExplorer(): ReactNode {
                         type="button"
                         className={styles.simDanger}
                         onClick={() => setDoubleSpendBlocked(true)}>
-                        Try double-spending 500g
+                        Try buying 800g upgrade
                       </button>
                     </>
                   )}

@@ -56,7 +56,7 @@
 @media(max-width:760px){.codeLayout{grid-template-columns:minmax(0,1fr)}}
 .footer{color:#c5b5ad;font-size:.78rem;border-top:1px solid #7e604950}
 .footer button{border:1px solid #625061}
-.more{max-width:69rem;margin:1rem auto 0;display:block;font-size:.9rem}
+.more{margin:1rem 0 0;display:block;font-size:.9rem}
 @media(max-width:760px){.intro,.body{grid-template-columns:minmax(0,1fr);gap:0}.intro p{margin-top:.75rem}.vault{min-height:370px}.controls{border-left:0;border-top:1px solid #6f53446e}}
 @media(max-width:400px){.vault{min-height:315px;padding-inline:.65rem}.chest{width:65%}.balances div{padding:.36rem .42rem}.balances img{width:18px;height:18px}.footer{font-size:.71rem}}
 @media(prefers-reduced-motion:reduce){.chest.open{animation:none}}

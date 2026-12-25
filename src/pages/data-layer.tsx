@@ -506,8 +506,8 @@ export default function DataLayer(): ReactNode {
   useBrokenLinks().collectAnchor('benchmarks');
   return (
     <Layout
-      title="Data layer — ConjureDB, the compiled data layer for game clients"
-      description="ConjureDB is the in-memory data layer inside Conjure: declared once, compiled to plain C#, with indexed lookups and reactive views. Benchmarks against hand-written C#, Unity Entities and an embedded SQL engine, with methodology.">
+      title="Data layer | ConjureDB client engine"
+      description="ConjureDB is the high-speed local engine inside Conjure: AOT C#, indexed lookups, reactive views, and benchmarks against LINQ, SQLite, and Unity DOTS.">
       <Header />
       <main>
         <Stats />

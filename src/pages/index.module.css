@@ -181,13 +181,8 @@
   font-weight: 600;
 }
 
-.specTopic {
-  color: var(--cdb-muted);
-}
-
 .specSlash,
-.specPlus,
-.specDot {
+.specPlus {
   color: var(--cdb-dim);
 }
 

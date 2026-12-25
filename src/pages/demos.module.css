@@ -133,13 +133,13 @@
 .shelfBanner,
 .shelfBannerAlt {
   padding: clamp(1.5rem, 3vw, 2.2rem) 0;
-  border-top: 1px solid var(--cdb-line);
   border-bottom: 1px solid var(--cdb-line);
   background: var(--cdb-surface-2);
   scroll-margin-top: 4rem;
 }
 
 .shelfBannerAlt {
+  border-top: 1px solid var(--cdb-line);
   background:
     linear-gradient(var(--cdb-grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--cdb-grid-line) 1px, transparent 1px),
@@ -211,6 +211,12 @@
   line-height: 1.58;
 }
 
+.promotedNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.35rem;
+}
+
 .promotedLink {
   font-family: var(--cdb-mono);
   font-size: var(--fs-xs);
@@ -220,61 +226,6 @@
 
 .promotedStage {
   min-width: 0;
-}
-
-/* ---- Extended Demo Cards --------------------------------------------- */
-.exampleList {
-  display: grid;
-  gap: clamp(1.25rem, 2.6vw, 2rem);
-}
-
-.example {
-  min-width: 0;
-  padding: clamp(1.1rem, 2.6vw, 2rem);
-  scroll-margin-top: 5rem;
-}
-
-.exampleHeader {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 0.5rem;
-  margin-bottom: 1.4rem;
-  padding-bottom: 1.15rem;
-  border-bottom: 1px solid var(--cdb-line);
-}
-
-.exampleHeader h3 {
-  margin: 0.45rem 0;
-  font-size: clamp(1.35rem, 2.5vw, 2rem);
-  line-height: 1.1;
-  letter-spacing: -0.028em;
-  text-wrap: balance;
-}
-
-.exampleHeader p {
-  margin: 0;
-  max-width: 66ch;
-}
-
-.exampleHeader nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem 1.25rem;
-  margin-top: 0.35rem;
-}
-
-.exampleHeader a {
-  font-family: var(--cdb-mono);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-}
-
-.exampleNumber {
-  color: var(--ifm-color-primary);
-  font: 500 var(--fs-2xs) var(--cdb-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 /* ---- Bottom CTA band ------------------------------------------------- */

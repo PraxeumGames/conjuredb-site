@@ -179,8 +179,8 @@ const NARROW: Layout = {
     {at: [190, 52], w: 236, h: 70, sub: ['UI views · frame', 'local state']},
     {at: [190, 368], w: 236, h: 70, sub: ['player state', 'shared state']},
     {at: [190, 446], w: 236, h: 52},
-    {at: [100, 530], w: 168, h: 70, sub: ['local actions', 'ready to sync']},
-    {at: [280, 530], w: 168, h: 70, sub: ['commands', 'queries']},
+    {at: [92, 530], w: 164, h: 70, sub: ['local actions', 'ready to sync']},
+    {at: [268, 530], w: 164, h: 70, sub: ['commands', 'queries']},
   ],
   stream: {d: 'M72 52 H26 V368 H72', start: [26, 62], travel: [0, 296], check: [13, 4]},
 };

@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react';
+import {useEffect, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
@@ -29,7 +29,7 @@ function Header(): ReactNode {
 
 function Declarative(): ReactNode {
   return (
-    <section id="declarative" className="cdb-section">
+    <section id="declarative" className="cdb-section cdb-surface">
       <div className="container">
         <span className="cdb-kicker">Declarative, not imperative</span>
         <h2 className="cdb-h2">You say what. The compiler decides how.</h2>
@@ -175,7 +175,7 @@ const LIMITS: {title: string; body: string}[] = [
 
 function Limits(): ReactNode {
   return (
-    <section id="closed-world" className="cdb-section cdb-surface">
+    <section id="closed-world" className="cdb-section">
       <div className="container">
         <span className="cdb-kicker">Honest limits</span>
         <h2 className="cdb-h2">What the closed world rules out</h2>
@@ -194,7 +194,7 @@ function Limits(): ReactNode {
 
 function NoMagic(): ReactNode {
   return (
-    <section className="cdb-section">
+    <section className="cdb-section cdb-surface">
       <div className="container">
         <span className="cdb-kicker">No magic</span>
         <h2 className="cdb-h2">If you don't trust it, read it</h2>
@@ -224,6 +224,14 @@ export default function HowItWorks(): ReactNode {
   // Section anchors the mechanism chain (and other pages) link to.
   const brokenLinks = useBrokenLinks();
   ['declarative', 'closed-world', 'compiler', 'determinism', 'replay', 'ivm'].forEach((id) => brokenLinks.collectAnchor(id));
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const raf = window.requestAnimationFrame(() => {
+      document.getElementById(hash)?.scrollIntoView({behavior: 'auto', block: 'start'});
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
   return (
     <Layout
       title="Under the hood | How Conjure generates gameplay code"
