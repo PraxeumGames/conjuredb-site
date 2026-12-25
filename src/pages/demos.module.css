@@ -1,7 +1,236 @@
+.demoHead {
+  padding-bottom: clamp(2.4rem, 4.5vw, 3.6rem);
+}
+
+.headGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 1rem 2.5rem;
+  align-items: end;
+}
+
+.headGrid p {
+  margin: 0 0 0.25rem;
+}
+
+/* ---- Two-shelf Jump Index -------------------------------------------- */
+.catalogShelves {
+  display: grid;
+  gap: 1.15rem;
+  margin-top: 2rem;
+}
+
+.shelfBlock {
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-md);
+  background: var(--cdb-surface);
+  overflow: hidden;
+}
+
+.shelfBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding: 0.52rem 0.9rem;
+  border-bottom: 1px solid var(--cdb-line);
+  background: var(--cdb-surface-2);
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--cdb-muted);
+}
+
+.shelfBar span:first-child {
+  color: var(--ifm-color-primary);
+}
+
+.catalogCore,
+.catalogExtended {
+  display: grid;
+  gap: 1px;
+  background: var(--cdb-line);
+}
+
+.catalogCore {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.catalogExtended {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.catalogItem {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.24rem;
+  min-width: 0;
+  padding: 0.85rem 1.7rem 0.85rem 0.95rem;
+  color: var(--cdb-ink);
+  background: var(--ifm-background-color);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.catalogItem::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ifm-color-primary);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.catalogItem:hover,
+.catalogItem:focus-visible {
+  color: var(--ifm-color-primary);
+  background: var(--cdb-surface-2);
+  text-decoration: none;
+}
+
+.catalogItem:hover::before,
+.catalogItem:focus-visible::before {
+  opacity: 1;
+}
+
+.itemNum {
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--cdb-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.catalogItem:hover .itemNum {
+  color: var(--ifm-color-primary);
+}
+
+.catalogItem strong {
+  font-size: var(--fs-sm);
+  line-height: 1.25;
+}
+
+.catalogItem small {
+  color: var(--cdb-muted);
+  font: var(--fs-2xs) var(--cdb-mono);
+  letter-spacing: 0.03em;
+}
+
+.itemArrow {
+  position: absolute;
+  right: 0.65rem;
+  top: 0.72rem;
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  color: var(--ifm-color-primary);
+}
+
+/* ---- Shelf Divider Banners ------------------------------------------- */
+.shelfBanner,
+.shelfBannerAlt {
+  padding: clamp(1.5rem, 3vw, 2.2rem) 0;
+  border-top: 1px solid var(--cdb-line);
+  border-bottom: 1px solid var(--cdb-line);
+  background: var(--cdb-surface-2);
+  scroll-margin-top: 4rem;
+}
+
+.shelfBannerAlt {
+  background:
+    linear-gradient(var(--cdb-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cdb-grid-line) 1px, transparent 1px),
+    var(--cdb-surface);
+  background-size: 28px 28px;
+}
+
+.shelfBannerInner {
+  max-width: 69rem;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 0.75rem 2.2rem;
+  align-items: end;
+  text-align: left;
+}
+
+.shelfCode {
+  display: block;
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ifm-color-primary);
+  margin-bottom: 0.4rem;
+}
+
+.shelfBannerInner h2 {
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(1.5rem, 2.7vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  margin: 0;
+  color: var(--cdb-ink);
+}
+
+.shelfBannerInner p {
+  margin: 0;
+  color: var(--cdb-muted);
+  font-size: var(--fs-md);
+  line-height: 1.56;
+}
+
+/* ---- Promoted Full-Width Core Demos (#reactive-ui, #replay) ---------- */
+.promotedSection {
+  scroll-margin-top: 4.5rem;
+}
+
+.promotedHead {
+  max-width: 69rem;
+  margin: 0 auto 1.6rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: 1rem 2.4rem;
+  align-items: end;
+  text-align: left;
+}
+
+.promotedHead h2 {
+  font-family: var(--ifm-heading-font-family);
+  margin: 0.45rem 0 0;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.promotedHead p {
+  margin: 0 0 0.55rem;
+  color: var(--cdb-muted);
+  font-size: var(--fs-md);
+  line-height: 1.58;
+}
+
+.promotedLink {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+}
+
+.promotedStage {
+  max-width: 69rem;
+  margin-inline: auto;
+}
+
+/* ---- Extended Demo Cards --------------------------------------------- */
 .exampleList {
   display: grid;
-  gap: clamp(1.2rem, 2.6vw, 2rem);
-  max-width: 72rem;
+  gap: clamp(1.25rem, 2.6vw, 2rem);
+  max-width: 69rem;
   margin-inline: auto;
 }
 
@@ -31,7 +260,6 @@
 
 .exampleHeader p {
   margin: 0;
-  padding-top: 0;
   max-width: 66ch;
 }
 
@@ -39,7 +267,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem 1.25rem;
-  margin-top: 0.3rem;
+  margin-top: 0.35rem;
 }
 
 .exampleHeader a {
@@ -55,82 +283,73 @@
   text-transform: uppercase;
 }
 
-.demoLead {
-  max-width: 47rem;
-  margin-bottom: 1.8rem;
+/* ---- Bottom CTA band ------------------------------------------------- */
+.ctaBand {
+  padding-block: clamp(2.8rem, 5vw, 4rem);
 }
 
-.demoLead p {
-  margin: 0.6rem 0 0;
-  color: var(--cdb-muted);
-}
-
-.catalog {
+.ctaBox {
+  max-width: 69rem;
+  margin-inline: auto;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  margin-top: 1.65rem;
-  background: var(--cdb-line);
-  border: 1px solid var(--cdb-line);
-}
-
-.catalogItem {
-  position: relative;
-  display: grid;
-  align-content: center;
-  gap: 0.25rem;
-  min-width: 0;
-  padding: 0.85rem 1.6rem 0.85rem 0.9rem;
-  color: var(--cdb-ink);
+  grid-template-columns: minmax(0, 1.3fr) auto;
+  gap: 1.5rem 2.5rem;
+  align-items: center;
+  padding: clamp(1.35rem, 3vw, 2.1rem);
+  border: 1px solid var(--cdb-line-strong);
+  border-left: 3px solid var(--ifm-color-primary);
+  border-radius: var(--r-md);
   background: var(--cdb-surface);
-  transition: background var(--dur-fast) var(--ease);
+  text-align: left;
 }
 
-.catalogItem::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--ifm-color-primary);
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease);
+.ctaBox h2 {
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin: 0.45rem 0 0.55rem;
 }
 
-.catalogItem:hover,
-.catalogItem:focus-visible {
-  color: var(--ifm-color-primary);
-  background: var(--cdb-surface-2);
-  text-decoration: none;
-}
-
-.catalogItem:hover::before,
-.catalogItem:focus-visible::before {
-  opacity: 1;
-}
-
-.catalogItem strong {
-  font-size: var(--fs-sm);
-  line-height: 1.25;
-}
-
-.catalogItem small {
+.ctaBox p {
+  margin: 0;
   color: var(--cdb-muted);
-  font: var(--fs-2xs) var(--cdb-mono);
-  letter-spacing: 0.03em;
+  font-size: var(--fs-md);
+  max-width: 54ch;
 }
 
-.catalogItem span {
-  position: absolute;
-  right: 0.6rem;
-  top: 0.65rem;
-  font-family: var(--cdb-mono);
-  color: var(--ifm-color-primary);
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
 }
 
-@media (max-width: 950px) {
-  .catalog {
+/* ---- Responsive ------------------------------------------------------ */
+@media (max-width: 1080px) {
+  .catalogCore {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .headGrid,
+  .shelfBannerInner,
+  .promotedHead,
+  .ctaBox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .catalogCore,
+  .catalogExtended {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 460px) {
+  .catalogCore,
+  .catalogExtended {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

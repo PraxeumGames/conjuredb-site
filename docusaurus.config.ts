@@ -108,7 +108,7 @@ const config: Config = {
           label: 'Engineering',
           position: 'left',
           items: [
-            {to: '/how-it-works', label: 'Compiler'},
+            {to: '/how-it-works', label: 'Under the hood'},
             {to: '/architecture', label: 'Feature modules'},
             {to: '/data-layer', label: 'Data layer'},
           ],
@@ -155,7 +155,7 @@ const config: Config = {
         {
           title: 'Engineering',
           items: [
-            {label: 'Compiler', to: '/how-it-works'},
+            {label: 'Under the hood', to: '/how-it-works'},
             {label: 'Feature modules', to: '/architecture'},
             {label: 'Data layer', to: '/data-layer'},
           ],

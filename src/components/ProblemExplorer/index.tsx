@@ -17,6 +17,9 @@ const DONATE_TO_CLAN = `command DonateToClan(amount: long) -> long {
 }`;
 
 type ProblemId = 'dupes' | 'offline' | 'ui' | 'plumbing';
+type DupeStep = 'idle' | 'crashed' | 'recovered';
+type OfflineStep = 'offline' | 'pending_honest' | 'pending_tampered' | 'verified' | 'rejected';
+type StackView = 'conjure' | 'traditional';
 
 const TABS: {id: ProblemId; num: string; label: string; sub: string}[] = [
   {id: 'dupes', num: '01', label: 'DUPES & CRASHES', sub: 'TRANSFERS & PAYOUTS'},
@@ -25,10 +28,64 @@ const TABS: {id: ProblemId; num: string; label: string; sub: string}[] = [
   {id: 'plumbing', num: '04', label: 'PLUMBING & LOCK-IN', sub: 'BOILERPLATE & HOSTING'},
 ];
 
+const STACK_ROWS = [
+  {
+    area: 'Metagame rules',
+    traditional: 'Written twice (Unity C# + server code) and kept in sync manually on every patch.',
+    conjure: 'Defined once per feature module; both Unity client and server run the same rules.',
+  },
+  {
+    area: 'Offline & anti-cheat',
+    traditional: 'Either block offline play or maintain custom replay/validation handlers per feature.',
+    conjure: 'Local journal runs offline immediately; server replays actions and rejects tampering.',
+  },
+  {
+    area: 'Hosting & scaling cost',
+    traditional: 'Managed cloud bills grow per concurrent player, inside a runtime you cannot modify.',
+    conjure: 'Self-hosted .NET / Orleans + Postgres + object snapshots on servers you own. No per-CCU tax.',
+  },
+  {
+    area: 'Combat, UI & auth',
+    traditional: 'Often coupled to backend SDKs or split across fragile global manager singletons.',
+    conjure: 'Rendering, combat feel, UI layout, sign-in, and payments stay in ordinary C#.',
+  },
+] as const;
+
 export default function ProblemExplorer(): ReactNode {
   const [active, setActive] = useState<ProblemId>('dupes');
+
+  // Tab 01 live crash-recovery micro-sim
+  const [dupeStep, setDupeStep] = useState<DupeStep>('idle');
+  // Tab 02 live offline & tamper micro-sim
+  const [offlineStep, setOfflineStep] = useState<OfflineStep>('offline');
+  // Tab 03 live companion shared-wallet micro-sim
+  const [upgradedPet, setUpgradedPet] = useState<'raven' | 'wisp' | null>(null);
+  // Tab 04 stack toggle
+  const [stackView, setStackView] = useState<StackView>('conjure');
+
   const oreImg = useBaseUrl('/img/ashen-ore.webp');
   const goldImg = useBaseUrl('/img/clan-treasury/gold.webp');
+  const ravenImg = useBaseUrl('/img/dusk-raven.webp');
+  const wispImg = useBaseUrl('/img/astral-wisp.webp');
+
+  // Derived values for Tab 01
+  const playerGold = dupeStep === 'idle' ? 200 : 100;
+  const clanTreasury = dupeStep === 'idle' ? 1000 : 1100;
+
+  // Derived values for Tab 02
+  const deviceGold =
+    offlineStep === 'pending_honest' || offlineStep === 'verified'
+      ? 160
+      : offlineStep === 'pending_tampered'
+        ? 1099
+        : 100;
+  const serverGold = offlineStep === 'verified' ? 160 : 100;
+  const isOnline = offlineStep === 'verified' || offlineStep === 'rejected';
+
+  // Derived values for Tab 03
+  const oreLeft = upgradedPet === 'raven' ? 2 : upgradedPet === 'wisp' ? 3 : 8;
+  const ravenLv = upgradedPet === 'raven' ? 2 : 1;
+  const wispLv = upgradedPet === 'wisp' ? 2 : 1;
 
   return (
     <div className={styles.explorer}>
@@ -110,24 +167,88 @@ export default function ProblemExplorer(): ReactNode {
 
             <div className={styles.solvedPane}>
               <div className={styles.paneHeader}>
-                <span className={styles.badgeGood}>WHAT HAPPENS WITH CONJURE</span>
+                <span className={styles.badgeGood}>TRY IT · WITH CONJURE</span>
                 <span className={styles.paneSub}>
                   <img src={goldImg} alt="" width="14" height="14" /> DONATE 100G → IRONWOOD CLAN
                 </span>
               </div>
+
+              {/* Live crash-recovery micro-simulator */}
+              <div className={styles.simBox} aria-live="polite">
+                <div className={styles.simMeters}>
+                  <div>
+                    <span>PLAYER AVAILABLE</span>
+                    <strong>{playerGold} gold</strong>
+                    <small>
+                      {dupeStep === 'idle'
+                        ? 'Ready to spend'
+                        : dupeStep === 'crashed'
+                          ? '100g held · cannot double-spend'
+                          : 'Debited once'}
+                    </small>
+                  </div>
+                  <div>
+                    <span>CLAN TREASURY</span>
+                    <strong>{clanTreasury.toLocaleString('en-US')} gold</strong>
+                    <small>
+                      {dupeStep === 'idle'
+                        ? 'Awaiting transfer'
+                        : dupeStep === 'crashed'
+                          ? 'Decision committed · host dropped reply'
+                          : 'Credited once · op #8f4a'}
+                    </small>
+                  </div>
+                </div>
+
+                <div className={styles.simControls}>
+                  {dupeStep === 'idle' && (
+                    <button
+                      type="button"
+                      className={styles.simPrimary}
+                      onClick={() => setDupeStep('crashed')}>
+                      Donate 100g (drop host mid-flight) →
+                    </button>
+                  )}
+                  {dupeStep === 'crashed' && (
+                    <button
+                      type="button"
+                      className={styles.simPrimary}
+                      onClick={() => setDupeStep('recovered')}>
+                      Retry same request (op #8f4a) →
+                    </button>
+                  )}
+                  {dupeStep === 'recovered' && (
+                    <span className={styles.simVerdictGood}>
+                      SERVER RETURNED Duplicate · MOVED ONCE (0 LOST, 0 DUPED)
+                    </span>
+                  )}
+                  {dupeStep !== 'idle' && (
+                    <button
+                      type="button"
+                      className={styles.simReset}
+                      onClick={() => setDupeStep('idle')}>
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
+
               <ol className={styles.traceList}>
-                <li className={styles.traceGold}>
+                <li
+                  className={`${styles.traceGold} ${dupeStep === 'crashed' ? styles.traceActive : ''}`}>
                   <span className={styles.traceTag}>STEP 01</span>
                   <p>
                     Gold is reserved on the player before the clan decides — it cannot be
                     double-spent while the request is in flight.
                   </p>
                 </li>
-                <li className={styles.traceServer}>
+                <li
+                  className={`${styles.traceServer} ${dupeStep === 'crashed' ? styles.traceActive : ''}`}>
                   <span className={styles.traceTag}>STEP 02</span>
                   <p>Clan validates membership and commits the decision.</p>
                 </li>
-                <li className={styles.traceServer}>
+                <li
+                  className={`${styles.traceServer} ${dupeStep === 'recovered' ? styles.traceActive : ''}`}>
                   <span className={styles.traceTag}>STEP 03</span>
                   <p>
                     Host drops mid-transfer → client retries the same operation → server returns{' '}
@@ -212,11 +333,92 @@ export default function ProblemExplorer(): ReactNode {
 
             <div className={styles.solvedPane}>
               <div className={styles.paneHeader}>
-                <span className={styles.badgeGood}>WHAT HAPPENS WITH CONJURE</span>
+                <span className={styles.badgeGood}>TRY IT · WITH CONJURE</span>
                 <span className={styles.paneSub}>ASHWOOD OUTPOST · +20% CLAN BONUS</span>
               </div>
+
+              {/* Live offline & tamper replay micro-simulator */}
+              <div className={styles.simBox} aria-live="polite">
+                <div className={styles.simMeters}>
+                  <div>
+                    <span>DEVICE WALLET ({isOnline ? 'ONLINE' : 'OFFLINE'})</span>
+                    <strong className={offlineStep === 'pending_tampered' ? styles.numBad : ''}>
+                      {deviceGold.toLocaleString('en-US')} gold
+                    </strong>
+                    <small>
+                      {offlineStep === 'offline' && 'Saved clan pin: +20% battle gold'}
+                      {offlineStep === 'pending_honest' && 'Pending local journal (+60g)'}
+                      {offlineStep === 'pending_tampered' && 'Edited in memory (+999g forged)'}
+                      {offlineStep === 'verified' && 'Matches server · confirmed'}
+                      {offlineStep === 'rejected' && 'Rolled back to server balance'}
+                    </small>
+                  </div>
+                  <div>
+                    <span>SERVER CONFIRMED</span>
+                    <strong>{serverGold.toLocaleString('en-US')} gold</strong>
+                    <small>
+                      {offlineStep === 'offline' && 'Waiting for reconnect'}
+                      {offlineStep === 'pending_honest' && 'Not synced yet'}
+                      {offlineStep === 'pending_tampered' && 'Not synced yet'}
+                      {offlineStep === 'verified' && 'Replayed rule · confirmed +60g'}
+                      {offlineStep === 'rejected' && 'Replay mismatch · cheat denied'}
+                    </small>
+                  </div>
+                </div>
+
+                <div className={styles.simControls}>
+                  {offlineStep === 'offline' && (
+                    <>
+                      <button
+                        type="button"
+                        className={styles.simPrimary}
+                        onClick={() => setOfflineStep('pending_honest')}>
+                        Win battle offline (+60g)
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.simDanger}
+                        onClick={() => setOfflineStep('pending_tampered')}>
+                        Tamper journal (+999g)
+                      </button>
+                    </>
+                  )}
+                  {(offlineStep === 'pending_honest' || offlineStep === 'pending_tampered') && (
+                    <button
+                      type="button"
+                      className={styles.simPrimary}
+                      onClick={() =>
+                        setOfflineStep(
+                          offlineStep === 'pending_honest' ? 'verified' : 'rejected',
+                        )
+                      }>
+                      Reconnect &amp; replay on server →
+                    </button>
+                  )}
+                  {offlineStep === 'verified' && (
+                    <span className={styles.simVerdictGood}>
+                      VERIFIED · +60G CONFIRMED (NEVER PAID TWICE)
+                    </span>
+                  )}
+                  {offlineStep === 'rejected' && (
+                    <span className={styles.simVerdictBad}>
+                      REJECTED · +999G FAILED REPLAY, DEVICE ROLLED BACK
+                    </span>
+                  )}
+                  {offlineStep !== 'offline' && (
+                    <button
+                      type="button"
+                      className={styles.simReset}
+                      onClick={() => setOfflineStep('offline')}>
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
+
               <ol className={styles.traceList}>
-                <li className={styles.traceGold}>
+                <li
+                  className={`${styles.traceGold} ${offlineStep === 'pending_honest' ? styles.traceActive : ''}`}>
                   <span className={styles.traceTag}>OFFLINE</span>
                   <p>
                     Player wins a battle with their saved <strong>+20%</strong> clan bonus (
@@ -224,14 +426,16 @@ export default function ProblemExplorer(): ReactNode {
                     a local journal.
                   </p>
                 </li>
-                <li className={styles.traceServer}>
+                <li
+                  className={`${styles.traceServer} ${offlineStep === 'verified' ? styles.traceActive : ''}`}>
                   <span className={styles.traceTag}>RECONNECT</span>
                   <p>
                     Server replays the journal with the same rules and confirms{' '}
                     <strong>+60g</strong> — never pays twice.
                   </p>
                 </li>
-                <li className={styles.traceWire}>
+                <li
+                  className={`${styles.traceWire} ${offlineStep === 'pending_tampered' || offlineStep === 'rejected' ? styles.traceActive : ''}`}>
                   <span className={styles.traceTag}>TAMPERED</span>
                   <p>
                     Edited journal claiming <code>+999g</code> fails server replay — reward denied,
@@ -304,37 +508,92 @@ export default function ProblemExplorer(): ReactNode {
 
             <div className={styles.solvedPane}>
               <div className={styles.paneHeader}>
-                <span className={styles.badgeGood}>WHAT HAPPENS WITH CONJURE</span>
+                <span className={styles.badgeGood}>TRY IT · WITH CONJURE</span>
                 <span className={styles.paneSub}>
-                  <img src={oreImg} alt="" width="14" height="14" /> ASHEN PATHS · WALLET 8 → 2 ORE
+                  <img src={oreImg} alt="" width="14" height="14" /> ASHEN PATHS · SHARED WALLET
                 </span>
               </div>
+
+              {/* Live shared-wallet companion micro-simulator */}
+              <div className={styles.simBox} aria-live="polite">
+                <div className={styles.walletStrip}>
+                  <span className={styles.walletVal}>
+                    <img src={oreImg} alt="" width="16" height="16" />
+                    <strong>{oreLeft} ore</strong> in wallet
+                  </span>
+                  <span className={styles.walletMeta}>MANUAL REFRESH CALLS: 0</span>
+                </div>
+
+                <div className={styles.petRows}>
+                  <div className={styles.petRow}>
+                    <img src={ravenImg} alt="" width="34" height="34" />
+                    <div className={styles.petMeta}>
+                      <strong>Dusk Raven</strong>
+                      <small>Level {ravenLv} / 2</small>
+                    </div>
+                    <button
+                      type="button"
+                      className={ravenLv === 1 && oreLeft >= 6 ? styles.simPrimary : styles.simDisabled}
+                      disabled={ravenLv > 1 || oreLeft < 6}
+                      onClick={() => setUpgradedPet('raven')}>
+                      {ravenLv > 1 ? 'Max level' : oreLeft >= 6 ? 'Upgrade · 6 ore' : 'Needs 6 ore'}
+                    </button>
+                  </div>
+
+                  <div className={styles.petRow}>
+                    <img src={wispImg} alt="" width="34" height="34" />
+                    <div className={styles.petMeta}>
+                      <strong>Astral Wisp</strong>
+                      <small>Level {wispLv} / 2</small>
+                    </div>
+                    <button
+                      type="button"
+                      className={wispLv === 1 && oreLeft >= 5 ? styles.simPrimary : styles.simDisabled}
+                      disabled={wispLv > 1 || oreLeft < 5}
+                      onClick={() => setUpgradedPet('wisp')}>
+                      {wispLv > 1 ? 'Max level' : oreLeft >= 5 ? 'Upgrade · 5 ore' : 'Needs 5 ore'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.simControls}>
+                  <span className={upgradedPet ? styles.simVerdictGood : styles.simHint}>
+                    {upgradedPet === 'raven'
+                      ? 'DUSK RAVEN UPGRADED · ASTRAL WISP AUTO-DISABLED (ONLY 2 ORE LEFT)'
+                      : upgradedPet === 'wisp'
+                        ? 'ASTRAL WISP UPGRADED · DUSK RAVEN AUTO-DISABLED (ONLY 3 ORE LEFT)'
+                        : 'Upgrade either companion — watch the other button update by itself.'}
+                  </span>
+                  {upgradedPet && (
+                    <button
+                      type="button"
+                      className={styles.simReset}
+                      onClick={() => setUpgradedPet(null)}>
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
+
               <ol className={styles.traceList}>
                 <li className={styles.traceGold}>
-                  <span className={styles.traceTag}>ACTION</span>
+                  <span className={styles.traceTag}>SHARED WALLET</span>
                   <p>
-                    Player upgrades <strong>Dusk Raven</strong> (<code>−6 ore</code> from{' '}
-                    <code>8 ore</code> wallet, leaving <code>2 ore</code>).
+                    Both companion rows read the same wallet. When ore drops, only affected rows
+                    recompute — no presenter wires manual refresh callbacks.
                   </p>
                 </li>
                 <li className={styles.traceServer}>
-                  <span className={styles.traceTag}>AUTO-UPDATE</span>
-                  <p>
-                    <strong>Astral Wisp</strong> (needs <code>5 ore</code>) flips from{' '}
-                    <em>Upgrade</em> → <em>Needs 5 ore</em> automatically.
-                  </p>
-                </li>
-                <li className={styles.traceGold}>
                   <span className={styles.traceTag}>SHARED STOCK</span>
                   <p>
                     Buying a Rune Shard with gold automatically updates the gem pack drawing from
-                    the same shelf — zero manual refresh code.
+                    the same shelf across tabs.
                   </p>
                 </li>
               </ol>
 
               <div className={styles.paneLinks}>
-                <Link to="/demos#companions">Try companion upgrades →</Link>
+                <Link to="/demos#companions">Try full companion demo →</Link>
                 <Link to="/demos#reactive-ui">Try multi-currency shop →</Link>
               </div>
             </div>
@@ -396,31 +655,38 @@ export default function ProblemExplorer(): ReactNode {
 
             <div className={styles.solvedPane}>
               <div className={styles.paneHeader}>
-                <span className={styles.badgeGood}>WHAT HAPPENS WITH CONJURE</span>
-                <span className={styles.paneSub}>ONE FEATURE MODEL · YOUR SERVERS</span>
+                <span className={styles.badgeGood}>COMPARE ARCHITECTURE</span>
+                <div className={styles.stackSwitch} role="group" aria-label="Compare stack">
+                  <button
+                    type="button"
+                    aria-pressed={stackView === 'conjure'}
+                    onClick={() => setStackView('conjure')}>
+                    With Conjure
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={stackView === 'traditional'}
+                    onClick={() => setStackView('traditional')}>
+                    Traditional
+                  </button>
+                </div>
               </div>
-              <ol className={styles.traceList}>
-                <li className={styles.traceGold}>
-                  <span className={styles.traceTag}>ONE MODEL</span>
-                  <p>
-                    Tables, rules, and UI views live together by feature module — clean to extend,
-                    clean to carry into your next project.
-                  </p>
-                </li>
-                <li className={styles.traceServer}>
-                  <span className={styles.traceTag}>YOUR INFRA</span>
-                  <p>
-                    Self-hosted .NET / Orleans backend + Postgres + object snapshots. Zero Conjure
-                    cloud required, no per-CCU bill.
-                  </p>
-                </li>
-                <li className={styles.traceGold}>
-                  <span className={styles.traceTag}>YOUR ENGINE</span>
-                  <p>
-                    Combat simulation, rendering, UI layout, sign-in, and payments stay in ordinary
-                    C#.
-                  </p>
-                </li>
+
+              <ol className={styles.traceList} aria-live="polite">
+                {STACK_ROWS.map((row, idx) => (
+                  <li
+                    key={row.area}
+                    className={
+                      stackView === 'traditional'
+                        ? styles.traceWire
+                        : idx % 2 === 0
+                          ? styles.traceGold
+                          : styles.traceServer
+                    }>
+                    <span className={styles.traceTag}>{row.area}</span>
+                    <p>{stackView === 'conjure' ? row.conjure : row.traditional}</p>
+                  </li>
+                ))}
               </ol>
 
               <div className={styles.paneLinks}>

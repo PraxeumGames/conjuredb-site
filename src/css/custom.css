@@ -548,7 +548,7 @@ table,
   font-weight: 600;
 }
 
-/* Crisp code blocks site-wide */
+/* Crisp code blocks & inline code site-wide */
 .theme-code-block {
   border: 1px solid var(--cdb-line);
   border-radius: var(--r-md) !important;
@@ -563,13 +563,45 @@ div[class*='codeBlockTitle'] {
   background: var(--cdb-surface) !important;
   color: var(--cdb-muted) !important;
 }
-code {
+:not(pre) > code {
   border: 1px solid var(--cdb-line);
   border-radius: var(--r-sm);
+  padding: 0.1em 0.34em;
+  background: var(--cdb-surface);
   font-family: var(--cdb-mono);
 }
 pre code {
   border: none;
+  font-family: var(--cdb-mono);
+}
+
+/* ---- Blog Post & Docs Reading Polish --------------------------------- */
+.blog-post-page article header h1 {
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(2rem, 3.8vw, 3.1rem);
+  line-height: 1.06;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+.blog-post-page article .markdown {
+  font-size: 1.02rem;
+  line-height: 1.72;
+}
+.blog-post-page article .markdown img {
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-md);
+}
+.markdown blockquote {
+  border-left: 3px solid var(--ifm-color-primary);
+  background: var(--cdb-surface);
+  padding: 0.85rem 1.15rem;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  color: var(--cdb-ink);
+}
+.breadcrumbs__link {
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  border-radius: var(--r-sm);
 }
 
 /* Crisp Docusaurus tabs */

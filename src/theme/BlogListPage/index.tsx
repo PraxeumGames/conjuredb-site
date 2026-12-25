@@ -69,10 +69,10 @@ export default function BlogListPage(props: Props): ReactNode {
           <div className={`container ${styles.inner}`}>
             <header className={styles.masthead}>
               <div>
-                <span className={styles.kicker}>Conjure / Articles</span>
-                <h1>Engineering notes.</h1>
+                <span className={styles.kicker}>Conjure // Case studies</span>
+                <h1>Economy failure modes &amp; engineering notes.</h1>
               </div>
-              <p>Read how Conjure models game economies, from clan treasury transfers to store refunds.</p>
+              <p>Deep dives into the bugs that break live game economies — from cross-partition dupes to store refunds.</p>
             </header>
             <div className={styles.list}>
               {items.map(({content}) => <ArticleCard key={content.metadata.permalink} post={content} />)}

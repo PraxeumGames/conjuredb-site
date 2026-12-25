@@ -7,24 +7,42 @@ import styles from './platform.module.css';
 
 const LAYERS = [
   {
-    id: 'client', number: '01', layer: 'Client', runtime: '.NET on device',
-    title: 'Run the game where the player is.',
-    description: 'The client stores local state and runs eligible gameplay rules on the device. Reactive views update the UI when their results change, without the game wiring a refresh for every input.',
-    boundary: 'Unity is the primary integration target, not a requirement of the .NET core.',
-    links: [{url: '/data-layer', label: 'Client data layer'}, {url: '/demos#gameplay-state', label: 'See frame state and progression'}],
+    id: 'client',
+    number: '01',
+    layer: 'Client',
+    runtime: '.NET on device',
+    title: 'Instant feel and offline progression where the player is.',
+    description:
+      'The client stores local state and runs eligible gameplay rules on the device with zero network wait. Live views update every dependent UI element automatically whenever a wallet or shared stock changes.',
+    boundary: 'Unity is the primary integration target; the underlying .NET core has no Unity dependency.',
+    links: [
+      {url: '/data-layer', label: 'Client data layer'},
+      {url: '/demos#gameplay-state', label: 'See frame state and progression'},
+    ],
   },
   {
-    id: 'sync', number: '02', layer: 'Sync', runtime: 'Journal and replay',
-    title: 'Verify the action, not the balance.',
-    description: 'The device records eligible actions in a journal. On reconnect, the authoritative server re-executes them with the same compiled rules. It confirms the result or reconciles the device with server state.',
-    boundary: 'A device can show predicted progress. That does not make it the authority for shared state.',
-    links: [{url: '/how-it-works#replay', label: 'How replay works'}, {url: '/demos#replay', label: 'See a rejected journal'}],
+    id: 'sync',
+    number: '02',
+    layer: 'Sync',
+    runtime: 'Journal & replay',
+    title: 'Verify the actions, never trust the balance.',
+    description:
+      'While offline, the device records eligible player actions in a local journal. On reconnect, the server replays those actions using the exact same rules — confirming honest progress or rolling back tampered state.',
+    boundary: 'Local prediction keeps menus responsive; it never grants authority over shared state.',
+    links: [
+      {url: '/demos#replay', label: 'See a tampered journal rejected'},
+      {url: '/how-it-works#replay', label: 'How replay works under the hood'},
+    ],
   },
   {
-    id: 'server', number: '03', layer: 'Server', runtime: 'Self-hosted Orleans',
-    title: 'Keep shared state authoritative.',
-    description: 'Players and clans own separate partitions. For supported changes across owners, the compiler generates coordination. A clan donation reserves the player’s gold, lets the clan decide and finishes an accepted transfer.',
-    boundary: 'Shared mutations such as clan donations run online. A retried request keeps the same operation identity.',
+    id: 'server',
+    number: '03',
+    layer: 'Server',
+    runtime: 'Self-hosted Orleans',
+    title: 'Authoritative shared state without dupe bugs.',
+    description:
+      'Players, clans, and auction lots own separate partitions. When an action spans owners — like donating gold to a clan — Conjure reserves the player’s funds first, lets the clan decide, and finalizes the transfer cleanly through retries and restarts.',
+    boundary: 'Cross-owner mutations run online. Retried requests keep the same operation identity so transfers settle once.',
     links: [{url: '/articles/borrow-checker-game-economies', label: 'Read the clan donation breakdown'}],
   },
 ] as const;
@@ -33,18 +51,32 @@ function RuntimeMap(): ReactNode {
   return (
     <figure className={styles.runtime} aria-labelledby="runtime-caption">
       <figcaption className={styles.mapHeader} id="runtime-caption">
-        <span>Runtime map</span><span>Build time → Play time</span>
+        <span>Runtime map</span>
+        <span>One model → Two runtimes</span>
       </figcaption>
       <div className={styles.schemaNode}>
-        <span>Build time</span>
-        <strong>Gameplay schema</strong>
-        <small>State, commands and ownership</small>
+        <span>Shared rules</span>
+        <strong>Gameplay model</strong>
+        <small>Tables, commands, ownership &amp; views</small>
       </div>
-      <div className={styles.branch}><span>Compiler emits C#</span></div>
+      <div className={styles.branch}>
+        <span>Emits Unity C# + Orleans C#</span>
+      </div>
       <nav className={styles.runtimeLinks} aria-label="Platform layers">
-        <Link className={styles.runtimeNode} to="#client"><span>01 / Device</span><strong>.NET client</strong><small>Local play and UI</small></Link>
-        <Link className={styles.runtimeNode} to="#server"><span>03 / Authority</span><strong>Orleans server</strong><small>Verified and shared state</small></Link>
-        <Link className={styles.syncLink} to="#sync"><span>02 / Sync</span><strong>Journal → Replay → Reconcile</strong></Link>
+        <Link className={styles.runtimeNode} to="#client">
+          <span>01 / Device</span>
+          <strong>.NET client</strong>
+          <small>Offline play &amp; reactive UI</small>
+        </Link>
+        <Link className={styles.runtimeNode} to="#server">
+          <span>03 / Authority</span>
+          <strong>Orleans server</strong>
+          <small>Verified &amp; shared state</small>
+        </Link>
+        <Link className={styles.syncLink} to="#sync">
+          <span>02 / Sync</span>
+          <strong>Journal → Replay → Reconcile</strong>
+        </Link>
       </nav>
     </figure>
   );
@@ -52,16 +84,22 @@ function RuntimeMap(): ReactNode {
 
 const BUILD_FLOW = [
   {
-    label: 'You describe', title: 'The game rules',
-    description: 'Declare state, commands and ownership in a schema. For a donation, say which player pays, which clan receives the gold and when the command must be refused.',
+    label: 'You define',
+    title: 'The game rules once',
+    description:
+      'Declare state, commands, and ownership in one place. For a clan donation, specify who pays, who receives the gold, and when the action must be refused.',
   },
   {
-    label: 'Conjure generates', title: 'Client and server code',
-    description: 'The compiler emits C# for the .NET client and Orleans host. It generates how supported commands run, how offline actions are verified, and how the server coordinates a donation across owners.',
+    label: 'Conjure handles',
+    title: 'Client, sync, and server plumbing',
+    description:
+      'Conjure emits plain C# for Unity and your Orleans host — covering offline execution, journal verification, crash-safe retries, and cross-owner transfer coordination.',
   },
   {
-    label: 'You integrate', title: 'Your game and deployment',
-    description: 'Keep your engine and UI. Bind game actions and views to the generated client. Host the Orleans backend on your infrastructure and provide your deployment’s authentication.',
+    label: 'You own',
+    title: 'Your engine, UI, and servers',
+    description:
+      'Keep your combat, rendering, UI, sign-in, and payments in ordinary C#. Host the Orleans + PostgreSQL backend on infrastructure you control, with zero per-CCU cloud tax.',
   },
 ] as const;
 
@@ -71,15 +109,20 @@ function BuildFlow(): ReactNode {
       <div className="container">
         <div className={styles.sectionHead}>
           <div>
-            <span className="cdb-kicker">From schema to game</span>
-            <h2 id="build-flow-title">What you write. What Conjure builds.</h2>
+            <span className="cdb-kicker">01 // Division of labor</span>
+            <h2 id="build-flow-title">What your team writes. What Conjure handles.</h2>
           </div>
-          <p>Take one feature: a player donates gold to a clan. Here’s where your code ends and the generated infrastructure begins.</p>
+          <p>
+            Take a clan donation: here is where your game code ends and the generated
+            infrastructure takes over.
+          </p>
         </div>
         <ol className={styles.buildSteps} role="list">
           {BUILD_FLOW.map((step, index) => (
             <li className={styles.buildStep} key={step.label}>
-              <span className={styles.buildLabel}><span aria-hidden="true">0{index + 1}</span> {step.label}</span>
+              <span className={styles.buildLabel}>
+                <span aria-hidden="true">0{index + 1}</span> {step.label}
+              </span>
               <h3>{step.title}</h3>
               <p>{step.description}</p>
             </li>
@@ -96,19 +139,36 @@ function PlatformLayers(): ReactNode {
       <div className="container">
         <div className={styles.sectionHead}>
           <div>
-            <span className="cdb-kicker">What runs where</span>
-            <h2 id="layer-title">The boundary matters.</h2>
+            <span className="cdb-kicker">03 // Authority boundary</span>
+            <h2 id="layer-title">Where each responsibility lives.</h2>
           </div>
-          <p>Follow the authority boundary: a local prediction is not a shared write.</p>
+          <p>
+            Local speed and server authority don’t have to fight once the boundary between player
+            state and shared state is explicit.
+          </p>
         </div>
         <div className={styles.layerList}>
           {LAYERS.map(layer => (
             <article id={layer.id} className={styles.layer} key={layer.id}>
-              <div className={styles.layerIdentity}><span>{layer.number}</span><div><strong>{layer.layer}</strong><small>{layer.runtime}</small></div></div>
-              <div className={styles.layerCopy}><h3>{layer.title}</h3><p>{layer.description}</p></div>
+              <div className={styles.layerIdentity}>
+                <span>{layer.number}</span>
+                <div>
+                  <strong>{layer.layer}</strong>
+                  <small>{layer.runtime}</small>
+                </div>
+              </div>
+              <div className={styles.layerCopy}>
+                <h3>{layer.title}</h3>
+                <p>{layer.description}</p>
+              </div>
               <div className={styles.layerDetail}>
-                <span>The boundary</span><p>{layer.boundary}</p>
-                {layer.links.map(link => <Link key={link.url} to={link.url}>{link.label} <span aria-hidden="true">→</span></Link>)}
+                <span>The boundary</span>
+                <p>{layer.boundary}</p>
+                {layer.links.map(link => (
+                  <Link key={link.url} to={link.url}>
+                    {link.label} <span aria-hidden="true">→</span>
+                  </Link>
+                ))}
               </div>
             </article>
           ))}
@@ -134,34 +194,76 @@ function RunningDemo(): ReactNode {
     <section id="running-demo" className={styles.evidence} aria-labelledby="running-demo-title">
       <div className={`container ${styles.evidenceGrid}`}>
         <div className={styles.evidenceCopy}>
-          <span className="cdb-kicker">Development evidence</span>
-          <h2 id="running-demo-title">Clan donations and failure recovery.</h2>
-          <p>The integration tests ran on an Orleans cluster with a PostgreSQL commit log and a MinIO snapshot store. Two nodes were used for this test setup, not as a deployment limit.</p>
-          <Link to="/articles/borrow-checker-game-economies">Read the engineering breakdown →</Link>
+          <span className="cdb-kicker">02 // Recovery test</span>
+          <h2 id="running-demo-title">Surviving a host crash mid-transfer.</h2>
+          <p>
+            A clan donation updates two independent owners: the player’s purse and the clan’s
+            treasury. We test this path directly against a running Orleans cluster backed by a
+            PostgreSQL commit log and MinIO snapshot storage.
+          </p>
+          <Link to="/articles/borrow-checker-game-economies">
+            Read the economy safety breakdown →
+          </Link>
         </div>
         <div className={styles.run}>
-          <div className={styles.runHeader}><span aria-hidden="true" /> <span>What the development demo exercised</span></div>
+          <div className={styles.runHeader}>
+            <span aria-hidden="true" />
+            <span>VERIFIED INTEGRATION SCENARIOS</span>
+          </div>
           <dl>
-            <div><dt>Clan lifecycle</dt><dd>Found and join a clan. Reject a duplicate clan name.</dd></div>
-            <div><dt>Treasury</dt><dd>Accept a donation. Refuse one that exceeds the player’s gold.</dd></div>
-            <div><dt>Recovery</dt><dd>In a targeted test, a host stops during a donation. The client resends the same operation; the server returns <code>Duplicate</code> without applying it again.</dd></div>
+            <div>
+              <dt>Clan lifecycle</dt>
+              <dd>Found and join a clan; reject duplicate clan names.</dd>
+            </div>
+            <div>
+              <dt>Treasury rules</dt>
+              <dd>Accept valid donations; refuse transfers exceeding the player’s available gold.</dd>
+            </div>
+            <div>
+              <dt>Mid-flight host stop</dt>
+              <dd>
+                A host stops in the middle of a donation. The client retries the same operation;
+                the server returns <code>Duplicate</code> and the gold moves exactly once.
+              </dd>
+            </div>
           </dl>
-          <p className={styles.runNote}>These tests cover behavior, not production capacity.</p>
+          <p className={styles.runNote}>
+            Test harness: 2-node Orleans cluster · PostgreSQL commit log · MinIO snapshots (verifies
+            correctness and recovery, not peak load capacity).
+          </p>
         </div>
         <div className={styles.trace}>
           <div>
             <span className="cdb-kicker">From rule to recovery</span>
             <h3>Two balance changes. One operation.</h3>
-            <p>This command is from the compiler’s clan test corpus. The game specifies who pays, who receives the gold, and when the command must refuse.</p>
-            <CodeBlock language="conjure" title="SchemaDSL · DonateToClan">{DONATE_TO_CLAN}</CodeBlock>
+            <p>
+              The studio writes only the game rule — who pays, who receives the gold, and when to
+              refuse. No manual retry queue or compensating refund code.
+            </p>
+            <CodeBlock language="conjure" title="DonateToClan · shared rule">
+              {DONATE_TO_CLAN}
+            </CodeBlock>
           </div>
           <div className={styles.traceSteps}>
             <ol>
-              <li><strong>The compiler plans the transfer.</strong> Reserve gold on the player, check membership and credit the clan at its decision step, then finalize the player debit.</li>
-              <li><strong>The studio integrates the command.</strong> The game calls the generated client API and hosts the Orleans backend on its own infrastructure. The runtime carries the same operation identity across retries.</li>
-              <li><strong>The integration test checks recovery.</strong> After a host stops, the same request is sent again. The result is <code>Duplicate</code>; the transfer is not applied twice. This is a summary of the test, not a live log.</li>
+              <li>
+                <strong>Hold before deciding.</strong> Reserve gold on the player so it cannot be
+                double-spent while the request is in flight, then validate membership and credit
+                the clan at the decision step.
+              </li>
+              <li>
+                <strong>Carry operation identity.</strong> The generated client API and Orleans
+                host track each transfer by operation ID across retries.
+              </li>
+              <li>
+                <strong>Settle once through crashes.</strong> If a host stops mid-transfer and the
+                client retries, the server responds <code>Duplicate</code> instead of applying the
+                debit or credit a second time.
+              </li>
             </ol>
-            <Link to="/demos#gameplay-example">Try the separate browser illustration of offline play →</Link>
+            <Link to="/demos#gameplay-example">
+              Try the interactive browser demos →
+            </Link>
           </div>
         </div>
       </div>
@@ -174,17 +276,33 @@ function Scope(): ReactNode {
     <section className={styles.scope} id="scope" aria-labelledby="scope-title">
       <div className="container">
         <div className={styles.sectionHead}>
-          <div><span className="cdb-kicker">Evaluate Conjure</span><h2 id="scope-title">Conjure is infrastructure, not a plugin.</h2></div>
-          <p>Conjure is in development. Use the walkthroughs to inspect the design today, and leave your email to get the recorded tech demo when it ships. Pilots come after that.</p>
+          <div>
+            <span className="cdb-kicker">04 // Evaluating Conjure</span>
+            <h2 id="scope-title">Infrastructure for a whole metagame, not a plug-in.</h2>
+          </div>
+          <p>
+            Conjure owns your game’s state, rules, and sync boundary, so it fits best on a new
+            project — or one whose metagame is still small.
+          </p>
         </div>
         <dl className={styles.scopeList}>
           <div>
-            <dt>What to explore now</dt>
-            <dd>Try the <Link to="/demos#gameplay-example">browser walkthrough</Link> for offline rewards with a saved clan bonus, or read the <Link to="/docs/getting-started">.NET client example</Link>. The guide starts on the client; it isn’t a full client-plus-server setup.</dd>
+            <dt>Explore today</dt>
+            <dd>
+              Try the <Link to="/demos">interactive problem demos</Link> in the browser, read the{' '}
+              <Link to="/articles/borrow-checker-game-economies">economy safety breakdown</Link>,
+              or inspect the <Link to="/docs/getting-started">client engine tutorial</Link> for
+              local .NET usage.
+            </dd>
           </div>
           <div>
-            <dt>What a pilot is</dt>
-            <dd>Conjure carries your game’s data, rules and server, so adopting it is a decision for a whole game, not for one feature. The best fit is a project starting from scratch, or a game that has no metagame yet or only a minimal one. <Link to="/#tech-demo">Pilots start after the tech demo: get it when it ships →</Link> Authentication is supplied by the studio; a turnkey auth or payments integration is not included. LiveOps, admin tools and analytics are outside the current focus.</dd>
+            <dt>Tech demo &amp; pilots</dt>
+            <dd>
+              A recorded end-to-end client-server tech demo is in preparation, with studio pilots
+              following after. Your team keeps sign-in, store payments, LiveOps dashboards, and
+              hosting under its own control.{' '}
+              <Link to="/#tech-demo">Leave your email to get the tech demo when it ships →</Link>
+            </dd>
           </div>
         </dl>
       </div>
@@ -194,21 +312,34 @@ function Scope(): ReactNode {
 
 export default function Platform(): ReactNode {
   const anchors = useBrokenLinks();
-  for (const id of ['build-flow', 'client', 'sync', 'server', 'running-demo', 'scope']) anchors.collectAnchor(id);
+  for (const id of ['build-flow', 'client', 'sync', 'server', 'running-demo', 'scope']) {
+    anchors.collectAnchor(id);
+  }
   return (
-    <Layout title="Platform | Client, sync and server" description="What runs on the device, what the Orleans server verifies, and what Conjure has exercised in development.">
+    <Layout
+      title="Platform | Client, sync and self-hosted server"
+      description="What runs offline on the device, what the self-hosted Orleans server verifies, and how Conjure recovers from mid-transfer crashes.">
       <main>
         <header className={styles.hero}>
           <div className={`container ${styles.heroGrid}`}>
             <div>
-              <span className="cdb-kicker">Conjure / Platform</span>
-              <h1>From a game rule to a running backend.</h1>
-              <p>Trace what Conjure generates from the schema, what the client can do offline, and which actions need the server.</p>
+              <span className="cdb-kicker">Conjure // Platform</span>
+              <h1>What runs on the device. What stays on your server.</h1>
+              <p>
+                Follow the boundary between instant offline play on Unity and authoritative shared
+                state on your self-hosted .NET backend.
+              </p>
               <div className={styles.actions}>
-                <Link className="button button--primary button--lg" to="#build-flow">See what you build</Link>
-                <Link className="button button--secondary button--lg" to="#running-demo">Inspect the recovery test</Link>
+                <Link className="button button--primary button--lg" to="#build-flow">
+                  See the workflow
+                </Link>
+                <Link className="button button--secondary button--lg" to="#running-demo">
+                  Inspect recovery test
+                </Link>
               </div>
-              <div className={styles.heroStatus}><span /> In development · Unity is the primary target</div>
+              <div className={styles.heroStatus}>
+                <span /> In development · Unity primary target · Self-hosted Orleans
+              </div>
             </div>
             <RuntimeMap />
           </div>

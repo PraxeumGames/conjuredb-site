@@ -199,6 +199,246 @@
   object-fit: contain;
 }
 
+/* ---- Live Blueprint micro-simulator box ------------------------------ */
+.simBox {
+  margin-bottom: 1rem;
+  border: 1px solid var(--cdb-line-strong);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  overflow: hidden;
+}
+
+.simMeters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cdb-line);
+  border-bottom: 1px solid var(--cdb-line);
+}
+
+.simMeters > div {
+  padding: 0.72rem 0.85rem;
+  background: var(--ifm-background-color);
+}
+
+.simMeters span {
+  display: block;
+  font-family: var(--cdb-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.09em;
+  color: var(--cdb-dim);
+  text-transform: uppercase;
+}
+
+.simMeters strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ifm-color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.simMeters strong.numBad {
+  color: var(--cdb-wire);
+}
+
+.simMeters small {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  color: var(--cdb-muted);
+}
+
+.simControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.62rem 0.85rem;
+  background: var(--cdb-surface-2);
+}
+
+.simPrimary,
+.simDanger,
+.simReset,
+.simDisabled {
+  border-radius: var(--r-sm);
+  font-family: var(--cdb-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.simPrimary {
+  border: 1px solid var(--ifm-color-primary);
+  background: var(--ifm-color-primary);
+  color: var(--cdb-on-accent);
+}
+
+.simPrimary:hover {
+  background: var(--ifm-color-primary-light);
+  border-color: var(--ifm-color-primary-light);
+}
+
+.simDanger {
+  border: 1px solid color-mix(in srgb, var(--cdb-wire) 55%, transparent);
+  background: var(--cdb-wire-soft);
+  color: var(--cdb-wire);
+}
+
+.simDanger:hover {
+  border-color: var(--cdb-wire);
+}
+
+.simReset {
+  border: 1px solid var(--cdb-line-strong);
+  background: transparent;
+  color: var(--cdb-muted);
+}
+
+.simReset:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--cdb-ink);
+}
+
+.simDisabled {
+  border: 1px solid var(--cdb-line);
+  background: var(--cdb-surface);
+  color: var(--cdb-dim);
+  cursor: default;
+}
+
+.simVerdictGood,
+.simVerdictBad,
+.simHint {
+  font-family: var(--cdb-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+}
+
+.simVerdictGood {
+  color: var(--cdb-server);
+}
+
+.simVerdictBad {
+  color: var(--cdb-wire);
+}
+
+.simHint {
+  font-weight: 400;
+  color: var(--cdb-muted);
+}
+
+/* Tab 03 shared-wallet companion micro-sim */
+.walletStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  padding: 0.58rem 0.85rem;
+  border-bottom: 1px solid var(--cdb-line);
+  background: var(--cdb-surface-2);
+}
+
+.walletVal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  color: var(--cdb-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.walletVal strong {
+  color: var(--ifm-color-primary);
+}
+
+.walletMeta {
+  font-family: var(--cdb-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.07em;
+  color: var(--cdb-server);
+}
+
+.petRows {
+  display: grid;
+  gap: 1px;
+  background: var(--cdb-line);
+  border-bottom: 1px solid var(--cdb-line);
+}
+
+.petRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.58rem 0.85rem;
+  background: var(--ifm-background-color);
+}
+
+.petRow img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--cdb-surface);
+  padding: 2px;
+}
+
+.petMeta strong {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--cdb-ink);
+  line-height: 1.25;
+}
+
+.petMeta small {
+  font-family: var(--cdb-mono);
+  font-size: 0.68rem;
+  color: var(--cdb-muted);
+}
+
+/* Tab 04 stack comparison toggle */
+.stackSwitch {
+  display: inline-flex;
+  border: 1px solid var(--cdb-line-strong);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--ifm-background-color);
+}
+
+.stackSwitch button {
+  border: 0;
+  padding: 0.25rem 0.6rem;
+  background: transparent;
+  color: var(--cdb-muted);
+  font-family: var(--cdb-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.stackSwitch button[aria-pressed='true'] {
+  background: var(--ifm-color-primary);
+  color: var(--cdb-on-accent);
+}
+
 /* Left pane: What breaks today */
 .failureList {
   margin: 0;
@@ -250,7 +490,7 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.85rem;
+  gap: 0.7rem;
   flex: 1 1 auto;
 }
 
@@ -259,11 +499,17 @@
   grid-template-columns: 7.4rem minmax(0, 1fr);
   gap: 0.35rem 0.85rem;
   align-items: baseline;
-  padding: 0.72rem 0.85rem;
+  padding: 0.68rem 0.85rem;
   border: 1px solid var(--cdb-line);
   border-left-width: 2px;
   border-radius: var(--r-sm);
   background: var(--ifm-background-color);
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.traceActive {
+  background: var(--cdb-surface-2) !important;
+  border-color: var(--cdb-line-strong) !important;
 }
 
 .traceGold {
@@ -294,7 +540,7 @@
   margin: 0;
   color: var(--cdb-muted);
   font-size: var(--fs-sm);
-  line-height: 1.54;
+  line-height: 1.52;
 }
 
 .traceList strong {
@@ -303,14 +549,14 @@
 
 /* Optional subtle rule peek */
 .peekDetails {
-  margin-top: 1rem;
+  margin-top: 0.9rem;
   border: 1px solid var(--cdb-line);
   border-radius: var(--r-sm);
   background: var(--ifm-background-color);
 }
 
 .peekDetails summary {
-  padding: 0.55rem 0.85rem;
+  padding: 0.52rem 0.85rem;
   cursor: pointer;
   font-family: var(--cdb-mono);
   font-size: var(--fs-xs);
@@ -350,8 +596,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem 1.35rem;
-  margin-top: 1.25rem;
-  padding-top: 0.95rem;
+  margin-top: 1.15rem;
+  padding-top: 0.9rem;
   border-top: 1px solid var(--cdb-line);
 }
 
@@ -379,7 +625,8 @@
 }
 
 @media (max-width: 640px) {
-  .tabRail {
+  .tabRail,
+  .simMeters {
     grid-template-columns: minmax(0, 1fr);
   }
 
