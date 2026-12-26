@@ -90,10 +90,10 @@ const maxTextW = W - 2 * X;
 
 // ---- Main site Open Graph card ------------------------------------------
 const [brandWord] = textPath(grotesk, 'Conjure', X + 54, 152, 40, -0.025);
-const [specTag] = textPath(geist, 'UNITY CLIENT + SELF-HOSTED .NET SERVER', X + 235, 148, 20, 0.08);
-const [mainLine1, mainW1] = textPath(grotesk, 'Build the metagame once.', X, 294, 72, -0.03);
+const [specTag] = textPath(geist, 'AOT GAME-STATE ENGINE · .NET / UNITY', X + 235, 148, 20, 0.08);
+const [mainLine1, mainW1] = textPath(grotesk, 'Build game state once.', X, 294, 74, -0.03);
 const [mainLine2, mainW2] = textPath(grotesk, 'Without sync drift or economy bugs.', X, 378, 56, -0.025);
-const [mainFoot] = textPath(geist, 'Shops, passes, clans & offline progression · conjuredb.com', X, 536, 26);
+const [mainFoot] = textPath(geist, 'IL2CPP-ready Unity client + self-hosted .NET server · conjuredb.com', X, 536, 25);
 
 if (mainW1 > maxTextW || mainW2 > maxTextW) {
   throw new Error(`Main card headline too wide: line1=${mainW1}, line2=${mainW2}, max=${maxTextW}`);

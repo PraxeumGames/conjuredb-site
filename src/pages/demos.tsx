@@ -37,7 +37,7 @@ const EXTENDED_STAGE_DEMOS = [
       'Watch the fighter collide with an orb. A transient HitEvent appears for one frame, then a rule updates persistent XP after the frame commits.',
     links: [
       {url: '/docs/advanced/ephemeral-tables', text: 'Explore frame state →'},
-      {url: '/data-layer', text: 'Client data layer benchmarks →'},
+      {url: '/data-layer', text: 'Client runtime benchmarks →'},
     ],
     surface: true,
     visual: <MetaCore />,
@@ -247,7 +247,7 @@ export default function Demos(): ReactNode {
               <div className={styles.ctaBox}>
                 <div>
                   <span className="cdb-kicker">Next step</span>
-                  <h2>See it running end-to-end on Unity + .NET</h2>
+                  <h2>See the AOT engine running end-to-end on Unity + .NET</h2>
                   <p>
                     We’re recording a full walkthrough of a Unity client connected to a self-hosted
                     Orleans server from one rule set. Leave your email to get the link when it

@@ -13,19 +13,20 @@ import {
 } from '@site/src/data/interpreter-benchmarks';
 import styles from './marketing.module.css';
 
-// The data layer page: what ConjureDB (the data engine inside Conjure) is, why
-// it exists, and the scope of the client-side benchmarks.
+// The client runtime page: what ConjureDB (the local client runtime inside the
+// Conjure AOT Game-State Engine) is, why it is fast, and its client-side benchmarks.
 
 function Header(): ReactNode {
   return (
     <header className={`${styles.pageHead} ${styles.engineeringHead}`}>
       <div className="container">
-        <span className="cdb-kicker">Engineering · Client data layer</span>
-        <h1 className={styles.pageTitle}>ConjureDB: the local engine inside Conjure.</h1>
+        <span className="cdb-kicker">Engineering · Client runtime</span>
+        <h1 className={styles.pageTitle}>The AOT client runtime inside Conjure.</h1>
         <p className={styles.pageLead}>
-          Conjure is the full client-plus-server platform; <strong>ConjureDB</strong> is the
-          high-speed in-memory data layer running inside the client. It handles local persistence,
-          reactive UI views, and zero-allocation queries — while shared online state stays on the{' '}
+          Conjure is an <strong>AOT Game-State Engine for .NET and Unity</strong>. Its local client
+          runtime (distributed as <code>ConjureDB</code>) keeps player and frame state in memory,
+          runs ahead-of-time C# queries with zero reflection, and maintains live UI views — while
+          shared online state stays on your{' '}
           <Link to="/platform#server">authoritative Orleans server</Link>.
         </p>
         <div className={styles.ctaRow} style={{marginTop: '1.6rem'}}>
@@ -445,7 +446,7 @@ const NOT_FOR: Item[] = [
   },
   {
     title: 'Trivially small or throwaway state',
-    body: 'An options menu with three booleans or a quick game-jam prototype does not need a compiled data layer; plain C# collections are simpler.',
+    body: 'An options menu with three booleans or a quick game-jam prototype does not need a full game-state engine; plain C# collections are simpler.',
   },
   {
     title: 'A multi-writer server database',
@@ -506,8 +507,8 @@ export default function DataLayer(): ReactNode {
   useBrokenLinks().collectAnchor('benchmarks');
   return (
     <Layout
-      title="Data layer | ConjureDB client engine"
-      description="ConjureDB is the high-speed local engine inside Conjure: AOT C#, indexed lookups, reactive views, and benchmarks against LINQ, SQLite, and Unity DOTS.">
+      title="Client runtime | AOT Game-State Engine"
+      description="Inside Conjure's AOT client runtime for .NET and Unity: zero-reflection IL2CPP C#, indexed lookups, live UI views, and benchmarks against LINQ, SQLite, and Unity DOTS.">
       <Header />
       <main>
         <Stats />

@@ -1,11 +1,11 @@
 # Getting Started
 
-This tutorial walks through **ConjureDB** — the local .NET data engine inside **Conjure** — so
-you can define tables, queries, and mutations and see how the client runtime behaves without
-needing Unity.
+This tutorial walks through the **local .NET client runtime** (package `ConjureDB`) inside
+**Conjure** — an **AOT Game-State Engine for .NET and Unity** — so you can define tables,
+queries, and mutations locally without needing Unity.
 
 :::info[Scope of this guide]
-This page covers the local .NET client engine only (no public NuGet release yet). For
+This page covers the local AOT client runtime only (no public NuGet release yet). For
 client-server sync, Orleans authority, and crash recovery, see the [Platform overview](/platform),
 try the [interactive browser demos](/demos), or [get the recorded tech demo](/#tech-demo).
 :::

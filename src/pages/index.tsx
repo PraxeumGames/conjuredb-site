@@ -45,8 +45,8 @@ function SectionHeader({
 
 const HERO_SPECS = [
   {
-    label: 'UNITY CLIENT',
-    text: 'Plain IL2CPP / AOT-safe C# (zero reflection) · offline journal · reactive UI.',
+    label: '.NET / UNITY CLIENT',
+    text: 'AOT / IL2CPP-ready C# (zero reflection, no JIT) · offline journal · reactive UI.',
     tone: 'gold' as const,
   },
   {
@@ -56,7 +56,7 @@ const HERO_SPECS = [
   },
   {
     label: 'REAL-GAME SCOPE',
-    text: '179 tables & 319 commands built in Ashen Paths (client runs offline today).',
+    text: '179 tables & 319 commands built in Ashen Paths (client engine live offline today).',
     tone: 'gold' as const,
   },
 ] as const;
@@ -71,21 +71,21 @@ function Hero(): ReactNode {
             <div className={styles.specStrip}>
               <span className={styles.specBrand}>CONJURE</span>
               <span className={styles.specSlash} aria-hidden="true">//</span>
-              <span className={styles.specClient}>UNITY CLIENT</span>
-              <span className={styles.specPlus} aria-hidden="true">+</span>
-              <span className={styles.specServer}>SELF-HOSTED .NET SERVER</span>
+              <span className={styles.specClient}>AOT GAME-STATE ENGINE</span>
+              <span className={styles.specPlus} aria-hidden="true">·</span>
+              <span className={styles.specServer}>.NET / UNITY</span>
             </div>
 
             <div className={styles.heroCopy}>
               <h1 className={styles.heroTitle}>
-                Build the metagame once.
+                Build game state once.
                 <span>Without sync drift or economy bugs.</span>
               </h1>
               <p className={styles.heroLead}>
-                Shops, passes, upgrades, clans, auctions. Today studios implement every rule twice
-                — on the Unity client for instant offline play, and again on the server to stop
-                cheats — then spend months chasing dupe bugs, retries, and stale UI. With Conjure
-                you define each rule once and get both sides ready to host yourself.
+                Conjure is an <strong>AOT Game-State Engine for .NET and Unity</strong>. Shops,
+                passes, upgrades, clans, auctions — instead of implementing every rule twice and
+                chasing dupe bugs, retries, and stale UI, define your game state once and run it on
+                an offline-first Unity client and a self-hosted .NET server.
               </p>
               <div className={styles.heroCtas}>
                 <Link className="button button--primary button--lg" to="#tech-demo">
@@ -130,9 +130,9 @@ function Hero(): ReactNode {
               </div>
             </div>
 
-            <div className={styles.outcomeDock} aria-label="Platform architecture at a glance">
+            <div className={styles.outcomeDock} aria-label="AOT Game-State Engine architecture at a glance">
               <div className={styles.outcomeHead}>
-                <span>RUNTIME ARCHITECTURE · AT A GLANCE</span>
+                <span>AOT GAME-STATE ENGINE · AT A GLANCE</span>
                 <span>ONE SET OF RULES</span>
               </div>
               <dl className={styles.outcomeList}>
@@ -256,7 +256,7 @@ const ALSO_HANDLED: {id: string; title: string; text: string; to?: string; linkL
     title: 'Fast AOT queries (IL2CPP-safe)',
     text: 'Zero-reflection inventory lookups, shop filters, and leaderboards stay inside mobile frame budgets and run identically on the server.',
     to: '/data-layer',
-    linkLabel: 'Data layer & benchmarks',
+    linkLabel: 'Client runtime & benchmarks',
   },
   {
     id: 'A.09',
@@ -444,7 +444,7 @@ function RealGameProof(): ReactNode {
             </dl>
 
             <div className={styles.dossierFoot}>
-              <span>Counted on 9 December 2026. Today Ashen Paths runs offline on the client data layer.</span>
+              <span>Counted on 9 December 2026. Today Ashen Paths runs offline on the client runtime.</span>
             </div>
           </div>
 
@@ -483,7 +483,7 @@ const STATUS_LEDGER = [
     marker: '[✓]',
     items: [
       'Game rules language & VS Code editor tooling',
-      'Client engine (offline progression, instant UI updates, encrypted local saves)',
+      'AOT client runtime (IL2CPP-safe, offline progression, instant UI updates, encrypted local saves)',
       'Ashen Paths full 179-table economy running offline today',
       'Self-hosted Orleans + Postgres + MinIO clan donation & mid-flight crash-recovery test',
     ],
@@ -566,8 +566,8 @@ function StatusFitLicensing(): ReactNode {
             <div className={styles.bestFitBar}>
               <span className={styles.bestFitTag}>BEST FIT //</span>
               <p>
-                A new Unity project (or minimal existing metagame) with progression, shops, passes,
-                or clans, built by a team that wants to self-host on .NET.
+                A new .NET or Unity project (or minimal existing metagame) with progression, shops,
+                passes, or clans, built by a team that wants to self-host on .NET.
               </p>
             </div>
           </div>
@@ -663,8 +663,8 @@ function StatusFitLicensing(): ReactNode {
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="Build the metagame once"
-      description="Shops, passes, upgrades, clans, auctions. Define each game rule once and get a Unity client with offline progression and a self-hosted .NET server without sync drift or dupe bugs.">
+      title="AOT Game-State Engine for .NET & Unity"
+      description="Conjure is an AOT Game-State Engine for .NET and Unity. Define game state and rules once for offline-first Unity clients and self-hosted .NET servers — without sync drift or dupe bugs.">
       <main className={styles.blueprintPage}>
         <Hero />
         <ProblemsSection />

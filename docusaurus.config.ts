@@ -6,7 +6,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'Conjure',
-  tagline: 'Game infrastructure for small and mid-size studios.',
+  tagline: 'AOT Game-State Engine for .NET & Unity.',
   favicon: 'img/favicon.svg',
 
   // .ico fallback for browsers that don't take an SVG favicon + Google Fonts
@@ -74,7 +74,7 @@ const config: Config = {
           path: 'articles',
           routeBasePath: 'articles',
           blogTitle: 'Engineering articles',
-          blogDescription: 'Engineering notes on game economies, client/server synchronization and game infrastructure.',
+          blogDescription: 'Engineering notes on game economies, client/server state synchronization, and the Conjure AOT Game-State Engine.',
           blogSidebarCount: 0,
         },
         theme: {
@@ -110,7 +110,7 @@ const config: Config = {
           items: [
             {to: '/how-it-works', label: 'Under the hood'},
             {to: '/architecture', label: 'Feature modules'},
-            {to: '/data-layer', label: 'Data layer'},
+            {to: '/data-layer', label: 'Client runtime'},
           ],
         },
         // Call to action on every page; 'a^' never matches, so it is never styled as the active link.
@@ -124,7 +124,7 @@ const config: Config = {
           // Brand column: mark, wordmark and one line.
           items: [
             {
-              html: '<div class="cdb-footer-brand"><span class="cdb-footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M2 6V2H6M18 2H22V6M2 18V22H6M18 22H22V18" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.35" stroke-linecap="square"/><polygon points="12,4.4 17.6,7.7 12,11 6.4,7.7" fill="var(--ifm-color-primary)"/><polygon points="5.8,9 11.2,12.2 11.2,19.1 5.8,15.9" fill="var(--ifm-color-primary-darker)"/><polygon points="18.2,9 12.8,12.2 12.8,19.1 18.2,15.9" fill="var(--cdb-server)"/></svg></span><span class="cdb-footer-word">Conjure</span><p>Unity client + self-hosted .NET metagame infrastructure. Define each rule once.</p></div>',
+              html: '<div class="cdb-footer-brand"><span class="cdb-footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M2 6V2H6M18 2H22V6M2 18V22H6M18 22H22V18" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.35" stroke-linecap="square"/><polygon points="12,4.4 17.6,7.7 12,11 6.4,7.7" fill="var(--ifm-color-primary)"/><polygon points="5.8,9 11.2,12.2 11.2,19.1 5.8,15.9" fill="var(--ifm-color-primary-darker)"/><polygon points="18.2,9 12.8,12.2 12.8,19.1 18.2,15.9" fill="var(--cdb-server)"/></svg></span><span class="cdb-footer-word">Conjure</span><p>AOT Game-State Engine for .NET &amp; Unity. Define each rule once — client, sync, and self-hosted server.</p></div>',
             },
           ],
         },
@@ -142,7 +142,7 @@ const config: Config = {
           items: [
             {label: 'Under the hood', to: '/how-it-works'},
             {label: 'Feature modules', to: '/architecture'},
-            {label: 'Data layer', to: '/data-layer'},
+            {label: 'Client runtime', to: '/data-layer'},
           ],
         },
         {

@@ -27,7 +27,7 @@ Compensation mail and cross-partition transfers use the same paired-transfer and
 
 Most game payment tutorials stop at receipt validation. Verify the Apple JWS token or Google Play purchase, run player.gems += 500, and ship. Refunds get a webhook that runs player.gems -= 500. But what happens if the player has already spent the gems, or the refund arrives before the grant?
 
-While designing the commerce layer for Conjure, our client-and-server platform for live-service games, we stress-tested those scenarios on paper. Across more than thirty design reviews, four failure modes kept coming up. Here’s where the simple subtraction breaks and how we designed around it.
+While designing the commerce layer for Conjure, our AOT Game-State Engine for .NET and Unity live-service games, we stress-tested those scenarios on paper. Across more than thirty design reviews, four failure modes kept coming up. Here’s where the simple subtraction breaks and how we designed around it.
 
 ## Why Getting Refunds Right Matters
 
@@ -57,7 +57,7 @@ When your database only knows about tables and integers, game code has to enforc
 
 In Conjure, we separated financial mechanics from game policy.
 
-The database runtime owns receipt deduplication, immutable purchase snapshots, residual valuation, refund caps, paid/free currency buckets, debt lots, and out-of-order reconciliation. Game code only declares what a purchase grants and what should happen to tracked items on a full refund.
+The game-state runtime owns receipt deduplication, immutable purchase snapshots, residual valuation, refund caps, paid/free currency buckets, debt lots, and out-of-order reconciliation. Game code only declares what a purchase grants and what should happen to tracked items on a full refund.
 
 ## 1. Non-Negative Balances, FIFO Debt Lots, and Overflow Escrow
 
@@ -148,7 +148,7 @@ Store reversals. If Apple later sends REFUND\_REVERSED, the unpaid debt lot is f
 
 Account deletion (GDPR). Debt and item locks never block erasure. When a player requests account deletion, Conjure deletes all item locks, writes off open debt cleanly in the ledger, deletes personal player data, and retains only a pseudonymized financial journal for accounting and audit.
 
-Refunds touch currency caps, crafting lineage, entitlements, accounting, and out-of-order distributed messages all at once. Putting those invariants into the database layer won’t eliminate refunds, and gem debt won’t turn refunded orders back into cash—but it closes the exploits, keeps your books clean, and reduces game-side refund code to a few lines of policy.
+Refunds touch currency caps, crafting lineage, entitlements, accounting, and out-of-order distributed messages all at once. Putting those invariants into the game-state engine won’t eliminate refunds, and gem debt won’t turn refunded orders back into cash—but it closes the exploits, keeps your books clean, and reduces game-side refund code to a few lines of policy.
 
 In Part 2, we’ll look at Chargebacks and Store Disputes—why Google’s August 2026 policy change makes dispute responses a direct cash lever, why telling Apple or Google delivered = 100% consumed backfires, and how to prove a sound lower bound of usage without logging every spend.
 

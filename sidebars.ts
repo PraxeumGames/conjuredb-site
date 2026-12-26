@@ -37,7 +37,7 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
-      label: 'Database Engine',
+      label: 'State Engine',
       items: [
         'engine/database-engine',
         'engine/configuration',

@@ -17,10 +17,11 @@ function Header(): ReactNode {
         <span className="cdb-kicker">Engineering · Under the hood</span>
         <h1 className={styles.pageTitle}>How Conjure works under the hood.</h1>
         <p className={styles.pageLead}>
-          This deep dive covers the build-time compiler pipeline: how a game schema becomes plain
-          AOT C#, how the cost-based optimizer picks query plans, and how incremental view
-          maintenance keeps UI views current. For the studio-level overview, see{' '}
-          <Link to="/platform">Platform</Link> or <Link to="/demos">Demos</Link>.
+          The ahead-of-time compiler is one tool inside the Conjure AOT Game-State Engine. This
+          deep dive covers how a game model becomes plain IL2CPP-safe C#, how the cost-based
+          optimizer picks query plans, and how incremental view maintenance keeps UI views current.
+          For the studio-level overview, see <Link to="/platform">Platform</Link> or{' '}
+          <Link to="/demos">Demos</Link>.
         </p>
       </div>
     </header>
@@ -234,8 +235,8 @@ export default function HowItWorks(): ReactNode {
   }, []);
   return (
     <Layout
-      title="Under the hood | How Conjure generates gameplay code"
-      description="The stages of the Conjure build pipeline, inspectable query plans, incremental view maintenance and deterministic commands.">
+      title="Under the hood | AOT Game-State Engine"
+      description="How the build tools inside Conjure's AOT Game-State Engine generate IL2CPP-safe C#, inspectable query plans, incremental view maintenance, and deterministic commands.">
       <Header />
       <main>
         <Chain />

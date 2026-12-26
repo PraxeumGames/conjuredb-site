@@ -16,7 +16,7 @@ const LAYERS = [
       'The client stores local state and runs eligible gameplay rules on the device with zero network wait. Live views update every dependent UI element automatically whenever a wallet or shared stock changes.',
     boundary: 'Unity (IL2CPP / AOT-safe, zero reflection) is the primary target; the underlying .NET core has no Unity dependency.',
     links: [
-      {url: '/data-layer', label: 'Client data layer'},
+      {url: '/data-layer', label: 'Client runtime & benchmarks'},
       {url: '/demos#gameplay-state', label: 'See frame state and progression'},
     ],
   },
@@ -280,7 +280,7 @@ function Scope(): ReactNode {
         <div className={styles.sectionHead}>
           <div>
             <span className="cdb-kicker">04 · Evaluating Conjure</span>
-            <h2 id="scope-title">Infrastructure for a whole metagame, not a plug-in.</h2>
+            <h2 id="scope-title">A game-state engine, not a backend plug-in.</h2>
           </div>
           <p>
             Conjure owns your game’s state, rules, and sync boundary, so it fits best on a new
@@ -332,17 +332,17 @@ export default function Platform(): ReactNode {
   }
   return (
     <Layout
-      title="Platform | Client, sync and self-hosted server"
-      description="What runs offline on the device, what the self-hosted Orleans server verifies, and how Conjure recovers from mid-transfer crashes.">
+      title="Platform | AOT Game-State Engine"
+      description="How Conjure's AOT Game-State Engine splits instant offline play on Unity / .NET from authoritative shared state on your self-hosted Orleans server.">
       <main>
         <header className={styles.hero}>
           <div className={`container ${styles.heroGrid}`}>
             <div>
-              <span className="cdb-kicker">Conjure · Platform</span>
+              <span className="cdb-kicker">Conjure · AOT Game-State Engine</span>
               <h1>What runs on the device. What stays on your server.</h1>
               <p>
-                Follow the boundary between instant offline play on Unity and authoritative shared
-                state on your self-hosted .NET backend.
+                Follow how one AOT Game-State Engine spans instant offline play in Unity / .NET and
+                authoritative shared state on your self-hosted Orleans backend.
               </p>
               <div className={styles.actions}>
                 <Link className="button button--primary button--lg" to="#build-flow">
@@ -353,7 +353,7 @@ export default function Platform(): ReactNode {
                 </Link>
               </div>
               <div className={styles.heroStatus}>
-                <span /> In development · Unity primary target · Self-hosted Orleans
+                <span /> In development · AOT / IL2CPP-ready for .NET &amp; Unity · Self-hosted Orleans
               </div>
             </div>
             <RuntimeMap />
