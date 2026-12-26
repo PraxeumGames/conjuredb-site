@@ -1,13 +1,12 @@
 // Companion upgrades: two companions read one wallet, so upgrading one changes
-// what the other can afford. Moved from the landing page; styles stay in the
-// landing page's CSS module.
+// what the other can afford.
 import {useState, type ReactNode} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import CodeBlock from '@theme/CodeBlock';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
-import styles from '@site/src/pages/index.module.css';
+import styles from './styles.module.css';
 
 const COMPANIONS = [
   {name: 'Dusk Raven', image: 'dusk-raven', cost: 6, level: 1, maxLevel: 2},
@@ -93,7 +92,7 @@ function UpgradeSource(): ReactNode {
         </TabItem>
         <TabItem value="upgrade" label="Upgrade">
           <p className={styles.sourceNote}>The command checks the price, spends the ore and raises the selected companion’s level.</p>
-          <CodeBlock language="conjure" title="UpgradePetIntent · local DSL command">{COMPANION_COMMAND}</CodeBlock>
+          <CodeBlock language="conjure" title="UpgradePetIntent · companion upgrade rule">{COMPANION_COMMAND}</CodeBlock>
         </TabItem>
         <TabItem value="unity" label="Unity">
           <p className={styles.sourceNote}>Unity subscribes to the roster. The template applies the unbonded style from the row’s <code>Bonded</code> flag. The upgrade button uses <code>CanBondUp</code>, so it also responds to an empty wallet or the level cap.</p>
@@ -123,45 +122,89 @@ export default function CompanionDemo(): ReactNode {
   });
   const imageBase = useBaseUrl('/img/');
   return (
-    <section id="companions" className={styles.companions} aria-labelledby="companion-title">
-      <div className={`container ${styles.demoGrid}`}>
-        <div className={styles.demoIntro}>
-          <span className="cdb-kicker">Ashen Paths · Interactive illustration</span>
-          <h2 id="companion-title">Two companions share the last of your ore.</h2>
-          <p>Upgrade the raven or the wisp. Its level rises and the ore is spent. The other upgrade now costs more than you have left.</p>
-          <h3>Why does the other button change?</h3>
-          <p>The raven and the wisp read the same wallet. The studio defines when an upgrade is affordable. As the balance changes, Conjure updates the affected rows automatically. That’s incremental view maintenance (IVM).</p>
+    <section id="companions" className={`cdb-section ${styles.companions}`} aria-labelledby="companion-title">
+      <div className="container">
+        <div className={styles.demoHead}>
+          <div>
+            <span className="cdb-kicker">04 · Companion upgrades · Ashen Paths</span>
+            <h2 id="companion-title">Two companions share the last of your ore.</h2>
+          </div>
+          <p>
+            Upgrade the raven or the wisp. Its level rises and the ore is spent. The other upgrade
+            now costs more than you have left — and updates itself automatically.
+          </p>
         </div>
+
         <div className={styles.demoPanel}>
           <Tabs className={styles.demoTabs} defaultValue="play" queryString="companions">
             <TabItem value="play" label="Try it">
-              <div className={styles.roster}>
-                <div className={styles.rosterHead}><strong>Companions</strong><span className={styles.wallet}>Wallet · <img src={imageBase + 'ashen-ore.webp'} width="24" height="24" alt="" /> {ore} ore</span></div>
-                <div className={styles.cards}>
-                  {rows.map((pet, i) => (
-                    <article key={pet.name} className={styles.pet} data-state={pet.state}>
-                      <div className={styles.portrait}><img src={imageBase + pet.image + '.webp'} alt="" width="410" height="410" /></div>
-                      <div className={styles.petInfo}>
-                        <h3>{pet.name}</h3>
-                        <p>{pet.level === null ? 'Not bonded' : `Level ${pet.level} / ${pet.maxLevel}`}</p>
-                        <button type="button" disabled={pet.state !== 'Ready'}
-                          aria-label={pet.state === 'Ready' ? `Upgrade ${pet.name} for ${pet.cost} ore` : undefined}
-                          onClick={() => setSelected(i)}>
-                          {pet.state === 'Unbonded' ? 'Locked' : pet.state === 'AtCap' ? 'Max level' : <>
-                            {pet.state === 'Ready' ? 'Upgrade' : 'Needs'}
-                            <img src={imageBase + 'ashen-ore.webp'} width="20" height="20" alt="" />
-                            {pet.cost} ore
-                          </>}
-                        </button>
-                      </div>
-                    </article>
-                  ))}
+              <div className={styles.playGrid}>
+                <div className={styles.roster}>
+                  <div className={styles.rosterHead}>
+                    <strong>Companions</strong>
+                    <span className={styles.wallet}>
+                      Wallet · <img src={imageBase + 'ashen-ore.webp'} width="24" height="24" alt="" /> {ore} ore
+                    </span>
+                  </div>
+                  <div className={styles.cards}>
+                    {rows.map((pet, i) => (
+                      <article key={pet.name} className={styles.pet} data-state={pet.state}>
+                        <div className={styles.portrait}>
+                          <img src={imageBase + pet.image + '.webp'} alt="" width="410" height="410" />
+                        </div>
+                        <div className={styles.petInfo}>
+                          <h3>{pet.name}</h3>
+                          <p>{pet.level === null ? 'Not bonded' : `Level ${pet.level} / ${pet.maxLevel}`}</p>
+                          <button
+                            type="button"
+                            disabled={pet.state !== 'Ready'}
+                            aria-label={
+                              pet.state === 'Ready'
+                                ? `Upgrade ${pet.name} for ${pet.cost} ore`
+                                : undefined
+                            }
+                            onClick={() => setSelected(i)}>
+                            {pet.state === 'Unbonded' ? (
+                              'Locked'
+                            ) : pet.state === 'AtCap' ? (
+                              'Max level'
+                            ) : (
+                              <>
+                                {pet.state === 'Ready' ? 'Upgrade' : 'Needs'}
+                                <img src={imageBase + 'ashen-ore.webp'} width="20" height="20" alt="" />
+                                {pet.cost} ore
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                  <div className={styles.result}>
+                    <span aria-live="polite">
+                      {upgraded
+                        ? `${upgraded.name} reached level 2. Only ${ore} ore remain.`
+                        : 'Enough ore for either upgrade.'}
+                    </span>
+                    <button type="button" disabled={!upgraded} onClick={() => setSelected(null)}>
+                      Reset
+                    </button>
+                  </div>
                 </div>
-                <div className={styles.result}><span aria-live="polite">{upgraded
-                  ? `${upgraded.name} reached level 2. Only ${ore} ore remain.`
-                  : 'Enough ore for either upgrade.'}</span>
-                  <button type="button" disabled={!upgraded} onClick={() => setSelected(null)}>Reset</button>
-                </div>
+
+                <aside className={styles.explainPane}>
+                  <span className={styles.explainTag}>WHY THE OTHER BUTTON CHANGES</span>
+                  <h3>One shared wallet, zero refresh callbacks</h3>
+                  <p>
+                    Both companion rows read the same wallet. When the balance drops, Conjure
+                    updates only the affected rows automatically — without manual refresh callbacks
+                    or event-bus wiring.
+                  </p>
+                  <p>
+                    Switch to the <strong>Code</strong> tab above to inspect the actual{' '}
+                    <em>Ashen Paths</em> rule, view, and Unity UI binding.
+                  </p>
+                </aside>
               </div>
             </TabItem>
             <TabItem value="code" label="Code">

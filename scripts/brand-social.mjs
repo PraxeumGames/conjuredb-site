@@ -1,9 +1,9 @@
 // Renders the brand raster assets from vector sources:
-//   static/img/social-card.png  — 1200×630 Open Graph card
+//   static/img/social-card.png            — 1200×630 Open Graph card
 //   static/img/article-borrow-checker.png — article Open Graph card
-//   static/img/favicon.ico      — 16/32/48 px, from static/img/favicon.svg
-// Text is converted to outlines with opentype.js (static @fontsource weights of
-// the site fonts), so rendering doesn't depend on fonts installed on the machine.
+//   static/img/favicon.ico                — 16/32/48 px, from static/img/favicon.svg
+// Text is converted to outlines with opentype.js (static @fontsource weights),
+// so rendering doesn't depend on system fonts installed on the machine.
 // Run: npm run brand:social
 import {readFileSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -18,7 +18,7 @@ const font = (pkg, file) => {
 const grotesk = font('@fontsource/space-grotesk', 'space-grotesk-latin-600-normal.woff');
 const geist = font('@fontsource/geist-sans', 'geist-sans-latin-400-normal.woff');
 
-/** Text as an SVG path, with tracking in em (e.g. -0.02). Returns [d, advance]. */
+/** Text as an SVG path, with tracking in em (e.g. -0.025). Returns [d, advance]. */
 function textPath(f, text, x, y, size, tracking = 0) {
   let cursor = x;
   const parts = [];
@@ -31,57 +31,106 @@ function textPath(f, text, x, y, size, tracking = 0) {
   return [parts.join(''), cursor - x];
 }
 
-const C = {bg: '#121419', ink: '#ece9e3', gold: '#ecc25c', line: '#262a31'};
+const C = {
+  bg: '#0a0b0d',
+  surface: '#101216',
+  ink: '#edf0f5',
+  muted: '#8c95a6',
+  gold: '#eab844',
+  goldDeep: '#c99626',
+  server: '#58a6e8',
+  line: '#222630',
+  tick: '#4f5a6e',
+};
+
 const W = 1200;
 const H = 630;
+const PAD = 56;
 const X = 104;
 
-const [word] = textPath(grotesk, 'Conjure', X + 92, 300, 112, -0.02);
-const [line1] = textPath(geist, 'Game infrastructure for small studios', X, 420, 50);
-const [mainWord] = textPath(grotesk, 'Conjure', X + 50, 157, 44, -0.02);
-const [mainLine1, mainLine1W] = textPath(grotesk, 'One set of game rules.', X, 300, 82, -0.02);
-const [mainLine2] = textPath(grotesk, 'Client and server.', X, 390, 82, -0.02);
-const [mainTag] = textPath(geist, 'Game infrastructure for small and mid-size studios', X, 578, 32);
-if (mainLine1W > W - 2 * X) throw new Error(`headline too wide: ${mainLine1W}`);
-const [articleKicker] = textPath(geist, 'CONJURE / ENGINEERING', X, 150, 26, 0.08);
-const [articleLine1] = textPath(grotesk, 'A Borrow Checker', X, 300, 82, -0.02);
-const [articleLine2] = textPath(grotesk, 'for Game Economies', X, 390, 82, -0.02);
+// Isometric Engine Blueprint brand mark scaled to `size` at (x, y).
+function brandMark(x, y, size) {
+  const s = size / 24;
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M2 6V2H6M18 2H22V6M2 18V22H6M18 22H22V18" stroke="${C.tick}" stroke-width="1.4" stroke-linecap="square" fill="none"/>
+    <polygon points="12,4.4 17.6,7.7 12,11 6.4,7.7" fill="${C.gold}"/>
+    <polygon points="5.8,9 11.2,12.2 11.2,19.1 5.8,15.9" fill="${C.goldDeep}"/>
+    <polygon points="18.2,9 12.8,12.2 12.8,19.1 18.2,15.9" fill="${C.server}"/>
+  </g>`;
+}
 
-const diamond = (cx, cy, s, fill) =>
-  `<rect x="${cx - s / 2}" y="${cy - s / 2}" width="${s}" height="${s}" rx="${s * 0.18}" transform="rotate(45 ${cx} ${cy})" fill="${fill}"/>`;
+function cornerTick(cx, cy) {
+  return `<path d="M${cx - 6} ${cy}H${cx + 6}M${cx} ${cy - 6}V${cy + 6}" stroke="${C.tick}" stroke-width="1.5"/>`;
+}
 
-const card = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+function baseFrame(bodySvg) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
-    <radialGradient id="g" cx="0.78" cy="0.1" r="0.75">
-      <stop offset="0" stop-color="${C.gold}" stop-opacity="0.16"/>
-      <stop offset="1" stop-color="${C.gold}" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse">
-      <path d="M46 0H0V46" fill="none" stroke="#ffffff" stroke-opacity="0.025"/>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.032"/>
     </pattern>
   </defs>
   <rect width="${W}" height="${H}" fill="${C.bg}"/>
   <rect width="${W}" height="${H}" fill="url(#grid)"/>
-  <rect width="${W}" height="${H}" fill="url(#g)"/>
-  ${diamond(X + 34, 262, 46, C.gold)}
-  <path d="${word}" fill="${C.ink}"/>
-  <path d="${line1}" fill="${C.ink}" fill-opacity="0.9"/>
-  <rect x="${X}" y="${H - 104}" width="${W - 2 * X}" height="1" fill="${C.line}"/>
+  <!-- Architectural Blueprint frame -->
+  <rect x="${PAD}" y="${PAD}" width="${W - 2 * PAD}" height="${H - 2 * PAD}" fill="${C.surface}" fill-opacity="0.72" stroke="${C.line}" stroke-width="1.5"/>
+  <rect x="${PAD}" y="${PAD}" width="320" height="3" fill="${C.gold}"/>
+  <rect x="${PAD + 320}" y="${PAD}" width="160" height="3" fill="${C.server}"/>
+  ${cornerTick(PAD, PAD)}
+  ${cornerTick(W - PAD, PAD)}
+  ${cornerTick(PAD, H - PAD)}
+  ${cornerTick(W - PAD, H - PAD)}
+  <!-- Bottom metadata hairline -->
+  <line x1="${X}" y1="${H - 134}" x2="${W - X}" y2="${H - 134}" stroke="${C.line}" stroke-width="1"/>
+  ${bodySvg}
 </svg>`;
+}
 
-const mainCard = card
-  .replace(`  ${diamond(X + 34, 262, 46, C.gold)}`, `  ${diamond(X + 17, 141, 30, C.gold)}`)
-  .replace(`<path d="${word}" fill="${C.ink}"/>`, `<path d="${mainWord}" fill="${C.ink}"/><path d="${mainLine1}" fill="${C.ink}"/>`)
-  .replace(`<path d="${line1}" fill="${C.ink}" fill-opacity="0.9"/>`, `<path d="${mainLine2}" fill="${C.gold}"/><path d="${mainTag}" fill="${C.ink}" fill-opacity="0.8"/>`);
-await sharp(Buffer.from(mainCard)).png({compressionLevel: 9}).toFile('static/img/social-card.png');
-const articleCard = card
-  .replace(`  ${diamond(X + 34, 262, 46, C.gold)}`, `  ${diamond(W - X, 141, 34, C.gold)}`)
-  .replace(`<path d="${word}" fill="${C.ink}"/>`, `<path d="${articleKicker}" fill="${C.gold}"/><path d="${articleLine1}" fill="${C.ink}"/>`)
-  .replace(`<path d="${line1}" fill="${C.ink}" fill-opacity="0.9"/>`, `<path d="${articleLine2}" fill="${C.gold}"/>`);
-await sharp(Buffer.from(articleCard)).png({compressionLevel: 9}).toFile('static/img/article-borrow-checker.png');
+const maxTextW = W - 2 * X;
 
+// ---- Main site Open Graph card ------------------------------------------
+const [brandWord] = textPath(grotesk, 'Conjure', X + 54, 152, 40, -0.025);
+const [specTag] = textPath(geist, 'UNITY CLIENT + SELF-HOSTED .NET SERVER', X + 235, 148, 20, 0.08);
+const [mainLine1, mainW1] = textPath(grotesk, 'Build the metagame once.', X, 294, 72, -0.03);
+const [mainLine2, mainW2] = textPath(grotesk, 'Without sync drift or economy bugs.', X, 378, 56, -0.025);
+const [mainFoot] = textPath(geist, 'Shops, passes, clans & offline progression · conjuredb.com', X, 536, 26);
 
-// favicon.ico with PNG-encoded entries (supported by every current browser).
+if (mainW1 > maxTextW || mainW2 > maxTextW) {
+  throw new Error(`Main card headline too wide: line1=${mainW1}, line2=${mainW2}, max=${maxTextW}`);
+}
+
+const mainSvg = baseFrame(`
+  ${brandMark(X, 114, 42)}
+  <path d="${brandWord}" fill="${C.ink}"/>
+  <path d="${specTag}" fill="${C.server}"/>
+  <path d="${mainLine1}" fill="${C.ink}"/>
+  <path d="${mainLine2}" fill="${C.gold}"/>
+  <path d="${mainFoot}" fill="${C.muted}"/>
+`);
+
+await sharp(Buffer.from(mainSvg)).png({compressionLevel: 9}).toFile('static/img/social-card.png');
+
+// ---- Article Open Graph card --------------------------------------------
+const [artKicker] = textPath(geist, 'CONJURE // CASE STUDY 01', X, 148, 22, 0.09);
+const [artLine1, artW1] = textPath(grotesk, 'A Borrow Checker', X, 296, 80, -0.03);
+const [artLine2, artW2] = textPath(grotesk, 'for Game Economies', X, 386, 80, -0.03);
+const [artFoot] = textPath(geist, 'Catching cross-partition dupe bugs before runtime · conjuredb.com', X, 536, 25);
+
+if (artW1 > maxTextW || artW2 > maxTextW) {
+  throw new Error(`Article card headline too wide: line1=${artW1}, line2=${artW2}, max=${maxTextW}`);
+}
+
+const articleSvg = baseFrame(`
+  ${brandMark(W - X - 44, 114, 44)}
+  <path d="${artKicker}" fill="${C.gold}"/>
+  <path d="${artLine1}" fill="${C.ink}"/>
+  <path d="${artLine2}" fill="${C.gold}"/>
+  <path d="${artFoot}" fill="${C.muted}"/>
+`);
+
+await sharp(Buffer.from(articleSvg)).png({compressionLevel: 9}).toFile('static/img/article-borrow-checker.png');
+
+// ---- favicon.ico with PNG-encoded entries from static/img/favicon.svg ---
 const svg = readFileSync('static/img/favicon.svg');
 const sizes = [16, 32, 48];
 const pngs = await Promise.all(sizes.map((s) => sharp(svg, {density: 384}).resize(s, s).png().toBuffer()));
@@ -101,4 +150,4 @@ sizes.forEach((s, i) => {
   offset += pngs[i].length;
 });
 writeFileSync('static/img/favicon.ico', Buffer.concat([header, ...pngs]));
-console.log('wrote Conjure and article social cards, and favicon.ico');
+console.log('wrote Engine Blueprint social cards and favicon.ico');

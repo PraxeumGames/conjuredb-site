@@ -1,0 +1,345 @@
+/* Companion upgrades interactive demo styles — extracted from index.module.css
+   so /demos stays completely decoupled from homepage layout refactoring. */
+
+.companions {
+  scroll-margin-top: 5rem;
+}
+
+.demoHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: 1rem 2.4rem;
+  align-items: end;
+  margin-bottom: 1.6rem;
+  text-align: left;
+}
+
+.demoHead h2 {
+  font-family: var(--ifm-heading-font-family);
+  margin: 0.45rem 0 0;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.demoHead p {
+  margin: 0;
+  color: var(--cdb-muted);
+  font-size: var(--fs-md);
+  line-height: 1.58;
+}
+
+.playGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.explainPane {
+  padding: 1.15rem 1.2rem;
+  border: 1px solid var(--cdb-line);
+  border-left: 2px solid var(--ifm-color-primary);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  text-align: left;
+}
+
+.explainTag {
+  display: block;
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ifm-color-primary);
+  margin-bottom: 0.45rem;
+}
+
+.explainPane h3 {
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+  color: var(--cdb-ink);
+}
+
+.explainPane p {
+  margin: 0 0 0.75rem;
+  font-size: var(--fs-sm);
+  line-height: 1.56;
+  color: var(--cdb-muted);
+}
+
+.explainPane p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .demoHead,
+  .playGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.demoPanel {
+  min-width: 0;
+  padding: 0.85rem 1rem 1rem;
+  border: 1px solid var(--cdb-line-strong);
+  border-radius: var(--r-md);
+  background: var(--cdb-surface);
+}
+
+.demoTabs,
+.sourceTabs {
+  gap: 0.25rem;
+  padding: 0;
+  border-bottom: 1px solid var(--cdb-line);
+}
+
+.demoTabs > [role='tab'],
+.sourceTabs > [role='tab'] {
+  padding: 0.55rem 0.85rem;
+  font-family: var(--cdb-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 0;
+}
+
+.demoTabs > [aria-selected='true'],
+.sourceTabs > [aria-selected='true'] {
+  color: var(--ifm-color-primary);
+}
+
+.sourcePanel {
+  min-width: 0;
+  padding: clamp(0.85rem, 2vw, 1.3rem);
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-md);
+  background: var(--cdb-surface);
+}
+
+.sourceHeader h3 {
+  margin: 0.35rem 0 0.45rem;
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  letter-spacing: -0.025em;
+}
+
+.sourceHeader p {
+  margin-bottom: 0.95rem;
+  font-size: var(--fs-sm);
+}
+
+.sourceTabs {
+  flex-wrap: wrap;
+}
+
+.sourceTabs > [role='tab'] {
+  padding-inline: 0.55rem;
+}
+
+.sourcePanel pre {
+  max-height: 23rem;
+  overflow: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.sourceNote {
+  margin: 0.75rem 0 0;
+  font-size: var(--fs-xs);
+}
+
+/* Ashen Paths in-game companion roster viewport */
+.roster {
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #17151bd9, #19131cea),
+    url('/img/companion-vista.webp') center 53% / cover;
+  border: 9px solid transparent;
+  border-image: url('/img/companion-panel.webp') 85 / 14px stretch;
+  border-radius: 0;
+  background-clip: padding-box;
+  color: #eee5d7;
+}
+
+.rosterHead,
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem;
+}
+
+.rosterHead strong,
+.pet h3 {
+  font-family: Georgia, serif;
+}
+
+.rosterHead strong {
+  font-size: 1.4rem;
+}
+
+.rosterHead span {
+  color: #e8c577;
+}
+
+.wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.wallet img {
+  object-fit: contain;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  padding: 0 1rem;
+}
+
+.pet {
+  overflow: hidden;
+  border: 7px solid transparent;
+  border-image: url('/img/companion-frame.webp') 56 / 13px stretch;
+  border-radius: 0;
+  background: radial-gradient(ellipse at 50% 28%, #443641, #201a23 72%) padding-box;
+  text-align: center;
+}
+
+.pet img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.35;
+  object-fit: contain;
+  box-sizing: border-box;
+  padding: clamp(0.4rem, 1vw, 0.85rem);
+  display: block;
+  background: #29282b;
+}
+
+.pet .portrait {
+  padding: 0;
+}
+
+.pet .portrait img {
+  background: transparent;
+  padding: 0.6rem;
+}
+
+.pet .petInfo {
+  padding: 0.3rem clamp(0.35rem, 1vw, 0.85rem) 0.65rem;
+}
+
+.pet h3 {
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+}
+
+.petInfo p {
+  margin: 0.15rem 0 0.7rem;
+}
+
+.pet p,
+.roster .result {
+  color: #d3c8bf;
+}
+
+.pet button,
+.result button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.pet button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3em;
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.55rem 0.1rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: transparent url('/img/bond-button.webp') center / 100% 100% no-repeat;
+  color: #ffe4a0;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+
+.pet button img {
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  background: transparent;
+  aspect-ratio: auto;
+}
+
+.pet button:disabled {
+  background: transparent url('/img/bond-button.webp') center / 100% 100% no-repeat;
+  filter: grayscale(1);
+  color: #d3cbca;
+  cursor: default;
+}
+
+.pet[data-state='Unbonded'] .portrait img {
+  filter: grayscale(1);
+  opacity: 0.48;
+}
+
+.pet[data-state='AtCap'] h3 {
+  color: #f2d594;
+}
+
+.pet[data-state='AtCap'] button {
+  filter: none;
+  background: transparent;
+  color: #f2d594;
+}
+
+.pet[data-state='InsufficientResources'] .petInfo button {
+  color: #fff;
+}
+
+.result {
+  font-size: var(--fs-sm);
+  min-height: 3.5rem;
+}
+
+.result button {
+  border: 1px solid #786673;
+  border-radius: var(--r-sm);
+  background: transparent;
+  padding: 0.3rem 0.65rem;
+  color: #eadfcf;
+}
+
+.result button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 740px) {
+  .demoGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .demoIntro {
+    padding-top: 0;
+  }
+
+  .cards {
+    padding: 0 0.65rem;
+    gap: 0.45rem;
+  }
+
+  .pet .petInfo {
+    padding: 0.3rem 0.55rem 0.55rem;
+  }
+}

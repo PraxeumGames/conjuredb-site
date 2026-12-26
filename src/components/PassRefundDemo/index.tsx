@@ -52,7 +52,7 @@ export default function PassRefundDemo(): ReactNode {
       <div className="container">
         <header className={styles.intro}>
           <div>
-            <span className="cdb-kicker">Commerce design · Interactive demo</span>
+            <span className="cdb-kicker">06 · Season Pass refunds · Commerce RFC</span>
             <h2 id="pass-refunds-title">Same rewards. 500 gems of debt gone?</h2>
           </div>
           <p>A player refunds a pass after using its rewards. Now they buy it again at half price, then get another refund. See how the sale can erase half of what they owe without taking back a single reward.</p>
@@ -136,7 +136,7 @@ export default function PassRefundDemo(): ReactNode {
             </div>
           </div>
           : <div className={styles.code}>
-            <span className={styles.kicker}>SCHEMADSL · PROPOSED IN THE COMMERCE RFC</span>
+            <span className={styles.kicker}>CONJURE RULES · PROPOSED COMMERCE DESIGN (RFC)</span>
             <p className={styles.codeIntro}>The studio defines what a tier grants and what the game can take back. The platform tracks which purchase paid for the tier and handles debt and refunds. The browser demo simulates this design; it does not run these commands.</p>
             <div className={styles.codeGrid}>
               <div>

@@ -1,11 +1,10 @@
-import type {ReactNode} from 'react';
+import {useEffect, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {CodeWindow, PLAN_TABS} from '@site/src/components/CodeWindow';
 import {Pipeline as BuildPipeline} from '@site/src/components/Pipeline';
 import MechanismChain from '@site/src/components/MechanismChain';
-import TangleToSchema from '@site/src/components/TangleToSchema';
 import TwoPlaces from '@site/src/components/TwoPlaces';
 import IvmExplainer from '@site/src/components/IvmExplainer';
 import DeclarativeVsImperative from '@site/src/components/DeclarativeVsImperative';
@@ -15,14 +14,14 @@ function Header(): ReactNode {
   return (
     <header className={`${styles.pageHead} ${styles.engineeringHead}`}>
       <div className="container">
-        <span className="cdb-kicker">Engineering / Compiler</span>
-        <h1 className={styles.pageTitle}>Inside the Conjure compiler.</h1>
+        <span className="cdb-kicker">Engineering · Under the hood</span>
+        <h1 className={styles.pageTitle}>How Conjure works under the hood.</h1>
         <p className={styles.pageLead}>
-          See how a gameplay schema becomes C#, how the optimizer chooses a query plan, and how
-          generated maintainers keep reactive views up to date. For runtime responsibilities and
-          development status, see <Link to="/platform">Platform</Link>.
+          This deep dive covers the build-time compiler pipeline: how a game schema becomes plain
+          AOT C#, how the cost-based optimizer picks query plans, and how incremental view
+          maintenance keeps UI views current. For the studio-level overview, see{' '}
+          <Link to="/platform">Platform</Link> or <Link to="/demos">Demos</Link>.
         </p>
-        <TangleToSchema />
       </div>
     </header>
   );
@@ -30,7 +29,7 @@ function Header(): ReactNode {
 
 function Declarative(): ReactNode {
   return (
-    <section id="declarative" className="cdb-section">
+    <section id="declarative" className="cdb-section cdb-surface">
       <div className="container">
         <span className="cdb-kicker">Declarative, not imperative</span>
         <h2 className="cdb-h2">You say what. The compiler decides how.</h2>
@@ -55,18 +54,18 @@ function Chain(): ReactNode {
   );
 }
 
-// Anchors from the chain: #determinism lands on this section, #replay on the visual.
+// Anchors from the chain & incoming links: #determinism and #replay both land cleanly on the section header.
 function OneCommand(): ReactNode {
   return (
-    <section id="determinism" className="cdb-section cdb-surface">
-      <div className="container">
+    <section id="replay" className="cdb-section cdb-surface">
+      <div id="determinism" className="container">
         <span className="cdb-kicker">Same code, both sides</span>
         <h2 className="cdb-h2">Same command, same result with the same inputs.</h2>
         <p className="cdb-lead">
           This example starts both runtimes from the same verified state and runs the same compiled
           BuyItem(sword) command with matching inputs.
         </p>
-        <TwoPlaces id="replay" />
+        <TwoPlaces />
         <p className={styles.visualCaption}>
           Matching inputs produce matching results for a deterministic command. That does not make
           the client authoritative: the server can reject an invalid journal.{' '}
@@ -114,7 +113,7 @@ function Optimizer(): ReactNode {
           unapproved or schema-mismatched profile is rejected, never silently used.{' '}
           <Link to="/docs/performance/pgo">Profile-guided optimization →</Link>
         </p>
-        <div style={{maxWidth: '42rem', margin: '1.6rem auto 0'}}>
+        <div style={{marginTop: '1.6rem'}}>
           <CodeWindow tabs={PLAN_TABS} />
           <p className={styles.codeCaption}>
             Ask for the plan and read what it picked — an index walk, bounded, no sort, no allocations.
@@ -176,7 +175,7 @@ const LIMITS: {title: string; body: string}[] = [
 
 function Limits(): ReactNode {
   return (
-    <section id="closed-world" className="cdb-section cdb-surface">
+    <section id="closed-world" className="cdb-section">
       <div className="container">
         <span className="cdb-kicker">Honest limits</span>
         <h2 className="cdb-h2">What the closed world rules out</h2>
@@ -195,7 +194,7 @@ function Limits(): ReactNode {
 
 function NoMagic(): ReactNode {
   return (
-    <section className="cdb-section">
+    <section className="cdb-section cdb-surface">
       <div className="container">
         <span className="cdb-kicker">No magic</span>
         <h2 className="cdb-h2">If you don't trust it, read it</h2>
@@ -205,9 +204,12 @@ function NoMagic(): ReactNode {
           survives IL2CPP and a tight mobile frame. Conjure earns trust by removing mystery,
           not by asserting quality.
         </p>
-        <div className={styles.ctaRow} style={{marginTop: '1.6rem', justifyContent: 'center'}}>
-          <Link className="button button--primary button--lg" to="/platform">
-            Platform
+        <div className={styles.ctaRow} style={{marginTop: '1.6rem'}}>
+          <Link className="button button--primary button--lg" to="/demos">
+            Try the interactive demos
+          </Link>
+          <Link className="button button--secondary button--lg" to="/platform">
+            Platform overview
           </Link>
           <Link className="button button--secondary button--lg" to="/docs/getting-started">
             Read the docs
@@ -221,18 +223,26 @@ function NoMagic(): ReactNode {
 export default function HowItWorks(): ReactNode {
   // Section anchors the mechanism chain (and other pages) link to.
   const brokenLinks = useBrokenLinks();
-  ['declarative', 'closed-world', 'compiler', 'determinism', 'ivm'].forEach((id) => brokenLinks.collectAnchor(id));
+  ['declarative', 'closed-world', 'compiler', 'determinism', 'replay', 'ivm'].forEach((id) => brokenLinks.collectAnchor(id));
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const raf = window.requestAnimationFrame(() => {
+      document.getElementById(hash)?.scrollIntoView({behavior: 'auto', block: 'start'});
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
   return (
     <Layout
-      title="Compiler | How Conjure generates gameplay code"
-      description="The stages of the Conjure compiler, inspectable query plans, incremental view maintenance and deterministic commands.">
+      title="Under the hood | How Conjure generates gameplay code"
+      description="The stages of the Conjure build pipeline, inspectable query plans, incremental view maintenance and deterministic commands.">
       <Header />
       <main>
-        <InsideCompiler />
         <Chain />
+        <Declarative />
+        <InsideCompiler />
         <Optimizer />
         <Ivm />
-        <Declarative />
         <OneCommand />
         <Limits />
         <NoMagic />

@@ -1,4 +1,4 @@
-.board{--line:#75585185;border:1px solid #735b53;border-radius:12px;overflow:hidden;text-align:left;background:#1a1520;color:#f1e4e6;box-shadow:0 20px 55px #0005}
+.board{--line:#75585185;border:1px solid var(--cdb-line-strong);border-radius:var(--r-md);overflow:hidden;text-align:left;background:#1a1520;color:#f1e4e6;box-shadow:none}
 .top,.footer{display:flex;justify-content:space-between;align-items:center;gap:.45rem 1rem;flex-wrap:wrap;padding:.65rem clamp(.8rem,2vw,1.3rem);background:#241c28}
 .top{border-bottom:1px solid var(--line)}
 .kicker{color:#ebc98e;font:.7rem/1.4 var(--cdb-mono,monospace);letter-spacing:.1em}
@@ -72,8 +72,8 @@
 .featured>img{max-width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 3px 8px #1b101c)}
 .chestCopy h5{margin:.16rem 0 .2rem;color:#ffe4b2;font:1.55rem/1.05 Georgia,serif}
 .chestCopy p{margin:0 0 .4rem;color:#d9c4d9;font-size:.73rem}
-.splitButtons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1px;overflow:hidden;border-radius:5px}
-.splitButtons .buy{height:100%;border-radius:0;font-size:.77rem;padding:.45rem .3rem}
+.splitButtons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.5rem}
+.splitButtons .buy{height:100%;border-radius:4px;font-size:.77rem;padding:.48rem .4rem}
 .splitButtons [data-payment-slot=promo]:not(:disabled){background:linear-gradient(#e9cfec,#b28dc7);border-color:#e4c4ef}
 .events .adConfirm{border-color:#a59159;color:#ffdf91}
 .code>.tabs{width:fit-content;margin-bottom:.6rem}

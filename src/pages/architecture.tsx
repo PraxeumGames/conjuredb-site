@@ -14,7 +14,7 @@ function Header(): ReactNode {
   return (
     <header className={`${styles.pageHead} ${styles.engineeringHead}`}>
       <div className="container">
-        <span className="cdb-kicker">Engineering / Feature modules</span>
+        <span className="cdb-kicker">Engineering · Feature modules</span>
         <h1 className={styles.pageTitle}>Organize the game by feature.</h1>
         <p className={styles.pageLead}>
           A feature module keeps its tables, commands and queries together. Follow a battle
@@ -254,12 +254,15 @@ function Closing(): ReactNode {
           Pick a feature you have rewritten twice. Declare it as a module, bind one UI view, and see
           what the compiler says about the rest.
         </p>
-        <div className={styles.ctaRow} style={{marginTop: '1.6rem', justifyContent: 'center'}}>
-          <Link className="button button--primary button--lg" to="/docs/schema/schema-language">
-            Schema language
+        <div className={styles.ctaRow} style={{marginTop: '1.6rem'}}>
+          <Link className="button button--primary button--lg" to="/demos">
+            Explore interactive demos
           </Link>
           <Link className="button button--secondary button--lg" to="/platform">
-            Platform
+            Platform overview
+          </Link>
+          <Link className="button button--secondary button--lg" to="/docs/schema/schema-language">
+            Schema language
           </Link>
         </div>
       </div>

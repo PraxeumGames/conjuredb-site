@@ -1,26 +1,26 @@
 # Getting Started
 
-This guide starts with **ConjureDB**, the client data layer inside **Conjure**.
-You will define local tables and queries, then generate and run C# for a .NET
-client. You do not need Unity for this example. For synchronization, server
-authority and what has been tested with Orleans, see the [Platform overview](/platform).
+This tutorial walks through **ConjureDB** — the local .NET data engine inside **Conjure** — so
+you can define tables, queries, and mutations and see how the client runtime behaves without
+needing Unity.
+
+:::info[Scope of this guide]
+This page covers the local .NET client engine only (no public NuGet release yet). For
+client-server sync, Orleans authority, and crash recovery, see the [Platform overview](/platform),
+try the [interactive browser demos](/demos), or [get the recorded tech demo](/#tech-demo).
+:::
 
 Declare the model in a `.conjure` schema: tables, indexes, queries, mutations,
 commands and extern functions. Generated MessagePack attributes are compiler
 output, not a second schema.
 
-## Read the guide or run it with pilot access
-
-- **Read without installing:** The schema and C# below show the local .NET workflow. For a browser walkthrough, start with the [shop example](/demos#reactive-ui). It is a simulation, with checked SchemaDSL shown separately.
-- **Run it with your game:** Ask about access to a compatible compiler and runtime through a [studio pilot](/platform#scope). This guide does not assume public NuGet or compiler access. It covers the client only, not a complete Orleans deployment.
-
 ## Install the client tools {#install}
 
-Use the client runtime and compatible compiler from your Conjure distribution.
-If the client package is available from your configured NuGet source:
+With a studio pilot distribution (private NuGet feed), add the client runtime and
+MessagePack to your project:
 
 ```bash
-dotnet add package ConjureDB
+dotnet add package ConjureDB --source <studio-pilot-feed>
 dotnet add package MessagePack
 ```
 
@@ -100,8 +100,12 @@ mutation GrantItem(playerId: int, itemType: string, quantity: int) {
 > [Mutations](/docs/query-language/mutations#upsert), and a `GrantItem` command appears in
 > [Build Your First Game](/docs/build-your-first-game); they are distinct examples.
 
-Use compiled mutations or compiled commands for write-side behavior. Normal game
-validation failures should be modeled as typed command outcomes.
+Use compiled mutations or compiled commands for gameplay write logic — normal
+validation failures should be modeled as typed command outcomes. The snippet
+below shows the lower-level `DbContext` bootstrap and row transaction API used
+for setup and tests (for full command and mutation invocation, see
+[Build Your First Game](/docs/build-your-first-game) and
+[Mutations](/docs/query-language/mutations)):
 
 ## Create a Context
 
@@ -161,8 +165,9 @@ dotnet run --project ConjureDB.Compiler -- generate MyGame.csproj \
 dotnet run --project ConjureDB.Compiler -- verify MyGame.csproj
 ```
 
-Generated files are compiler output. If generated C# is wrong, fix the schema
-parser, binder, planner, or emitter and regenerate.
+Generated files are build output. Do not hand-edit files in `Generated/` — update
+your `.conjure` schema and re-run generation instead. If generated C# ever looks
+wrong, report the issue rather than patching emitted files.
 
 ## Troubleshooting
 

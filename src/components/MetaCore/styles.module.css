@@ -54,9 +54,9 @@
   animation: mc-lit var(--dur-slow) var(--ease) both;
 }
 
-/* The battlefield */
+/* The battlefield (always dark canvas so sky, terrain, and #e6e5df HUD stay legible in both themes) */
 .field {
-  fill: var(--cdb-surface-2);
+  fill: #141820;
   stroke: var(--cdb-server);
   stroke-opacity: 0.5;
   stroke-dasharray: 3 4;

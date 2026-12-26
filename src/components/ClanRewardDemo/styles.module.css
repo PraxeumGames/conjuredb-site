@@ -1,9 +1,9 @@
 .section{scroll-margin-top:5rem}
-.flowWrap{max-width:69rem;margin-inline:auto;text-align:left}
+.flowWrap{text-align:left}
 .flowIntro{display:grid;grid-template-columns:1.28fr 1fr;gap:1.4rem;align-items:end;margin-bottom:1.5rem}
-.flowIntro h2{margin:.48rem 0 0;font-size:clamp(2rem,4vw,3.8rem);line-height:1.05;letter-spacing:-.043em;text-wrap:balance}
+.flowIntro h2{margin:.48rem 0 0;font-size:clamp(2rem,4vw,3.4rem);line-height:1.05;letter-spacing:-.04em;text-wrap:balance}
 .flowIntro p{max-width:47ch;margin:0;color:var(--cdb-muted)}
-.flow{--line:#70564199;border:1px solid #6b5347;border-radius:12px;background:#1b171e;color:#f2e7db;overflow:hidden;box-shadow:0 24px 70px #0005}
+.flow{--line:#70564199;border:1px solid var(--cdb-line-strong);border-radius:var(--r-md);background:#1b171e;color:#f2e7db;overflow:hidden;box-shadow:none}
 .flowTop,.footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem 1rem;padding:.7rem clamp(.8rem,2vw,1.35rem);background:#241c24;border-bottom:1px solid var(--line)}
 .brand,.badge,.connection,.panelHead,.commandLabel,.verdict{font:.72rem/1.35 var(--cdb-mono,monospace);letter-spacing:.085em}
 .brand,.panelHead{color:#f2cd88}.brand span{color:#c6a9af;margin-inline:.25em}
@@ -32,10 +32,10 @@
 .action{display:flex;align-items:center;justify-content:space-between;width:100%;padding:.55rem .7rem;border:1px solid #ffe4a8;border-radius:5px;background:linear-gradient(#f6d795,#dbaa61);color:#281b22;font:inherit;font-weight:750;cursor:pointer}
 .action:hover{background:#ffdfa0}
 .engine{min-width:0;padding:clamp(.85rem,2.1vw,1.35rem);border-left:1px solid var(--line);background:radial-gradient(ellipse at 10% 0%,#33263a,#201824 72%)}
-.tools{margin:.5rem 0 .95rem;padding:.5rem;border:1px dashed #7b6390;border-radius:6px;background:#21182c}
-.tools p{margin:0;padding:.1rem .2rem;color:#e2d0e7;font-size:.75rem}
-.tools button{width:100%;border:1px solid #7e6396;border-radius:4px;padding:.42rem .55rem;background:#3a2b47;color:#f0dff9;text-align:left;font:inherit;font-size:.79rem;cursor:pointer}
-.tools button:hover{background:#4b375b}
+.tools{margin:.5rem 0 .95rem;padding:.55rem;border:1px solid #6b5347;border-radius:4px;background:#1c1522}
+.tools p{margin:0;padding:.1rem .2rem;color:#e2d0e7;font-size:.78rem}
+.tools button{width:100%;border:1px solid #ffdc9b;border-radius:4px;padding:.52rem .7rem;background:linear-gradient(#f6d590,#d9a154);color:#271820;text-align:center;font:inherit;font-size:.82rem;font-weight:750;cursor:pointer}
+.tools button:hover{background:#ffdfa0}
 .flow button:focus-visible,.flow a:focus-visible{outline:2px solid #ffdb95;outline-offset:3px}
 .traceHeader{display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.35rem}
 .commandLabel{color:#d6bcdf}

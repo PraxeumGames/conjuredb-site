@@ -20,16 +20,17 @@ function Header(): ReactNode {
   return (
     <header className={`${styles.pageHead} ${styles.engineeringHead}`}>
       <div className="container">
-        <span className="cdb-kicker">Engineering / Data layer</span>
-        <h1 className={styles.pageTitle}>ConjureDB: the client data layer.</h1>
+        <span className="cdb-kicker">Engineering · Client data layer</span>
+        <h1 className={styles.pageTitle}>ConjureDB: the local engine inside Conjure.</h1>
         <p className={styles.pageLead}>
-          ConjureDB is the local data engine inside Conjure. It stores game state, runs generated
-          C# queries and keeps reactive views current. It does not own shared state or replace
-          the <Link to="/platform#server">authoritative Orleans backend</Link>.
+          Conjure is the full client-plus-server platform; <strong>ConjureDB</strong> is the
+          high-speed in-memory data layer running inside the client. It handles local persistence,
+          reactive UI views, and zero-allocation queries — while shared online state stays on the{' '}
+          <Link to="/platform#server">authoritative Orleans server</Link>.
         </p>
         <div className={styles.ctaRow} style={{marginTop: '1.6rem'}}>
           <Link className="button button--primary button--lg" to="/docs/getting-started">
-            Read the client example
+            Read the client tutorial
           </Link>
           <a className="button button--secondary button--lg" href="#benchmarks">
             See the benchmarks
@@ -171,7 +172,7 @@ function Table({
             {rows.map((r) => (
               <tr key={r.q}>
                 <td>{r.q}</td>
-                <td style={{color: 'var(--cdb-muted)'}}>{r.what}</td>
+                <td style={{color: 'var(--cdb-ink)', opacity: 0.82}}>{r.what}</td>
                 <td className="num">{r.sqlite}</td>
                 {secondaryBaseline ? <td className="num">{r.dictDefault ?? '—'}</td> : null}
                 <td className="num">{r.cdb}</td>
@@ -267,7 +268,7 @@ function FrameState(): ReactNode {
           same RNG draw order and identical digests. Measured September 2026 on a release IL2CPP player,
           Apple M4 Max.
         </p>
-        <div className={styles.tableWrap} style={{maxWidth: '44rem', margin: '1.6rem auto 0'}}>
+        <div className={styles.tableWrap} style={{maxWidth: '46rem', margin: '1.6rem 0 0'}}>
           <table className={styles.benchTable}>
             <thead>
               <tr>
@@ -402,7 +403,7 @@ function NoJitRuntime(): ReactNode {
                 {INTERP_SCENARIOS.map((r) => (
                   <tr key={r.q}>
                     <td>{r.q}</td>
-                    <td style={{color: 'var(--cdb-muted)'}}>{r.what}</td>
+                    <td style={{color: 'var(--cdb-ink)', opacity: 0.82}}>{r.what}</td>
                     <td className="num">{r.sqlite}</td>
                     <td className="num">{r.cdb}</td>
                     <td className={styles.win}>{r.x}</td>
@@ -444,7 +445,7 @@ const NOT_FOR: Item[] = [
   },
   {
     title: 'Trivially small or throwaway state',
-    body: 'Three booleans behind an options menu, or a prototype you delete in two weeks, do not need a schema. A dictionary is the right answer.',
+    body: 'An options menu with three booleans or a quick game-jam prototype does not need a compiled data layer; plain C# collections are simpler.',
   },
   {
     title: 'A multi-writer server database',
@@ -477,19 +478,23 @@ function NotFor(): ReactNode {
 
 function Cta(): ReactNode {
   return (
-    <section className="cdb-section cdb-surface cdb-center">
+    <section className="cdb-section cdb-surface">
       <div className="container">
-        <h2 className="cdb-h2">Speed you can audit</h2>
-        <p className="cdb-lead" style={{margin: '0 auto 1.6rem'}}>
-          Every number on this page is one configuration, measured with its method published. Your
+        <span className="cdb-kicker">Audit the numbers</span>
+        <h2 className="cdb-h2">Speed you can verify yourself</h2>
+        <p className="cdb-lead">
+          Every figure on this page is one configuration, measured with its method published. Your
           schema, hardware and plans differ — benchmark your own scenario before you decide.
         </p>
-        <div className={styles.ctaRow} style={{justifyContent: 'center'}}>
+        <div className={styles.ctaRow} style={{marginTop: '1.6rem'}}>
           <Link className="button button--primary button--lg" to="/docs/getting-started">
             Read the client guide
           </Link>
           <Link className="button button--secondary button--lg" to="/how-it-works">
-            Inside the compiler
+            Under the hood
+          </Link>
+          <Link className="button button--secondary button--lg" to="/platform">
+            Platform overview
           </Link>
         </div>
       </div>
@@ -501,8 +506,8 @@ export default function DataLayer(): ReactNode {
   useBrokenLinks().collectAnchor('benchmarks');
   return (
     <Layout
-      title="Data layer — ConjureDB, the compiled data layer for game clients"
-      description="ConjureDB is the in-memory data layer inside Conjure: declared once, compiled to plain C#, with indexed lookups and reactive views. Benchmarks against hand-written C#, Unity Entities and an embedded SQL engine, with methodology.">
+      title="Data layer | ConjureDB client engine"
+      description="ConjureDB is the high-speed local engine inside Conjure: AOT C#, indexed lookups, reactive views, and benchmarks against LINQ, SQLite, and Unity DOTS.">
       <Header />
       <main>
         <Stats />

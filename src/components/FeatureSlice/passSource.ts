@@ -1,4 +1,4 @@
-// Excerpts from UniMemory's Ashen Paths sample: PassScreen.cs and ashen-paths.unimem.
+// Excerpts from the Ashen Paths sample: PassScreen.cs and ashen-paths.conjure.
 import type {CodeTab} from '@site/src/components/CodeWindow';
 
 export const ASHEN_PASS_BINDINGS = `Bindings.BindQuerySingle(Store.WatchPassOverview,
@@ -25,6 +25,6 @@ export const ASHEN_PASS_UI_TABS: CodeTab[] = [{
 
 export const ASHEN_PASS_QUERY_TABS: CodeTab[] = [{
   name: 'ashen-paths.conjure',
-  lang: 'SchemaDSL',
+  lang: 'conjure',
   lines: ASHEN_PASS_OVERVIEW.split('\n'),
 }];

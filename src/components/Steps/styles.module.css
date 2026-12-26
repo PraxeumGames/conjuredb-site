@@ -32,7 +32,7 @@
 }
 .step:hover {
   color: var(--cdb-ink);
-  border-color: rgba(236, 194, 92, 0.45);
+  border-color: var(--cdb-primary-line);
 }
 .step:focus-visible {
   outline: 2px solid var(--ifm-color-primary);
@@ -52,16 +52,16 @@
 .active {
   color: var(--cdb-ink);
   border-color: var(--ifm-color-primary);
-  background: rgba(236, 194, 92, 0.1);
+  background: var(--cdb-primary-soft);
 }
 .active .n {
   color: var(--ifm-color-primary);
   opacity: 1;
 }
-/* Muted-red variant: hand wiring (hero 01), forged action (replay 04). */
+/* Diagnostic coral variant: hand wiring (hero 01), forged action (replay 04). */
 .alt.active {
   border-color: var(--cdb-wire);
-  background: rgba(224, 132, 116, 0.08);
+  background: var(--cdb-wire-soft);
 }
 .alt.active .n {
   color: var(--cdb-wire);

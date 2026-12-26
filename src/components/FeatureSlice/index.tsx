@@ -4,7 +4,6 @@ import Link from '@docusaurus/Link';
 import {CodeWindow, F, K, T, type CodeTab} from '@site/src/components/CodeWindow';
 import DemoStage, {CompilerNotes, type DemoStep} from '@site/src/components/DemoStage';
 import {DEVICE_STATUS_H, DeviceFrame, ServerFrame} from '@site/src/components/Glyphs';
-import StatusBadge from '@site/src/components/StatusBadge';
 import styles from './styles.module.css';
 import {ASHEN_PASS_QUERY_TABS, ASHEN_PASS_UI_TABS} from './passSource';
 
@@ -50,9 +49,9 @@ const T_STRIP = [0.15, 0.55, 0.95];
 
 const PLAIN_TABS: CodeTab[] = [{name: 'battlepass.conjure', lang: 'schema', lines: LINES}];
 const COMPILER = [
-  'Reactive query output: UIKit receives updated rows',
-  'server command: ClaimTier, replayed and verified',
-  'liveops knobs: season length · tier xp · rewards',
+  'Reactive query output: UIKit receives updated rows automatically',
+  'Server command: ClaimTier, replayed and verified on Orleans',
+  'Module outputs: typed C# client API · save migration checks · replay tests',
 ];
 
 const STEPS: DemoStep[] = [
@@ -67,7 +66,7 @@ const STEPS: DemoStep[] = [
     label: 'compiled',
     holdMs: 7000,
     narration:
-      'From that file the compiler produces the view model the UI view binds, the server side of the command, and the knobs liveops can turn after release.',
+      'From that file Conjure emits the UI view model, the verified server command, and typed save-migration and replay hooks — all kept in step.',
   },
   {
     id: 'adapted',
@@ -188,15 +187,15 @@ function Stage({index, live}: {index: number; live: boolean}): ReactNode {
                   </ServerFrame>
                 </svg>
                 <figcaption className={styles.meta}>
-                  <StatusBadge status="prototype" />
+                  <span className={styles.mono}>verified by server replay</span>
                   <Check t={T_SERVER + 0.3} />
                 </figcaption>
               </figure>
               <figure className={clsx(styles.out, styles.a)} style={at(T_LIVEOPS)}>
                 <div className={styles.liveops}>
-                  <span className={styles.liveopsTitle}>liveops</span>
+                  <span className={styles.liveopsTitle}>client &amp; checks</span>
                   <ul className={styles.knobs}>
-                    {['season length', 'tier xp', 'rewards'].map((k) => (
+                    {['typed C# API', 'save migrations', 'replay checks'].map((k) => (
                       <li key={k}>
                         <span className={styles.knob} aria-hidden="true" />
                         {k}
@@ -205,8 +204,7 @@ function Stage({index, live}: {index: number; live: boolean}): ReactNode {
                   </ul>
                 </div>
                 <figcaption className={styles.meta}>
-                  <span className={styles.mono}>tunable after release</span>
-                  <StatusBadge status="prototype" />
+                  <span className={styles.mono}>emitted from same module</span>
                   <Check t={T_LIVEOPS + 0.3} />
                 </figcaption>
               </figure>

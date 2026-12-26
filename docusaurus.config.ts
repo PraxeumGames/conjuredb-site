@@ -9,9 +9,19 @@ const config: Config = {
   tagline: 'Game infrastructure for small and mid-size studios.',
   favicon: 'img/favicon.svg',
 
-  // .ico fallback for browsers that don't take an SVG favicon.
+  // .ico fallback for browsers that don't take an SVG favicon + Google Fonts
+  // (Bricolage Grotesque display + IBM Plex Sans body + IBM Plex Mono technical).
   headTags: [
     {tagName: 'link', attributes: {rel: 'icon', href: '/img/favicon.ico', sizes: '48x48'}},
+    {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://fonts.googleapis.com'}},
+    {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous'}},
+    {
+      tagName: 'link',
+      attributes: {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap',
+      },
+    },
   ],
 
   // Visit counter (GoatCounter: no cookies). count.js reports the first page load;
@@ -63,7 +73,7 @@ const config: Config = {
         blog: {
           path: 'articles',
           routeBasePath: 'articles',
-          blogTitle: 'Conjure Engineering Articles',
+          blogTitle: 'Engineering articles',
           blogDescription: 'Engineering notes on game economies, client/server synchronization and game infrastructure.',
           blogSidebarCount: 0,
         },
@@ -98,7 +108,7 @@ const config: Config = {
           label: 'Engineering',
           position: 'left',
           items: [
-            {to: '/how-it-works', label: 'Compiler'},
+            {to: '/how-it-works', label: 'Under the hood'},
             {to: '/architecture', label: 'Feature modules'},
             {to: '/data-layer', label: 'Data layer'},
           ],
@@ -114,7 +124,7 @@ const config: Config = {
           // Brand column: mark, wordmark and one line.
           items: [
             {
-              html: '<div class="cdb-footer-brand"><span class="cdb-footer-mark" aria-hidden="true"></span><span class="cdb-footer-word">Conjure</span><p>Game infrastructure for small and mid-size studios, built on .NET.</p></div>',
+              html: '<div class="cdb-footer-brand"><span class="cdb-footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M2 6V2H6M18 2H22V6M2 18V22H6M18 22H22V18" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.35" stroke-linecap="square"/><polygon points="12,4.4 17.6,7.7 12,11 6.4,7.7" fill="var(--ifm-color-primary)"/><polygon points="5.8,9 11.2,12.2 11.2,19.1 5.8,15.9" fill="var(--ifm-color-primary-darker)"/><polygon points="18.2,9 12.8,12.2 12.8,19.1 18.2,15.9" fill="var(--cdb-server)"/></svg></span><span class="cdb-footer-word">Conjure</span><p>Unity client + self-hosted .NET metagame infrastructure. Define each rule once.</p></div>',
             },
           ],
         },
@@ -124,6 +134,15 @@ const config: Config = {
             {label: 'Platform', to: '/platform'},
             {label: 'Demos', to: '/demos'},
             {label: 'Articles', to: '/articles'},
+            {label: 'Get the tech demo', to: '/#tech-demo'},
+          ],
+        },
+        {
+          title: 'Engineering',
+          items: [
+            {label: 'Under the hood', to: '/how-it-works'},
+            {label: 'Feature modules', to: '/architecture'},
+            {label: 'Data layer', to: '/data-layer'},
           ],
         },
         {
@@ -135,19 +154,11 @@ const config: Config = {
           ],
         },
         {
-          title: 'Contact Mstislav',
+          title: 'Contact',
           items: [
             {label: 'mstislav@conjuredb.com', href: 'mailto:mstislav@conjuredb.com'},
             {label: 'LinkedIn', href: 'https://www.linkedin.com/in/mstislav-pavlov/'},
             {label: 'Privacy', to: '/privacy'},
-          ],
-        },
-        {
-          title: 'Engineering',
-          items: [
-            {label: 'Compiler', to: '/how-it-works'},
-            {label: 'Feature modules', to: '/architecture'},
-            {label: 'Data layer', to: '/data-layer'},
           ],
         },
       ],

@@ -310,7 +310,7 @@ export default function ReactiveScreen(): ReactNode {
             <div className={styles.codeGrid}>
               <div>
                 <p>The selected tab stays in the UI. The same catalog query takes the selected section ID, or null for All. Wallet and bag subscriptions stay open.</p>
-                <CodeBlock language="csharp" showLineNumbers title="UIKit · offers, wallet, and bag">{`var queries = db.QueryHost<IDpgContextQueries>();
+                <CodeBlock language="csharp" showLineNumbers title="UIKit · offers, wallet, and bag">{`var queries = db.QueryHost<IShopContextQueries>();
 
 bindings.BindQueryRows(
     () => selectedTab.SectionId, // null for All
@@ -328,7 +328,7 @@ bindings.BindQueryRows(
               </div>
               <div>
                 <p>The featured chest is a separate card shown on All and Featured. Both halves use the same typed query with different slot arguments. There is no priority loop in the screen.</p>
-                <CodeBlock language="csharp" showLineNumbers title="UIKit · bind one result per payment slot">{`var queries = db.QueryHost<IDpgContextQueries>();
+                <CodeBlock language="csharp" showLineNumbers title="UIKit · bind one result per payment slot">{`var queries = db.QueryHost<IShopContextQueries>();
 
 bindings.BindQueryTemplateSingle(
     () => queries.WatchPaymentButton(chestOfferId, promoSlot),

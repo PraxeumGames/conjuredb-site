@@ -42,8 +42,8 @@ function LinqCallout({row}: {row: BenchRow}): ReactNode {
   if (!row.linqNs || !row.linqVsCdb) return null;
   return (
     <div className={styles.callout}>
-      <span className={styles.calloutBolt} aria-hidden>
-        ⚡
+      <span className={styles.calloutBolt} aria-hidden="true">
+        //
       </span>
       <span>
         ConjureDB runs this <b className={styles.win}>{row.linqVsCdb}</b> faster than the
@@ -182,16 +182,41 @@ export function BenchmarkExplorer(): ReactNode {
                   <Fragment key={r.q}>
                     <tr
                       className={`${expandable ? styles.rowClickable : ''} ${isOpen ? styles.rowOpen : ''}`}
-                      onClick={expandable ? () => toggleRow(r.q) : undefined}
-                      aria-expanded={expandable ? isOpen : undefined}>
+                      onClick={
+                        expandable
+                          ? (e) => {
+                              if ((e.target as HTMLElement).closest('button')) return;
+                              toggleRow(r.q);
+                            }
+                          : undefined
+                      }>
                       <td>
-                        {expandable && (
-                          <span className={`${styles.caret} ${isOpen ? styles.caretOpen : ''}`} aria-hidden>
-                            ▸
-                          </span>
+                        {expandable ? (
+                          <button
+                            type="button"
+                            className={styles.rowBtn}
+                            aria-expanded={isOpen}
+                            onClick={() => toggleRow(r.q)}>
+                            <span
+                              className={`${styles.caret} ${isOpen ? styles.caretOpen : ''}`}
+                              aria-hidden="true">
+                              ▸
+                            </span>
+                            <span>
+                              {r.label}
+                              {r.cls === 'StressRare' && (
+                                <span className={styles.badge}>stress-rare</span>
+                              )}
+                            </span>
+                          </button>
+                        ) : (
+                          <>
+                            {r.label}
+                            {r.cls === 'StressRare' && (
+                              <span className={styles.badge}>stress-rare</span>
+                            )}
+                          </>
                         )}
-                        {r.label}
-                        {r.cls === 'StressRare' && <span className={styles.badge}>stress-rare</span>}
                       </td>
                       <td className={`${styles.num} ${rankClass(r.rankLinq)}`}>{r.linqNs ?? '—'}</td>
                       <td className={`${styles.num} ${rankClass(r.rankSqlite)}`}>{r.sqlite}</td>

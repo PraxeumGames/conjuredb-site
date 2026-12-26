@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.4" transform="rotate(45 12 12)" fill="#a9750f"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- Precision CAD registration corners -->
+  <path d="M2 6V2H6M18 2H22V6M2 18V22H6M18 22H22V18" stroke="#8C97AB" stroke-width="1.35" stroke-linecap="square"/>
+  <!-- Single schema top facet (technical ochre) -->
+  <polygon points="12,4.4 17.6,7.7 12,11 6.4,7.7" fill="#9A6A07"/>
+  <!-- Synchronized client runtime facet (deep ochre) -->
+  <polygon points="5.8,9 11.2,12.2 11.2,19.1 5.8,15.9" fill="#775105"/>
+  <!-- Synchronized Orleans server facet (blueprint cobalt) -->
+  <polygon points="18.2,9 12.8,12.2 12.8,19.1 18.2,15.9" fill="#1E63A3"/>
+</svg>

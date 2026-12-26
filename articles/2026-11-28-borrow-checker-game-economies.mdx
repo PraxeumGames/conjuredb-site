@@ -29,7 +29,7 @@ After seeing this pattern eat months of engineering time across projects, I deci
 
 ## What the game developer writes
 
-In ConjureDB (a compiled game platform for Unity & .NET I’m building), you describe your game’s tables and commands in a declarative schema. Here is what donating gold to a clan looks like:
+In Conjure (a game platform for Unity & .NET I’m building), you describe your game’s tables and commands in a declarative schema. Here is what donating gold to a clan looks like:
 
 ![Donate.conjure schema for a player donating gold to a clan](/img/borrow-checker-donate-schema.jpg)
 
@@ -65,9 +65,12 @@ What if the seller is already at their gold cap, or their inventory is full? The
 
 In most backends, you discover this bug at 3 AM after launch.
 
-In ConjureDB, **the compiler refuses to build the schema.** Whenever a post-decision step writes to another partition, the compiler checks whether that write could fail for a business reason—an overflow or a numeric range cap, a key conflict, or a max-items limit. If it can fail, compilation stops. For the seller credit above, the error reads:
-```
-Error DP1203: Command 'AuctionPurchase' statement #9 can fail after the decision (its value may overflow or leave the declared range) at Player[value of row 0:3], whose capacity home cannot reserve; make Player[value of row 0:3] the decision site, lift the constraint, or credit an uncapped mailbox and claim it by a separate command
+In Conjure, **the compiler refuses to build the schema.** Whenever a post-decision step writes to another partition, the compiler checks whether that write could fail for a business reason—an overflow or a numeric range cap, a key conflict, or a max-items limit. If it can fail, compilation stops. For the seller credit above, the error reads:
+```text
+Error DP1203: Command 'AuctionPurchase' statement #9 can fail after the decision
+  (its value may overflow or leave the declared range) at Player[value of row 0:3],
+  whose capacity home cannot reserve; make Player[value of row 0:3] the decision site,
+  lift the constraint, or credit an uncapped mailbox and claim it by a separate command
 ```
 
 In plain terms: the seller’s purse could overflow after the sale is already final, and nothing reserved room for it. The fix: let the seller collect the proceeds with their own command. It reserves room in their purse before the auction house is even asked, so a full purse can no longer strand a sale.
@@ -82,20 +85,20 @@ Making distributed state predictable is mostly about knowing what not to promise
 
 - **Offline can read shared state, but never write it.** Players can progress, craft, and upgrade offline against their own state, but they can’t mutate a clan or bid on an auction without a connection. Reading is different: a shared value that rarely changes, like a passive clan bonus, can be pinned with a staleness window. The server re-runs the command against that same version if it is still fresh; if not, it uses the current one and the device catches up.
 - **Strict single-writer per partition—even for timeouts.** A naive timeout that releases a player’s hold purely based on a local timer creates a classic race: the timer fires at the exact millisecond the clan accepts the trade, unlocking the gold for a double-spend. So no timer ever releases a hold; only the decision point’s answer does. No clock skew or GC pause can manufacture a dupe, because no clock gets a vote. The price is liveness: if the decision point is unreachable, the hold simply waits.
-- **One decision point per operation.** If a mechanic truly requires two separate foreign partitions to independently validate and accept, ConjureDB doesn’t hide a slow distributed lock behind a single command—you model it explicitly as separate commands, like the collect step above.
+- **One decision point per operation.** If a mechanic truly requires two separate foreign partitions to independently validate and accept, Conjure doesn’t hide a slow distributed lock behind a single command—you model it explicitly as separate commands, like the collect step above.
 
 ## Why I’m building this
 
 Unity once democratized rendering, physics, and the rest of the engine: small teams stopped writing their own and started making games. I want to do the same for meta-gameplay.
 
-Economies, offline play, LiveOps, and social features are still built by hand, studio by studio, and the big players have whole departments for it. I’m building ConjureDB so a small team can skip that routine, spend its time on what makes the game interesting, and still compete with studios many times its size.
+Economies, offline play, sync, and social features are still built by hand, studio by studio, and the big players have whole departments for it. I’m building Conjure so a small team can skip that routine, spend its time on what makes the game interesting, and still compete with studios many times its size.
 
-ConjureDB is still months away from a public release. Next up: load testing, and rebuilding several complete mid-core game loops (clans, auctions, offline progression, leaderboards) from scratch to see where the abstractions bend or break. More on the rest of the platform at [https://conjuredb.com/](https://conjuredb.com/)
+Conjure is still months away from a public release. Next up: load testing, and rebuilding several complete mid-core game loops (clans, auctions, offline progression, leaderboards) from scratch to see where the abstractions bend or break. More on the rest of the platform at [conjuredb.com](https://conjuredb.com/).
 
-This is the first post in a series on how ConjureDB works. The next one covers offline play and how the server replays it.
+This is the first post in a series on how Conjure works. The next one covers offline play and how the server replays it.
 
 I’d love to hear from other backend and gameplay leads: **how do you handle cross-entity economy mutations (clans, auctions, P2P trades) in production today—and what’s the nastiest dupe bug you’ve ever had to hunt down?**
 
-*A recorded client-server tech demo of ConjureDB is in preparation. [Leave your email](/#tech-demo) to get it when it ships.*
+*A recorded client-server tech demo of Conjure is in preparation. [Leave your email](/#tech-demo) to get it when it ships.*
 
 *Originally published on [LinkedIn](https://www.linkedin.com/pulse/borrow-checker-game-economies-catching-dupe-bugs-compile-pavlov-ntrsf/).*
