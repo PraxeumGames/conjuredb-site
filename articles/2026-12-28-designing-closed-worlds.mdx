@@ -1,0 +1,78 @@
+---
+slug: designing-closed-worlds
+title: 'Programmers Aren’t Dying — They’re Shifting to Designing “Closed Worlds”'
+description: AI can now generate code far faster than we can verify it. Instead of reviewing sprawling imperative boilerplate, engineering is shifting toward designing verifiable “closed worlds” — domain-specific platforms and DSLs built to constrain both humans and AI.
+image: /img/article-closed-worlds.png
+authors: [mstislav]
+listing:
+  category: System design / AI & DSLs
+  title: Programmers Aren’t Dying
+  subtitle: They’re Shifting to Designing “Closed Worlds”
+  cover: /img/closed-worlds-cover.webp
+---
+
+I recently read a sharp essay by Chuck Allison — 50 years in the industry, and the engineer who designed `std::bitset` for C++ — titled *The Programmers Are Dead! Long Live The Programmers?*
+
+{/* truncate */}
+
+He put into words a question quietly sitting in the back of almost every developer’s mind right now, and his diagnosis is spot-on. I only have 15+ years in the industry compared to his 50, so I’m picking up that baton humbly.
+
+What stood out to me most in his piece isn’t even that AI is automating routine coding — it’s **The Validation Problem**. We can now generate code far faster than we can meaningfully verify it. When an agent writes both the implementation and the tests, both share the same blind spots. The code compiles. The tests are green. The system is still wrong.
+
+Anyone who has thrown real production tasks directly at LLMs in general-purpose languages has seen the immediate side effect: codebases bloat at an alarming rate. Agents gladly pile on boilerplate, defensive glue code, duplicated state, manual synchronization, and leaky abstractions. Reviewing and testing that sprawling imperative mass quickly becomes harder than writing it yourself.
+
+> I don’t think our profession evolves by getting better at reviewing thousands of lines of AI-generated C#, Java, or TypeScript. Instead, I believe we’re moving toward designing “closed worlds” — specialized, domain-specific platforms and DSLs built to constrain both humans and AI inside clean, verifiable rules.
+
+![Closed Worlds architecture: constraining unconstrained imperative sprawl inside a compact verifiable DSL that emits readable client and server code](/img/closed-worlds-cover.webp)
+
+## What good system design actually looks like
+
+My view here didn’t start with AI — it comes from years of designing systems used by other engineers, always chasing one stubborn question: *how do we make this simpler?*
+
+Good system design isn’t some pristine, universal architecture that tries to anticipate every conceivable edge case. Good system design minimizes the surface area and accidental complexity other developers have to carry.
+
+Codebases rarely rot from incompetence; they rot from a steady gradient of locally rational shortcuts made under deadline pressure. Fighting that gradient with pure discipline is a losing battle. You know a design is working when engineers don’t have to fight it — when the right behavior is simply the default of the tool, and doing things the wrong way (breaking the architecture) takes more effort than following the rules. Better yet: leave a few declarative annotations, let deterministic tooling generate the boilerplate at build time, and leave the developer with only the actual business logic.
+
+This isn’t theoretical. On *Shadow Fight 2*, where I’m Tech Lead, deterministic code generation already accounts for an average of **30%** of our progression and live-ops features by line count — and up to **50%** in some of them. That plumbing never needed a human typing it out by hand, and it certainly doesn’t need a probabilistic model burning tokens to reinvent it on every prompt.
+
+## Why this becomes the blueprint for working with AI
+
+The exact same design philosophy that protects human teams turns out to be the strongest guardrail for LLMs. Asking a model in a system prompt to “respect architectural boundaries and avoid duplicating state” is just fighting the shortcut gradient with polite suggestions — and LLMs are relentless shortcut-followers.
+
+Drop an agent into a general-purpose language, and it gets infinite degrees of freedom — along with infinite ways to silently violate your invariants. Put it inside a narrow, closed world backed by a strict compiler or validator, and the trade-off flips:
+
+- **A borrow checker for domain invariants.** Rust proved that entire classes of bugs once guarded by developer discipline can become compile-time guarantees. Closed worlds apply that same principle one layer up: valid state transitions, authorization rules, transactional boundaries, idempotency, and data consistency live in the toolchain, not in prompt instructions. An invalid shape simply fails to build. A build error costs minutes; a silent invariant bug in production costs weeks.
+- **A smaller, transparent validation surface.** A compiler won’t catch a semantic mistake like `<` instead of `<=` or the wrong business rule, and an agent can still share blind spots with the tests it writes. Closed worlds shrink the validation surface to the business rules themselves — they don’t eliminate it. And because a well-designed domain compiler transpiles down to plain, readable code in your target language rather than opaque runtime magic, it amortizes the rest of the Validation Problem: you verify the deterministic toolchain once per compiler change, not once per feature. Whenever you want to know what actually happens under the hood, you don’t have to take the abstraction on faith — you just open the generated file and read it.
+- **An order of magnitude smaller, faster, and cheaper in tokens.** Instead of a hundred lines of imperative glue code and defensive plumbing, the model writes ten lines of declarative intent — describing *what* should happen rather than *how* to wire it up, which is where LLMs are far more reliable. You declare that a checkout atomically debits a balance, updates inventory, and logs an audit entry; validation, transactions, serialization, and downstream updates are generated. Reviewing ten lines of pure intent is fundamentally different from hunting for a subtle logic flaw buried inside a hundred lines of AI-generated plumbing. And the common concern that models struggle with custom DSLs turns out to be smaller than expected: when the entire grammar fits comfortably in context and a strict compiler gives instant feedback, LLMs adapt quickly — especially when the syntax builds on idioms they already know well.
+- **Humans stay focused on design, not plumbing.** Once deterministic tooling absorbs the repetitive mechanics and LLMs handle concise declarative rules, engineers own the parts that actually require human judgment: the domain model, the invariants, the product context, and the boundaries of the closed world itself.
+
+## Why this time isn’t just 4GLs all over again
+
+Whenever DSLs come up, veteran engineers immediately point to history: 4GLs and low-code tools looked great for the first 80–90%, then fell apart on the last 10% — usually inside an opaque vendor black box you couldn’t inspect or escape.
+
+Meanwhile, we already know closed worlds can win decisively when the boundaries are right: SQL, Terraform, policy languages, and protocol IDLs each conquered a slice of software by trading general-purpose freedom for verifiable guarantees. Historically, though, building a serious compiler or domain platform was so brutally expensive that only massive horizontal problems could justify the R&D. Vendors targeting narrower verticals had to over-generalize to survive, dragging in bloat and leaky abstractions until teams were fighting the tool instead of shipping.
+
+That failure was mostly economic, not conceptual — and LLMs quietly change the equation in two ways:
+
+- **Specialized systems are now far cheaper to build.** A domain platform no longer needs to boil the ocean to pay for itself. It can stay sharply focused on one vertical — or even one company’s core domain — transpile cleanly into an existing stack, and deliberately ignore everything outside its scope. Once a domain lives inside a well-designed closed world, hard cross-cutting concerns — auditability, transactional integrity, access control, reactivity, or determinism — stop being expensive features re-implemented in every module and become built-in properties of the architecture. That doesn’t make design trivial: knowing what to leave out still demands deep domain expertise, and AI doesn’t shortcut that.
+- **The “last 10%” stops being a dealbreaker.**
+
+  To be clear, I’m not talking about cramming bespoke low-level work — rendering pipelines, physics, ML kernels, custom algorithms — into a DSL. Those belong in general-purpose code. And third-party integrations are commodity plumbing that deserves standardization anyway.
+
+  The real target is the massive middle layer present across almost every industry: billing and ledger rules, order workflows, permissions and compliance, business pipelines — or, in my own corner of game development, inventories, shops, quests, and progression. Teams across companies rewrite strikingly similar mechanics from scratch because ordinary libraries rarely survive reuse: imperative code ends up hardcoded to each product’s unique domain model. A domain compiler flips that — the domain model becomes an explicit schema, and the repetitive machinery is generated around it.
+
+  Whatever routine edge cases remain at the boundaries don’t have to drag complexity back into the center. Because core state and invariants stay protected behind strict compiler-checked boundaries, those remaining pieces live in small, explicitly isolated adapters where regular LLM-assisted code is cheap to write and straightforward to verify.
+
+I’ve been testing this thesis firsthand by building a domain compiler for game business logic on my own. In my current experimental project, roughly **40,000 lines of DSL** compile into **over a million lines** of readable client and server code — covering serialization, state synchronization, transactional handling, and reactive updates. Nobody reviews that million lines pull request by pull request; the validation effort goes into the deterministic compiler, while day-to-day changes stay inside the compact DSL. Because I anchored the syntax in familiar relational and SQL-like primitives, LLMs picked up this brand-new language remarkably well — and working alongside agents inside those constraints feels completely different from wrestling code bloat in a general-purpose codebase.
+
+## Where the craft goes next
+
+I’m not pretending to have the final answer — or that closed worlds come for free. Every senior engineer knows the graveyard of internal DSLs: painful onboarding, stack traces buried in generated code, costly language migrations, and a bus factor of one. In my experience so far, LLMs take the teeth out of much of that mechanical friction. When a narrow language fits in context and compiles to readable code, agents double as an instant onboarding guide, help trace failures back to intent, and automate routine upgrades and migrations. What doesn’t vanish is the human side: long-term ownership, evolving semantics without breaking live systems, and the discipline to keep saying “no” so a tight closed world doesn’t slowly mutate into a worse general-purpose language.
+
+I haven’t walked this road to the end yet. There are still more experiments to run, and more importantly, the real test ahead is seeing how this holds up on independent projects built by other engineers. That’s the only honest way to find out whether it truly works in the wild, or whether language governance and that notorious last 10% still find a way to bite back.
+
+Still, the further I go, the more optimistic I get. Programmers aren’t going extinct. We’re finally getting the chance to close the book on repetitive problems we’ve been re-solving for decades — by packing them into tight, transparent, verifiable closed worlds — so teams can start tackling new problems they never had the time to touch before.
+
+**Which layer of your stack would you close first?**
+
+*A recorded client-server tech demo of Conjure is in preparation. [Leave your email](/#tech-demo) to get it when it ships.*

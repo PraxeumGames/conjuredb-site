@@ -130,6 +130,29 @@ const articleSvg = baseFrame(`
 
 await sharp(Buffer.from(articleSvg)).png({compressionLevel: 9}).toFile('static/img/article-borrow-checker.png');
 
+// ---- Closed Worlds article cover (.webp) & Open Graph card (.png) -------
+const closedSvg = readFileSync('static/img/closed-worlds-cover.svg');
+await sharp(closedSvg, {density: 144}).resize(1280, 720).webp({quality: 92}).toFile('static/img/closed-worlds-cover.webp');
+
+const [cwKicker] = textPath(geist, 'CONJURE // ESSAY 03', X, 148, 22, 0.09);
+const [cwLine1, cwW1] = textPath(grotesk, 'Programmers Aren’t Dying', X, 294, 68, -0.03);
+const [cwLine2, cwW2] = textPath(grotesk, 'They’re Designing “Closed Worlds”', X, 378, 52, -0.025);
+const [cwFoot] = textPath(geist, 'Solving the AI validation problem with verifiable DSLs · conjuredb.com', X, 536, 24);
+
+if (cwW1 > maxTextW || cwW2 > maxTextW) {
+  throw new Error(`Closed Worlds card headline too wide: line1=${cwW1}, line2=${cwW2}, max=${maxTextW}`);
+}
+
+const cwOgSvg = baseFrame(`
+  ${brandMark(W - X - 44, 114, 44)}
+  <path d="${cwKicker}" fill="${C.gold}"/>
+  <path d="${cwLine1}" fill="${C.ink}"/>
+  <path d="${cwLine2}" fill="${C.gold}"/>
+  <path d="${cwFoot}" fill="${C.muted}"/>
+`);
+
+await sharp(Buffer.from(cwOgSvg)).png({compressionLevel: 9}).toFile('static/img/article-closed-worlds.png');
+
 // ---- favicon.ico with PNG-encoded entries from static/img/favicon.svg ---
 const svg = readFileSync('static/img/favicon.svg');
 const sizes = [16, 32, 48];

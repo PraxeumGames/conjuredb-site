@@ -342,7 +342,16 @@ const TEST_CASES = [
 
 const ARTICLES = [
   {
-    code: 'CASE STUDY 01',
+    code: 'ESSAY 01',
+    category: 'SYSTEM DESIGN · AI',
+    title: 'Programmers aren’t dying — they’re designing “closed worlds”',
+    summary:
+      'Why solving the AI validation problem means trading sprawling imperative boilerplate for tight, verifiable domain rules.',
+    cta: 'Read essay',
+    to: '/articles/designing-closed-worlds',
+  },
+  {
+    code: 'CASE STUDY 02',
     category: 'TRANSFERS & DUPES',
     title: 'Why cross-partition transfers dupe or lose currency',
     summary:
@@ -351,7 +360,7 @@ const ARTICLES = [
     to: '/articles/borrow-checker-game-economies',
   },
   {
-    code: 'DESIGN REVIEW 02',
+    code: 'DESIGN REVIEW 03',
     category: 'STORE REFUNDS (RFC)',
     title: 'Why gems -= 500 breaks store refunds',
     summary:
@@ -448,10 +457,10 @@ function RealGameProof(): ReactNode {
             </div>
           </div>
 
-          {/* Problem-focused Deep Dives */}
+          {/* Engineering Notes & Deep Dives */}
           <div className={styles.notesWrap}>
             <div className={styles.notesBar}>
-              <span>DEEP DIVES // ECONOMY FAILURE MODES</span>
+              <span>DEEP DIVES // SYSTEM DESIGN &amp; ECONOMY FAILURE MODES</span>
               <Link to="/articles">ALL ARTICLES →</Link>
             </div>
             <div className={styles.notesGrid}>

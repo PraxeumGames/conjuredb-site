@@ -69,10 +69,10 @@ export default function BlogListPage(props: Props): ReactNode {
           <div className={`container ${styles.inner}`}>
             <header className={styles.masthead}>
               <div>
-                <span className="cdb-kicker">Conjure · Case studies</span>
-                <h1>Economy failure modes &amp; engineering notes.</h1>
+                <span className="cdb-kicker">Conjure · Engineering articles</span>
+                <h1>System design, closed worlds &amp; economy failure modes.</h1>
               </div>
-              <p>Deep dives into the bugs that break live game economies — from cross-partition dupes to store refunds.</p>
+              <p>Essays and deep dives on building verifiable game systems — from closed-world DSLs and AI validation to cross-partition dupes and store refunds.</p>
             </header>
             <div className={styles.list}>
               {items.map(({content}) => <ArticleCard key={content.metadata.permalink} post={content} />)}

@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#EDF0F5" stroke-opacity="0.036"/>
+    </pattern>
+    <radialGradient id="amberGlow" cx="0.5" cy="0.5" r="0.48">
+      <stop offset="0%" stop-color="#EAB844" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#EAB844" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0A0B0D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="serverGlow" cx="0.82" cy="0.52" r="0.38">
+      <stop offset="0%" stop-color="#58A6E8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0A0B0D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="chaosGlow" cx="0.18" cy="0.52" r="0.34">
+      <stop offset="0%" stop-color="#E56B55" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0A0B0D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="boundaryLine" x1="0" y1="150" x2="0" y2="576" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAB844" stop-opacity="0.15"/>
+      <stop offset="50%" stop-color="#EAB844" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#EAB844" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="emitBeam" x1="772" y1="0" x2="880" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAB844"/>
+      <stop offset="100%" stop-color="#58A6E8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Carbon-graphite Blueprint backdrop -->
+  <rect width="1280" height="720" fill="#0A0B0D"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#chaosGlow)"/>
+  <rect width="1280" height="720" fill="url(#amberGlow)"/>
+  <rect width="1280" height="720" fill="url(#serverGlow)"/>
+
+  <!-- Outer Blueprint CAD frame -->
+  <rect x="44" y="40" width="1192" height="640" fill="#101216" fill-opacity="0.58" stroke="#222630" stroke-width="1.5"/>
+  <rect x="44" y="40" width="380" height="3" fill="#EAB844"/>
+  <rect x="424" y="40" width="190" height="3" fill="#58A6E8"/>
+  <!-- Corner + ticks -->
+  <g stroke="#4F5A6E" stroke-width="1.5">
+    <path d="M36 40H52M44 32V48"/>
+    <path d="M1228 40H1244M1236 32V48"/>
+    <path d="M36 680H52M44 672V688"/>
+    <path d="M1228 680H1244M1236 672V688"/>
+  </g>
+
+  <!-- Header metadata bar -->
+  <line x1="44" y1="92" x2="1236" y2="92" stroke="#222630" stroke-width="1"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="72" y="72" fill="#EAB844" font-size="14" font-weight="600" letter-spacing="2.2">CLOSED WORLDS // VALIDATION ARCHITECTURE</text>
+    <text x="1208" y="72" fill="#8C95A6" font-size="14" letter-spacing="1.6" text-anchor="end">03 · SYSTEM DESIGN</text>
+  </g>
+
+  <!-- Footer metadata bar -->
+  <line x1="44" y1="628" x2="1236" y2="628" stroke="#222630" stroke-width="1"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="1.2">
+    <rect x="72" y="649" width="8" height="8" fill="#E56B55"/>
+    <text x="90" y="658" fill="#9AA3B4">UNCONSTRAINED IMPERATIVE SPRAWL</text>
+
+    <rect x="478" y="649" width="8" height="8" fill="#EAB844"/>
+    <text x="496" y="658" fill="#EDF0F5">VERIFIABLE CLOSED WORLD</text>
+
+    <rect x="852" y="649" width="8" height="8" fill="#58A6E8"/>
+    <text x="870" y="658" fill="#9AA3B4">DETERMINISTIC GENERATED OUTPUT</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- ZONE 1 (LEFT): OPEN IMPERATIVE SPRAWL / SHORTCUT GRADIENT           -->
+  <!-- =================================================================== -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="84" y="138" fill="#E56B55" font-size="13" font-weight="600" letter-spacing="1.8">OPEN GENERAL-PURPOSE CODE</text>
+    <text x="84" y="158" fill="#838DA1" font-size="12" letter-spacing="0.4">INFINITE FREEDOM · HIDDEN INVARIANTS</text>
+  </g>
+
+  <!-- Chaotic tangled coral wires -->
+  <g fill="none" stroke="#E56B55" stroke-linecap="round">
+    <path d="M126 226 C188 188, 214 282, 286 244 C332 220, 360 250, 412 248" stroke-opacity="0.52" stroke-width="1.4"/>
+    <path d="M108 326 C168 370, 210 264, 294 316 C348 350, 378 298, 412 316" stroke-opacity="0.68" stroke-width="1.6"/>
+    <path d="M150 434 C216 378, 250 478, 316 408 C356 364, 384 398, 412 390" stroke-opacity="0.58" stroke-width="1.4"/>
+    <path d="M138 518 C196 474, 240 538, 304 492 C354 456, 386 486, 412 478" stroke-opacity="0.46" stroke-width="1.3"/>
+    <path d="M196 218 C162 308, 272 346, 224 446" stroke-opacity="0.42" stroke-width="1.1" stroke-dasharray="4 6"/>
+    <path d="M294 236 C252 330, 344 388, 274 512" stroke-opacity="0.42" stroke-width="1.1" stroke-dasharray="3 5"/>
+    <path d="M132 252 C210 342, 148 424, 326 472" stroke-opacity="0.34" stroke-width="1"/>
+  </g>
+
+  <!-- Fragmented tilted imperative cards -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#D4C2BF">
+    <g transform="translate(86 202) rotate(-3)">
+      <rect width="128" height="36" rx="3" fill="#171418" stroke="#E56B55" stroke-opacity="0.55"/>
+      <text x="64" y="22" text-anchor="middle">ManualSync.cs</text>
+    </g>
+    <g transform="translate(232 222) rotate(4)">
+      <rect width="124" height="36" rx="3" fill="#171418" stroke="#E56B55" stroke-opacity="0.48"/>
+      <text x="62" y="22" text-anchor="middle">RetryHack.cs</text>
+    </g>
+    <g transform="translate(96 306) rotate(3)">
+      <rect width="138" height="36" rx="3" fill="#171418" stroke="#E56B55" stroke-opacity="0.62"/>
+      <text x="69" y="22" text-anchor="middle">DuplicatedState</text>
+    </g>
+    <g transform="translate(248 326) rotate(-4)">
+      <rect width="118" height="36" rx="3" fill="#171418" stroke="#E56B55" stroke-opacity="0.46"/>
+      <text x="59" y="22" text-anchor="middle">GlueLayer.cs</text>
+    </g>
+    <g transform="translate(114 414) rotate(-2)">
+      <rect width="136" height="36" rx="3" fill="#171418" stroke="#E56B55" stroke-opacity="0.54"/>
+      <text x="68" y="22" text-anchor="middle">LeakyCache.cs</text>
+    </g>
+    <g transform="translate(244 452) rotate(3)">
+      <rect width="126" height="36" rx="3" fill="#171418" stroke="#E56B55" stroke-opacity="0.48"/>
+      <text x="63" y="22" text-anchor="middle">ManualTx.cs</text>
+    </g>
+    <g transform="translate(102 512) rotate(2)">
+      <rect width="130" height="36" rx="3" fill="#171418" stroke="#E56B55" stroke-opacity="0.42"/>
+      <text x="65" y="22" text-anchor="middle">PromptDrift</text>
+    </g>
+  </g>
+
+  <!-- Boundary rejection markers where chaotic wires stop -->
+  <g stroke="#E56B55" stroke-width="1.6" stroke-linecap="round">
+    <circle cx="418" cy="248" r="10" fill="#1A1214"/>
+    <path d="M414 244L422 252M422 244L414 252"/>
+    <circle cx="418" cy="316" r="10" fill="#1A1214"/>
+    <path d="M414 312L422 320M422 312L414 320"/>
+    <circle cx="418" cy="390" r="10" fill="#1A1214"/>
+    <path d="M414 386L422 394M422 386L414 394"/>
+    <circle cx="418" cy="478" r="10" fill="#1A1214"/>
+    <path d="M414 474L422 482M422 474L414 482"/>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- ZONE 2 (CENTER): THE CLOSED WORLD ENCLOSURE                         -->
+  <!-- =================================================================== -->
+  <!-- Glowing vertical golden boundary rails -->
+  <line x1="444" y1="146" x2="444" y2="578" stroke="url(#boundaryLine)" stroke-width="2"/>
+  <line x1="796" y1="146" x2="796" y2="578" stroke="url(#boundaryLine)" stroke-width="2"/>
+
+  <!-- Central sanctuary chamber -->
+  <rect x="444" y="146" width="352" height="432" rx="4" fill="#13161C" fill-opacity="0.94" stroke="#EAB844" stroke-width="1.75"/>
+  <!-- Inner geometric blueprint border -->
+  <rect x="456" y="158" width="328" height="408" rx="2" fill="none" stroke="#EAB844" stroke-opacity="0.22" stroke-dasharray="4 4"/>
+  <!-- Corner registration ticks on sanctuary -->
+  <g stroke="#EAB844" stroke-width="1.8">
+    <path d="M438 146H454M444 140V156"/>
+    <path d="M786 146H802M796 140V156"/>
+    <path d="M438 578H454M444 570V586"/>
+    <path d="M786 578H802M796 570V586"/>
+  </g>
+
+  <!-- Sanctuary header -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="620" y="188" fill="#EAB844" font-size="14" font-weight="700" letter-spacing="2.4" text-anchor="middle">THE CLOSED WORLD</text>
+    <text x="620" y="209" fill="#9AA3B4" font-size="11.5" letter-spacing="1" text-anchor="middle">STRICT RULES · EXPLICIT BOUNDARIES</text>
+    <line x1="474" y1="224" x2="766" y2="224" stroke="#EAB844" stroke-opacity="0.28"/>
+  </g>
+
+  <!-- 3 crisp verifiable interior layers -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <!-- Layer 1 -->
+    <rect x="476" y="244" width="288" height="74" rx="3" fill="#0D0F14" stroke="#EAB844" stroke-opacity="0.65"/>
+    <rect x="476" y="244" width="4" height="74" fill="#EAB844"/>
+    <text x="496" y="270" fill="#EAB844" font-size="11.5" font-weight="600" letter-spacing="1.4">01 · HUMAN JUDGMENT</text>
+    <text x="496" y="294" fill="#EDF0F5" font-size="14" font-weight="600">Domain model &amp; invariants</text>
+    <path d="M736 276l5 5 10-11" stroke="#EAB844" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Layer 2 -->
+    <rect x="476" y="336" width="288" height="74" rx="3" fill="#0D0F14" stroke="#EAB844" stroke-opacity="0.65"/>
+    <rect x="476" y="336" width="4" height="74" fill="#EAB844"/>
+    <text x="496" y="362" fill="#EAB844" font-size="11.5" font-weight="600" letter-spacing="1.4">02 · COMPACT INTENT</text>
+    <text x="496" y="386" fill="#EDF0F5" font-size="14" font-weight="600">10 lines of declarative DSL</text>
+    <path d="M736 368l5 5 10-11" stroke="#EAB844" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Layer 3 -->
+    <rect x="476" y="428" width="288" height="74" rx="3" fill="#0D0F14" stroke="#58A6E8" stroke-opacity="0.72"/>
+    <rect x="476" y="428" width="4" height="74" fill="#58A6E8"/>
+    <text x="496" y="454" fill="#58A6E8" font-size="11.5" font-weight="600" letter-spacing="1.4">03 · DETERMINISTIC CHECKS</text>
+    <text x="496" y="478" fill="#EDF0F5" font-size="14" font-weight="600">Compile-time verification</text>
+    <path d="M736 460l5 5 10-11" stroke="#58A6E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Sanctuary footer metric -->
+    <rect x="476" y="520" width="288" height="34" rx="2" fill="#EAB844" fill-opacity="0.12" stroke="#EAB844" stroke-opacity="0.45"/>
+    <text x="620" y="542" fill="#F4D07A" font-size="12" font-weight="600" letter-spacing="1" text-anchor="middle">~40K LINES DSL · VERIFIED ONCE</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- ZONE 3 (RIGHT): DETERMINISTIC READABLE OUTPUT                       -->
+  <!-- =================================================================== -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="896" y="138" fill="#58A6E8" font-size="13" font-weight="600" letter-spacing="1.8">GENERATED READABLE CODE</text>
+    <text x="896" y="158" fill="#838DA1" font-size="12" letter-spacing="0.6">OPEN ANY FILE · NO OPAQUE BLACK BOX</text>
+  </g>
+
+  <!-- Clean parallel deterministic output beams -->
+  <g fill="none" stroke="url(#emitBeam)" stroke-width="1.8">
+    <path d="M796 281 H838 V238 H892"/>
+    <path d="M796 348 H892"/>
+    <path d="M796 415 H892"/>
+    <path d="M796 465 H838 V526 H892"/>
+  </g>
+  <!-- Crisp arrowheads -->
+  <g fill="#58A6E8">
+    <polygon points="896,238 886,233 886,243"/>
+    <polygon points="896,348 886,343 886,353"/>
+    <polygon points="896,415 886,410 886,420"/>
+    <polygon points="896,526 886,521 886,531"/>
+  </g>
+
+  <!-- 4 clean deterministic output modules -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <rect x="896" y="200" width="312" height="74" rx="3" fill="#12161E" stroke="#58A6E8" stroke-opacity="0.58"/>
+    <rect x="896" y="200" width="3" height="74" fill="#58A6E8"/>
+    <text x="916" y="228" fill="#EDF0F5" font-size="14" font-weight="600">AOT Client Runtime</text>
+    <text x="916" y="252" fill="#8CC4F2" font-size="12">IL2CPP-ready C# · local journal</text>
+
+    <rect x="896" y="294" width="312" height="74" rx="3" fill="#12161E" stroke="#58A6E8" stroke-opacity="0.58"/>
+    <rect x="896" y="294" width="3" height="74" fill="#58A6E8"/>
+    <text x="916" y="322" fill="#EDF0F5" font-size="14" font-weight="600">Authoritative Server</text>
+    <text x="916" y="346" fill="#8CC4F2" font-size="12">Orleans grains · replay verifier</text>
+
+    <rect x="896" y="388" width="312" height="74" rx="3" fill="#12161E" stroke="#58A6E8" stroke-opacity="0.58"/>
+    <rect x="896" y="388" width="3" height="74" fill="#58A6E8"/>
+    <text x="916" y="416" fill="#EDF0F5" font-size="14" font-weight="600">Transactions &amp; Sync</text>
+    <text x="916" y="440" fill="#8CC4F2" font-size="12">idempotency · serialization</text>
+
+    <rect x="896" y="482" width="312" height="74" rx="3" fill="#12161E" stroke="#58A6E8" stroke-opacity="0.58"/>
+    <rect x="896" y="482" width="3" height="74" fill="#58A6E8"/>
+    <text x="916" y="510" fill="#EDF0F5" font-size="14" font-weight="600">Reactive UI Views</text>
+    <text x="916" y="534" fill="#8CC4F2" font-size="12">delta updates · zero boilerplate</text>
+
+    <!-- Output scale strip -->
+    <text x="1052" y="588" fill="#8CC4F2" font-size="12.5" font-weight="600" letter-spacing="1" text-anchor="middle">1M+ LINES GENERATED · 0 MANUAL GLUE</text>
+  </g>
+</svg>
