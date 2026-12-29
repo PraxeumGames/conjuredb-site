@@ -168,7 +168,7 @@ function ProblemsSection(): ReactNode {
             tag="PROBLEMS WE SOLVE"
             title="The bugs that eat months of live-ops"
             titleId="problems-title"
-            lead="Three production failures every studio hits when building a metagame — click through each scenario to test what happens when client and server run from one set of rules."
+            lead="Four production failures every studio hits when building a metagame — click through each scenario to test what happens when client, server, and pre-ship checks run from one set of rules."
             action={<Link className={styles.inlineLink} to="/demos">Try all interactive demos →</Link>}
           />
           <ProblemExplorer />
@@ -261,9 +261,30 @@ const ALSO_HANDLED: {id: string; title: string; text: string; to?: string; linkL
   {
     id: 'A.09',
     title: 'VS Code editor support',
-    text: 'Autocomplete, go-to-definition, rename, and inline checks while writing your game rules in VS Code.',
+    text: 'Autocomplete, go-to-definition, rename, and inline formula safety checks while writing your game rules in VS Code.',
     to: '/docs/schema/schema-tooling',
     linkLabel: 'Tooling docs',
+  },
+  {
+    id: 'A.10',
+    title: 'Pre-ship economy & formula checks',
+    text: 'Catch unbounded reward loops with replayable witnesses and prove numeric bounds for overflow and divide-by-zero before launch.',
+    to: '/demos#pre-ship-verifier',
+    linkLabel: 'Try verifier demo',
+  },
+  {
+    id: 'A.11',
+    title: 'UI availability & live preview',
+    text: 'Derive button eligibility directly from the compiled command and preview exact balance/stat changes with zero live writes.',
+    to: '/docs/advanced/game-state-compiler',
+    linkLabel: 'Compiler guide',
+  },
+  {
+    id: 'A.12',
+    title: 'Patch impact & offline trace',
+    text: 'Check balance-sheet hot-reload safety and blast radius before publishing, and explain disputed grants offline without production audit logs.',
+    to: '/articles/proving-a-500-command-rpg-economy',
+    linkLabel: 'Read Ashen case study',
   },
 ];
 
@@ -279,13 +300,13 @@ function AlsoHandled(): ReactNode {
             tag="ALSO HANDLED FOR YOU"
             title="The plumbing your team stops building"
             titleId="also-handled-title"
-            lead="Every live game ends up rebuilding these nine pieces of infrastructure by hand. Conjure handles them out of the box."
+            lead="Every live game ends up rebuilding these twelve pieces of infrastructure by hand. Conjure handles them out of the box."
           />
 
           <div className={styles.specTableWrap}>
             <div className={styles.specTableBar}>
               <span>INCLUDED INFRASTRUCTURE · STUDIO PLUMBING</span>
-              <span>ITEMS A.01 – A.09</span>
+              <span>ITEMS A.01 – A.12</span>
             </div>
             <ul className={styles.specGrid}>
               {ALSO_HANDLED.map(item => (
@@ -352,6 +373,15 @@ const ARTICLES = [
   },
   {
     code: 'CASE STUDY 02',
+    category: 'PRE-SHIP VERIFICATION · ASHEN',
+    title: 'What a compiler can prove about a 500-command RPG economy before launch',
+    summary:
+      'Real verifier numbers on Ashen (503 commands, 400 views): a 3.1s gold-loop catch, 48 replayed overflow/div-by-zero bugs, 65 duplicated UI guards, and static server work budgets.',
+    cta: 'Read case study',
+    to: '/articles/proving-a-500-command-rpg-economy',
+  },
+  {
+    code: 'CASE STUDY 03',
     category: 'TRANSFERS & DUPES',
     title: 'Why cross-partition transfers dupe or lose currency',
     summary:
@@ -360,7 +390,7 @@ const ARTICLES = [
     to: '/articles/borrow-checker-game-economies',
   },
   {
-    code: 'DESIGN REVIEW 03',
+    code: 'DESIGN REVIEW 04',
     category: 'STORE REFUNDS (RFC)',
     title: 'Why gems -= 500 breaks store refunds',
     summary:
@@ -450,6 +480,13 @@ function RealGameProof(): ReactNode {
                 <dt>ACTIVE_SYSTEMS</dt>
                 <dd>Campaign, arena with ladder and defense, summoning, forge, alchemy, artifacts and runes, guild, mail, season pass and level pass, quests, shops, VIP, events.</dd>
               </div>
+              <div>
+                <dt>VERIFIER_RUN</dt>
+                <dd>
+                  Full distributed Ashen corpus (322 tables, 503 commands, 400 views, 74 schema files): caught a real <code>+600g</code> chest arbitrage loop in 3.1s, 48 replayed overflow/div-by-zero bugs (79/79 exact witnesses), 65/386 UI views duplicating command checks, and 108/503 zero-alloc commands statically proved.{' '}
+                  <Link to="/articles/proving-a-500-command-rpg-economy">Full metrics →</Link>
+                </dd>
+              </div>
             </dl>
 
             <div className={styles.dossierFoot}>
@@ -493,6 +530,7 @@ const STATUS_LEDGER = [
     items: [
       'Game rules language & VS Code editor tooling',
       'AOT client runtime (IL2CPP-safe, offline progression, instant UI updates, encrypted local saves)',
+      'Pre-ship verifier CLI: economy loop checks, exact-replayed numeric bounds, LiveOps content-diff, and offline provenance',
       'Ashen Paths full 179-table economy running offline today',
       'Self-hosted Orleans + Postgres + MinIO clan donation & mid-flight crash-recovery test',
     ],

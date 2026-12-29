@@ -7,10 +7,10 @@
   overflow: hidden;
 }
 
-/* ---- Top 3-tab selector rail ----------------------------------------- */
+/* ---- Top 4-tab selector rail ----------------------------------------- */
 .tabRail {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
   background: var(--cdb-line);
   border-bottom: 1px solid var(--cdb-line);

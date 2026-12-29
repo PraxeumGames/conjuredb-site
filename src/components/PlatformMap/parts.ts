@@ -61,6 +61,24 @@ export const PARTS: Part[] = [
     ],
   },
   {
+    id: 'pre-ship-verification',
+    name: 'Pre-ship economy & formula verification',
+    group: 'schema',
+    status: 'shipped',
+    body: 'Offline static and bounded checks run directly on the schema before shipping: catch unbounded reward faucets and arbitrage loops with replayable witnesses, prove exact safe numeric domains, and verify static command work and allocation budgets.',
+    items: [
+      'Bounded economy verifier + minimal witness replay (verify-economy / replay-economy)',
+      'Exact-replay numeric hazard proofs for overflow and divide-by-zero (infer-bounds)',
+      'Static command row, index-probe, allocation, and view-cascade bounds',
+      'Single-source UI availability and zero-mutation speculative command preview',
+    ],
+    links: [
+      {label: 'Pre-ship verifier demo', to: '/demos#pre-ship-verifier'},
+      {label: 'Ashen 503-command case study', to: '/articles/proving-a-500-command-rpg-economy'},
+      {label: 'Game-State Compiler docs', to: '/docs/advanced/game-state-compiler'},
+    ],
+  },
+  {
     id: 'ready-made-modules',
     name: 'Ready-made modules',
     group: 'schema',
@@ -167,6 +185,22 @@ export const PARTS: Part[] = [
     body: 'A no-JIT, allocation-lean bytecode lane for queries that arrive as content after the build. Same semantics as the compiled lane, verified by differential tests, running wherever AOT runs.',
     items: ['No runtime code generation', 'Bit-identical results to compiled code', 'Fast enough for a frame budget'],
     links: [{label: 'Portable interpreter', to: '/docs/query-language/portable-interpreter'}],
+  },
+  {
+    id: 'content-diff-provenance',
+    name: 'LiveOps patch diff & offline provenance',
+    group: 'liveops',
+    status: 'shipped',
+    body: 'Inspect balance-sheet patches before publication — hot-reload safety, exact cell deltas, and impacted commands/views — and trace disputed player grants offline down to the exact schema line with zero production logging overhead.',
+    items: [
+      'Zero-copy revision diff, HotReloadSafe classification, and impact closure (content-diff)',
+      'Role-scoped diff views for Client, Designer, Operator, and Auditor',
+      'Offline bytecode trace sidecars for support and economy investigations (explain-provenance)',
+    ],
+    links: [
+      {label: 'Patch impact & preview demo', to: '/demos#pre-ship-verifier'},
+      {label: 'Game-State Compiler docs', to: '/docs/advanced/game-state-compiler'},
+    ],
   },
   {
     id: 'ab-groups',

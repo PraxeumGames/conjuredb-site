@@ -53,6 +53,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Advanced Features',
       items: [
+        'advanced/game-state-compiler',
         'advanced/reactive-queries',
         'advanced/ephemeral-tables',
         'advanced/procedural-generation',

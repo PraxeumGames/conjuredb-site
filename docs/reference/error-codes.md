@@ -1275,11 +1275,26 @@ Every spelling a producer refuses, with what to write instead and the fix-it eac
 | `SCH5028` | Error | Materialized view index kind unsupported |
 | `SCH5029` | Error | Materialized index shape invalid |
 | `SCH5030` | Error | Fragment typed invocation syntax missing or malformed |
+| `SCH1037` | Error | Invalid or unsupported `budget: { ... }` / `hot_path: { ... }` / `materialize:` header option |
+| `SCH2224` | Error | Invalid `max_capacity: N` declaration on table |
+| `SCH2225` | Error | Invalid `max_per_key: N` declaration on foreign-key / indexed column |
+| `SCH5033` | Warning | Verified numeric hazard witness found by `infer-bounds` (overflow, narrowing cast overflow, or division by zero) |
+| `SCH5034` | Error | Command or view violates declared `@clock(...)` policy |
+| `UMCA001` | Error | `CommandAvailability` provenance check failed (guard references disallowed state or unverified effect) |
+| `UMCA002`–`UMCA005` | Error | `CommandAvailability` malformed `using` / `assume` binding or unsupported target command |
+| `UMCA006` | Error | `CommandAvailability` predicate exceeds command budget / purity rules |
+| `UMCA007`–`UMCA008` | Error | `CommandAvailability` incompatible parameter or assumption type |
+| `UMCA009` | Error | `CommandAvailability` call inside an unsupported incremental/delta view context (fail-closed) |
+| `UM3005` | Error | Whole-workload physical design work budget exceeded |
+| `UM4201`–`UM4205` | Error / Warning | Static resource budget violation or unproved bound (`heap`, `rows`, `probes`, `depth`, `stack`) |
+| `UMCG123`–`UMCG124` | Warning / Error | Hot command write-amplification budget exceeded by secondary index count |
+| `DP9101`–`DP9110` | Error / Info | LiveOps `content-diff` compatibility classification & fail-closed dependency-graph diagnostics |
 
 ---
 
 ## See Also
 
+- **[Pre-Ship Verification & Tools](/docs/advanced/game-state-compiler)** — Economy verifier, numeric bounds, availability, preview, budgets, content-diff, and provenance
 - **[Query Language](/docs/query-language/reference)** — Query language syntax reference
 - **[Getting Started](/docs/getting-started)** — Setup and basic usage
 - **[PGO](/docs/performance/pgo)** — Profile-Guided Optimization setup and usage

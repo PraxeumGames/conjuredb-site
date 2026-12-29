@@ -1,0 +1,146 @@
+---
+slug: proving-a-500-command-rpg-economy
+title: "What a Compiler Can Prove About a 500-Command RPG Economy Before Launch"
+description: "Real numbers from running Conjure’s pre-ship verifiers on Ashen (322 tables, 503 commands, 400 views): a 3.1-second infinite-gold catch, 48 replayed overflow and divide-by-zero bugs, 65 duplicated UI checks, and static command work budgets."
+image: /img/social-card.png
+authors: [mstislav]
+listing:
+  category: Pre-ship verification / Ashen case study
+  title: Proving a 500-Command RPG Economy
+  subtitle: Real Verifier Numbers on Ashen Before Launch
+  cover: /img/pre-ship-verifier-cover.svg
+---
+
+In [Designing Closed Worlds](/articles/designing-closed-worlds), I argued that the real payoff of moving game rules out of sprawling C# glue and into a tight domain schema isn’t less typing — it’s **what the compiler can prove once the whole world is visible in one place**.
+
+This post is the concrete test of that claim. We ran Conjure’s pre-ship verifiers against our full distributed RPG corpus (**Ashen**: **74 `.conjure` files, 322 tables, 503 commands, 400 views, 237 queries, 171 pure functions**) — not a toy benchmark, and not hand-picked unit tests.
+
+{/* truncate */}
+
+Every number below comes directly from compiled Release runs of `ConjureDB.Compiler` and `ConjureDB.Tools` on Ashen’s real schema. Where a check hit an honest boundary or refused to over-claim, we include that too.
+
+[Try the interactive pre-ship verifier demo →](/demos#pre-ship-verifier)
+
+---
+
+## 1. Catching an infinite-gold loop in 3.1 seconds
+
+Live-service economy exploits rarely look exotic. Often, one command out of 500 validates its inputs, computes a reward, credits the wallet — and forgets to consume the ticket or cooldown that was supposed to gate it.
+
+In Ashen’s `prod-f09-economy-shops-forge.conjure`, `ProdOpenIdleHourChest(chestKind, hours)` checked that `hours` was in `[1..24]` and that the chest catalog entry was enabled, then credited `hours * 600L` Gold — without debiting the player’s chest entitlement entry.
+
+Instead of waiting for players to find it on launch day, we declared Ashen’s economy contract in a top-level `economy.conjure` file (6 resources, 3 faucets, 5 sinks, 4 conservation invariants including invested-balance conservation on forge resets, and 2 progression goals) and ran `verify-economy`:
+
+| Run | Exit code | Wall time | Verdict | Measured result |
+|---|---:|---:|---|---|
+| **Before fix** (no ticket debit) | **`3`** | `3.10s` | **`CounterexampleFound`** | Caught **`ArbitrageLoop`** (`netDelta: +600 Gold`, 2-step cycle `0 → 600 → 1,200`) and **`DoubleGrantOrReplay`**. |
+| `replay-economy` on **Before** | **`0`** | — | **`reproduced: true`** | Replayed the 2-step witness deterministically → `Gold = 1,200`. |
+| **After fix** (debit 1 entitlement token) | **`0`** | `3.27s` | **`BoundReached`** | **0 counterexamples.** Honestly caps at `BoundReached` (not `ProvedBounded`) because `hours * 600L` is parametric rather than a literal constant. |
+| `replay-economy` on **After** | **`4`** | — | **`reproduced: false`** | Executed 1 step (`Gold = 600, EntitlementBalance = 0`), then refused step 2 (`StrictPareto` fails). |
+
+Two architectural properties matter here:
+1. **Machine-checkable witnesses, not vague warnings.** The solver emits a minimal JSON trace you can drop straight into CI via `replay-economy` as a permanent regression test.
+2. **Zero bloat in shipped game builds.** Adding `economy.conjure` to Ashen’s 74-file server pack changed **0 bytes** in `ServerPack/Generated` (2,397 files), **0 bytes** in `ClientPack/Generated` (2,994 files), and **0 bytes** in the distribution manifest. Verification blocks are stripped before client codegen.
+
+*Honest boundary:* Stage 2 dynamic execution inside `ConjureDB.Tools` currently runs standalone schemas and self-contained slices end-to-end; running `verify-economy --distributed` directly against a full Orleans `PartitionActivation` pack is tracked as a follow-up (the tool fails closed cleanly rather than silently skipping commands).
+
+---
+
+## 2. Finding 48 real formula bugs with 0% false-positive witnesses
+
+Static analyzers usually die on game teams for one reason: they bury real bugs under hundreds of “might overflow” warnings that nobody trusts.
+
+Conjure’s `infer-bounds` pass runs a 128-bit backward interval solver and then **replays every boundary witness through exact checked arithmetic**. If a witness doesn’t reproduce the exact failure, it is never reported as a real violation.
+
+On Ashen’s full 74-file schema (**509 analyzed sites**: 312 function parameters + 197 command expressions):
+
+- **164 `SufficientSafeBound`** — proved safe domains, including **31 tight `+1` proofs** (safe up to `N`, exact verified failure at `N + 1`).
+- **48 `RealViolationWitness`** — **45** `CheckedBinaryOverflow`, **2** `CheckedCastOverflow`, and **1** real **`DivisionByZero`**.
+- **297 `Unknown`** — fail-closed on unsupported operators or external C# functions (never guessed).
+- **79 / 79 (100%)** emitted witnesses verified by exact arithmetic replay (`verifiedByExactReplay: true`).
+
+Three real examples caught automatically on Ashen:
+
+1. **Real `DivisionByZero` in GDPR privacy ring slot** (`prod-f17-gdpr-privacy.conjure`, `ProdConsentRingSlot:seqNo`):
+   `seqNo % ringSize` with verified witness `ringSize = 0, seqNo = -9,223,372,036,854,775,808` → `DivideByZero`.
+2. **Hidden `Int64 → Int32` narrowing overflow** (`views-reward-credit.conjure`, `QuestDailyBand:target`):
+   Even though the author widened intermediate math to 64-bit `long`, replaying `progress = -2,147,483,648, target = 1` computes `-10,737,418,240L` and overflows on the final cast back to `int`.
+3. **Exact `+1` tight safe bound** (`ashen-paths.conjure`, `RecoverBookMemoryIntent:memoryId`):
+   Proved safe for `heroId` in `[-214,748,364, 214,748,364]`, with verified overflow witness at `heroId = 214,748,365, slotIndex = 3`.
+
+---
+
+## 3. Eliminating UI ↔ command rule duplication (65 of 386 views)
+
+Every metagame team knows this bug: the Upgrade button is green in Unity, the player taps it, and the server refuses with `InsufficientGold` — because the UI view re-implemented the cost check separately from the command.
+
+We audited all **386 UI views** across Ashen’s 18 `views-*.conjure` files:
+
+- **50 views** (`123` lines) declare hand-written `Can*` / `Affordable` flags,
+- **32 views** (`51` lines) hand-write `balance >= cost` checks,
+- **65 of 386 views (16.8%)** duplicate command eligibility logic by hand.
+
+Take `PetBondDetail` and `UpgradePetIntent`:
+
+```conjure
+// Before (views-ashen-paths.conjure) — hand-duplicates UpgradePetIntent guards
+| left join WalletRow wallet (card.WalletId == wallet.Id && wallet.Owner == me.Id)
+| derive {
+    owned = card.OwnedId != null,
+    belowCap = card.Level < card.MaxLevel,
+    canPay = wallet.Id != null && (wallet.Gold ?? -1) >= card.Gold && (wallet.Ore ?? -1) >= card.Ore
+  }
+| select { ..., CanBondUp = owned && belowCap && canPay }
+
+// After — single source of truth derived from the compiled command guard prefix
+| select { ..., CanBondUp = availability UpgradePetIntent(card.OwnedId, card.Revision) }
+```
+
+Paired with **speculative command `Preview`** (`OperationRegistry.Preview`), the UI can also show exact before/after numbers before the player taps Confirm — without writing a second client-side calculator and with **zero live database mutation**:
+
+- On Ashen’s real `UpgradePetIntent`: accepted preview returns exact `NextLevel` + `2` row diffs (`PetRow` + `WalletRow`); refused preview (`Gold == 0`) returns typed `InsufficientGold` + `0` row diffs — leaving live state and transaction state completely untouched.
+
+---
+
+## 4. Knowing server command cost and cascade blast radius at build time
+
+On a backend server, frame rate isn’t the metric — **tail latency (p99), per-shard CPU/memory budget, and runaway view cascades** are. Usually you find out an innocent-looking command triggers a full-table scan or fans out into 20 views during a load test — or an event launch.
+
+Running `--resource-budget-mode advisory` statically across all **503 commands** in Ashen:
+
+| Dimension | Proved within budget | Fail-closed (`Unproved` / `Violated`) |
+|---|---:|---:|
+| Call depth | **503 / 503 (100%)** | 0 |
+| Loop `stackalloc` (`CA2014`) | **0 / 503 loops** | 0 |
+| Index probes | **350 / 503 (69.6%)** | 153 |
+| Rows touched / emitted | **309 / 503 (61.4%)** | 194 |
+| Steady-state heap allocations | **108 / 503 (21.5%)** (`0 allocs, 0 bytes`) | 395 (primarily extern calls / dynamic containers) |
+| All dimensions combined | **49 / 503 (9.7%)** | 454 |
+
+Even where a command isn’t fully proved yet, the report immediately pinpoints *why*:
+- **`AdvanceChatChannelOrder`** → fully `ProvedWithinBudget`: `0 allocs / 0 bytes`, `3` rows, `3` probes, `0` cascaded views.
+- **`UpgradePetIntent`** → `heap: 0 allocs / 0 bytes`, `rows: 7`, `probes: 19`, **`cascade: 18 affected views`** — telling the engineer immediately that the command itself is cheap, while downstream view fan-out needs bounds.
+- **`ProdOpenIdleHourChest`** → `rows: 12`, `probes: 27`, `cascade: 3 views / 6 rows / 712 bytes`.
+
+And schema knowledge feeds codegen directly: adding a single `@@unique(fields: [CatalogId, Level])` declaration to `PetUpgradeConfigRow` eliminated a hash-named non-unique auto-index (`13 → 0` occurrences), cut `UpgradePetIntentCommand.g.cs` by **−20 LOC** server / **−17 LOC** client via O(1) `TryQuery`, and upgraded `CompanionCatalogueCard` from multi-row `Arrange.Rent` to `Arrange.RentOneRowPerKey`.
+
+---
+
+## 5. Safe LiveOps balance patches & offline incident traces
+
+Two daily LiveOps headaches get much quieter when the schema is closed:
+
+1. **Before publishing a balance patch (`content-diff`):** On a real `+25%` Gold patch to `PetUpgradeConfigRow` baked through `AshenContent.Bake`, `ConjureDB.Tools content-diff` classified the release as `HotReloadSafe` (`ClientRefetchRequired`), isolated the exact `1` table / `1` row / `1` column delta, and computed the reverse-dependency closure (`UpgradePetIntent` + `PetBondDetail`). Role-scoped views (`Client`, `Designer`, `Operator`, `Auditor`) ensure each consumer sees only the fields their role is authorized to inspect.
+2. **After a support ticket arrives (`explain-provenance`):** Instead of burning production CPU and storage on per-statement audit logs, compiled C# runs with **zero provenance overhead**. When you need to explain why a player’s balance changed, you replay the command offline on the bytecode lane against a pre-built sidecar (`15,326` indexed sites across all 503 Ashen commands) and get the exact statement trace down to the `.conjure` line and column.
+
+---
+
+## Why this works only in a closed world
+
+None of these tools required annotating C# services with custom attributes or maintaining parallel mock suites. Every one of them reads the **same `.conjure` schema** that already compiles the Unity client and the Orleans server.
+
+Because tables, ownership, commands, views, and numeric types are closed and explicit, the compiler can move a whole class of live-ops failures — economy loops, formula overflows, UI/server drift, runaway cascades, and blind balance patches — **left of launch**.
+
+- [Try the interactive pre-ship verifier demo →](/demos#pre-ship-verifier)
+- [Read the full CLI & schema reference →](/docs/advanced/game-state-compiler)
+- *Want a walkthrough of the client + server + verifier pipeline on Ashen? [Leave your email for the tech demo](/#tech-demo) or [email Mstislav](mailto:mstislav@conjuredb.com).*

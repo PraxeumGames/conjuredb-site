@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="420" viewBox="0 0 620 420" fill="none">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#E8C06E" stroke-opacity=".095"/></pattern>
+    <radialGradient id="light" cx="0" cy="0" r="1" gradientTransform="translate(310 196) rotate(90) scale(225 340)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#795824" stop-opacity=".34"/><stop offset="1" stop-color="#15161B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="#101216" d="M0 0h620v420H0z"/>
+  <path fill="url(#grid)" d="M0 0h620v420H0z"/>
+  <path fill="url(#light)" d="M0 0h620v420H0z"/>
+  <path d="M44 76V51h25m482 0h25v25M44 344v25h25m482 0h25v-25" stroke="#C49A50" stroke-opacity=".5"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="69" y="77" fill="#D6B573" font-size="12" letter-spacing="2">PRE-SHIP VERIFICATION</text>
+    <text x="551" y="77" fill="#A4A19B" font-size="12" letter-spacing="1.1" text-anchor="end">ASHEN · 503 COMMANDS</text>
+
+    <!-- Three proof cards -->
+    <g stroke="#323847" fill="#15181E">
+      <rect x="68" y="116" width="148" height="176" rx="6"/>
+      <rect x="236" y="116" width="148" height="176" rx="6"/>
+      <rect x="404" y="116" width="148" height="176" rx="6"/>
+    </g>
+    <path d="M68 118h148" stroke="#E56B55" stroke-width="2.5"/>
+    <path d="M236 118h148" stroke="#E9C16C" stroke-width="2.5"/>
+    <path d="M404 118h148" stroke="#58A6E8" stroke-width="2.5"/>
+
+    <text x="84" y="144" fill="#E56B55" font-size="10.5" letter-spacing="1.2">ECONOMY LOOP</text>
+    <text x="84" y="190" fill="#EEE5D2" font-size="30" font-weight="700">3.1s</text>
+    <text x="84" y="218" fill="#B8AF9E" font-size="11">+600g cycle caught</text>
+    <text x="84" y="236" fill="#B8AF9E" font-size="11">2-step witness</text>
+    <text x="84" y="268" fill="#E56B55" font-size="10.5">EXIT 3 → FIXED</text>
+
+    <text x="252" y="144" fill="#E9C16C" font-size="10.5" letter-spacing="1.2">FORMULA BOUNDS</text>
+    <text x="252" y="190" fill="#EEE5D2" font-size="30" font-weight="700">48</text>
+    <text x="252" y="218" fill="#B8AF9E" font-size="11">real bugs (509 sites)</text>
+    <text x="252" y="236" fill="#B8AF9E" font-size="11">Div0 + cast overflow</text>
+    <text x="252" y="268" fill="#E9C16C" font-size="10.5">79/79 REPLAYED</text>
+
+    <text x="420" y="144" fill="#58A6E8" font-size="10.5" letter-spacing="1.2">SERVER BUDGETS</text>
+    <text x="420" y="190" fill="#EEE5D2" font-size="30" font-weight="700">108</text>
+    <text x="420" y="218" fill="#B8AF9E" font-size="11">zero-alloc commands</text>
+    <text x="420" y="236" fill="#B8AF9E" font-size="11">exact view cascades</text>
+    <text x="420" y="268" fill="#58A6E8" font-size="10.5">PROVED AT BUILD</text>
+
+    <path d="M68 330h484" stroke="#D9B371" stroke-opacity=".18"/>
+    <circle cx="73" cy="348" r="3" fill="#E9C16C"/>
+    <text x="85" y="352" fill="#B8AF9E" font-size="11" letter-spacing="1.2">ONE SCHEMA · VERIFIED BEFORE SHIPPING</text>
+  </g>
+</svg>

@@ -11,6 +11,7 @@ import ClanRewardDemo from '@site/src/components/ClanRewardDemo';
 import AuctionSafetyDemo from '@site/src/components/AuctionSafetyDemo';
 import PassRefundDemo from '@site/src/components/PassRefundDemo';
 import CompanionDemo from '@site/src/components/CompanionDemo';
+import PreShipVerifierDemo from '@site/src/components/PreShipVerifierDemo';
 import mk from './marketing.module.css';
 import styles from './demos.module.css';
 
@@ -20,18 +21,19 @@ const CORE_CATALOG = [
   {id: 'reactive-ui', num: '03', title: 'Multi-currency shop', evidence: 'Checked rules'},
   {id: 'companions', num: '04', title: 'Companion upgrades', evidence: 'Ashen Paths'},
   {id: 'replay', num: '05', title: 'Offline journal & cheat check', evidence: 'Client ↔ server flow'},
+  {id: 'pre-ship-verifier', num: '06', title: 'Pre-ship economy & patch verifier', evidence: 'Ashen 503-command run'},
 ] as const;
 
 const EXTENDED_CATALOG = [
-  {id: 'pass-refunds', num: '06', title: 'Season Pass refunds', evidence: 'Commerce RFC'},
-  {id: 'gameplay-state', num: '07', title: 'Frame collision to XP', evidence: 'Client engine'},
-  {id: 'feature-slice', num: '08', title: 'Battle Pass module', evidence: 'Feature structure'},
+  {id: 'pass-refunds', num: '07', title: 'Season Pass refunds', evidence: 'Commerce RFC'},
+  {id: 'gameplay-state', num: '08', title: 'Frame collision to XP', evidence: 'Client engine'},
+  {id: 'feature-slice', num: '09', title: 'Battle Pass module', evidence: 'Feature structure'},
 ] as const;
 
 const EXTENDED_STAGE_DEMOS = [
   {
     id: 'gameplay-state',
-    kicker: '07 · Client engine · Frame state',
+    kicker: '08 · Client engine · Frame state',
     title: 'A collision in one frame updates lasting progression.',
     description:
       'Watch the fighter collide with an orb. A transient HitEvent appears for one frame, then a rule updates persistent XP after the frame commits.',
@@ -44,7 +46,7 @@ const EXTENDED_STAGE_DEMOS = [
   },
   {
     id: 'feature-slice',
-    kicker: '08 · Feature modularity · Battle Pass',
+    kicker: '09 · Feature modularity · Battle Pass',
     title: 'Keep a feature’s data, rules, and UI together.',
     description:
       'A battle pass illustrates how one module owns its tables, commands, and UI views so features don’t sprawl across global managers and can be carried into your next game.',
@@ -89,7 +91,7 @@ export default function Demos(): ReactNode {
             <div className={styles.shelfBlock}>
               <div className={styles.shelfBar}>
                 <span>01 // CORE METAGAME SCENARIOS</span>
-                <span>5 INTERACTIVE DEMOS</span>
+                <span>6 INTERACTIVE DEMOS</span>
               </div>
               <nav className={styles.catalogCore} aria-label="Core metagame demos">
                 {CORE_CATALOG.map(item => (
@@ -131,11 +133,11 @@ export default function Demos(): ReactNode {
               <div className={styles.shelfBannerInner}>
                 <div>
                   <span className={styles.shelfCode}>SEC 01 // CORE METAGAME SCENARIOS</span>
-                  <h2>Five everyday studio problems, live in the browser</h2>
+                  <h2>Six everyday studio problems, live in the browser</h2>
                 </div>
                 <p>
                   Offline progression, safe player-to-player payouts, shared shop stock, reactive
-                  wallets, and server replay against tampered journals.
+                  wallets, server replay, and pre-ship economy &amp; balance verification.
                 </p>
               </div>
             </div>
@@ -195,6 +197,8 @@ export default function Demos(): ReactNode {
               </div>
             </div>
           </section>
+
+          <PreShipVerifierDemo />
 
           {/* SHELF 02: EXTENDED DESIGN & ENGINE EXPLORATIONS */}
           <div id="four-things" className={styles.shelfBannerAlt}>

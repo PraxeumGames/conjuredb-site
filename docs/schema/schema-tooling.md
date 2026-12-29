@@ -1,7 +1,7 @@
 # ConjureDB Schema Tooling Reference
 
 > CLI commands, LSP support, migration integration, diagnostics, examples, and best practices for the ConjureDB Schema DSL.
-> For schema syntax reference, see [Schema Language](/docs/schema/schema-language).
+> For schema syntax reference, see [Schema Language](/docs/schema/schema-language). For pre-ship verification tools (`verify-economy`, `infer-bounds`, `content-diff`, `explain-deadlines`, `explain-provenance`, and resource budgets), see [Pre-Ship Verification & Tools](/docs/advanced/game-state-compiler).
 
 ---
 

@@ -18,7 +18,7 @@ const DONATE_TO_CLAN = `command DonateToClan(amount: long) -> long {
     return me.Gold
 }`;
 
-type ProblemId = 'dupes' | 'offline' | 'ui';
+type ProblemId = 'dupes' | 'offline' | 'ui' | 'verifier';
 type DupeStep = 'idle' | 'crashed' | 'recovered';
 type OfflineStep = 'offline' | 'pending_honest' | 'pending_tampered' | 'verified' | 'rejected';
 
@@ -26,6 +26,7 @@ const TABS: {id: ProblemId; num: string; label: string; sub: string}[] = [
   {id: 'dupes', num: '01', label: 'DUPES & CRASHES', sub: 'TRANSFERS & PAYOUTS'},
   {id: 'offline', num: '02', label: 'OFFLINE & ANTI-CHEAT', sub: 'SIGNAL VS. TAMPERING'},
   {id: 'ui', num: '03', label: 'STALE UI & SPAGHETTI', sub: 'SHARED STATE ON SCREEN'},
+  {id: 'verifier', num: '04', label: 'ECONOMY & FORMULA BUGS', sub: 'PRE-SHIP VERIFICATION'},
 ];
 
 export default function ProblemExplorer(): ReactNode {
@@ -40,6 +41,9 @@ export default function ProblemExplorer(): ReactNode {
 
   // Tab 03 live companion shared-wallet micro-sim
   const [upgradedPet, setUpgradedPet] = useState<'raven' | 'wisp' | null>(null);
+
+  // Tab 04 live pre-ship economy verifier micro-sim
+  const [chestPatched, setChestPatched] = useState(false);
 
   const oreImg = useBaseUrl('/img/ashen-ore.webp');
   const goldImg = useBaseUrl('/img/clan-treasury/gold.webp');
@@ -651,6 +655,117 @@ export default function ProblemExplorer(): ReactNode {
               <div className={styles.paneLinks}>
                 <Link to="/demos#companions">Try full companion demo →</Link>
                 <Link to="/demos#reactive-ui">Try multi-currency shop →</Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 04: ECONOMY & FORMULA BUGS */}
+      {active === 'verifier' && (
+        <div
+          className={styles.panel}
+          role="tabpanel"
+          id="prob-panel-verifier"
+          aria-labelledby="prob-tab-verifier">
+          <div className={styles.panelHead}>
+            <span className={styles.panelTag}>SCENARIO 04 · PRE-SHIP VERIFICATION</span>
+            <h3>One missing debit or formula overflow slips past QA into live</h3>
+          </div>
+
+          <div className={styles.compareGrid}>
+            <div className={styles.breaksPane}>
+              <div className={styles.paneHeader}>
+                <span className={styles.badgeBad}>WHAT BREAKS TODAY</span>
+                <span className={styles.paneSub}>3 SILENT LIVE-OPS FAILURES</span>
+              </div>
+              <ul className={styles.failureList}>
+                <li>
+                  <span className={styles.failCode}>[!]</span>
+                  <div>
+                    <strong>Unbounded reward faucets</strong>
+                    <p>
+                      One command out of 500 forgets to debit an entitlement ticket → players loop
+                      it for infinite gold before anyone notices.
+                    </p>
+                  </div>
+                </li>
+                <li>
+                  <span className={styles.failCode}>[!]</span>
+                  <div>
+                    <strong>Late-progression overflows &amp; divide-by-zero</strong>
+                    <p>
+                      Formulas look fine on level-10 test saves, then crash or wrap when a high-tier
+                      player or zero-sized config hits production.
+                    </p>
+                  </div>
+                </li>
+                <li>
+                  <span className={styles.failCode}>[!]</span>
+                  <div>
+                    <strong>Blind balance patches</strong>
+                    <p>
+                      Editing a price sheet in a 74-file game without knowing which commands and
+                      UI screens break — or whether it can hot-reload safely.
+                    </p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div className={styles.solvedPane}>
+              <div className={styles.paneHeader}>
+                <span className={styles.badgeGood}>TRY IT · WITH CONJURE</span>
+                <span className={styles.paneSub}>ASHEN PATHS · 503-COMMAND RUN</span>
+              </div>
+
+              <div className={styles.simBox} aria-live="polite">
+                <div className={styles.walletStrip}>
+                  <span className={styles.walletVal}>
+                    <img src={goldImg} alt="" width="16" height="16" />
+                    <strong>ProdOpenIdleHourChest</strong>
+                  </span>
+                  <span className={styles.walletMeta}>
+                    {chestPatched ? 'EXIT 0 · 0 EXPLOITS' : 'EXIT 3 · ARBITRAGE LOOP (3.10s)'}
+                  </span>
+                </div>
+
+                <div className={styles.simControls}>
+                  <span className={chestPatched ? styles.simVerdictGood : styles.simHint}>
+                    {chestPatched
+                      ? 'Fixed: consumes 1 entitlement ticket on step 1 → pre-fix attack refused on step 2 (reproduced = false).'
+                      : 'Bug found: 2-step cycle 0 → 600 → 1,200 Gold (+600g net per call, zero cost).'}
+                  </span>
+                  <button
+                    type="button"
+                    className={chestPatched ? styles.simReset : styles.simPrimary}
+                    onClick={() => setChestPatched(v => !v)}>
+                    {chestPatched ? 'Revert to buggy rule' : 'Apply debit fix & re-check'}
+                  </button>
+                </div>
+              </div>
+
+              <ol className={styles.traceList}>
+                <li className={styles.traceGold}>
+                  <span className={styles.traceTag}>FORMULA PROOFS</span>
+                  <p>
+                    <code>infer-bounds</code> checked 509 sites in Ashen and caught 48 real bugs
+                    (including a live <code>DivisionByZero</code> and <code>Int64 → Int32</code>{' '}
+                    cast overflows) — 79/79 witnesses verified by exact replay.
+                  </p>
+                </li>
+                <li className={styles.traceServer}>
+                  <span className={styles.traceTag}>PATCH IMPACT</span>
+                  <p>
+                    <code>content-diff</code> classifies balance patches (<code>HotReloadSafe</code>
+                    ) and lists every affected command and view before publishing.
+                  </p>
+                </li>
+              </ol>
+
+              <div className={styles.paneLinks}>
+                <Link to="/demos#pre-ship-verifier">Try full pre-ship verifier demo →</Link>
+                <Link to="/articles/proving-a-500-command-rpg-economy">Read Ashen case study →</Link>
               </div>
             </div>
           </div>
