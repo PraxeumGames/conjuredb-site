@@ -101,6 +101,7 @@ export default function GameTour(): ReactNode {
   const lastDriverRef = useRef<'page' | 'code'>('page');
   const codeRafRef = useRef<number>(0);
   const pageAnimRef = useRef<number>(0);
+  const codeAnimRef = useRef<number>(0);
   const codeSyncTimerRef = useRef<number>(0);
 
   // Silky cubic-eased window scroll (smoother & more consistent than native behavior:'smooth')
@@ -124,6 +125,31 @@ export default function GameTour(): ReactNode {
       }
     }
     pageAnimRef.current = window.requestAnimationFrame(step);
+  }
+
+  // Matching cubic-eased scroll for the sticky code viewport
+  function smoothScrollCodeTo(targetTop: number, durationMs = 460) {
+    const el = codeScrollRef.current;
+    if (!el) return;
+    if (codeAnimRef.current) window.cancelAnimationFrame(codeAnimRef.current);
+    const startTop = el.scrollTop;
+    const diff = targetTop - startTop;
+    if (Math.abs(diff) < 3) return;
+    const startTime = performance.now();
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+    codeLockUntilRef.current = Date.now() + durationMs + 140;
+
+    function step(now: number) {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / durationMs);
+      el!.scrollTop = startTop + diff * easeOutCubic(t);
+      if (t < 1) {
+        codeAnimRef.current = window.requestAnimationFrame(step);
+      } else {
+        codeAnimRef.current = 0;
+      }
+    }
+    codeAnimRef.current = window.requestAnimationFrame(step);
   }
 
   function handleInspect(doc: ConstructDoc, target: HTMLElement) {
@@ -193,6 +219,7 @@ export default function GameTour(): ReactNode {
       if (rafId) window.cancelAnimationFrame(rafId);
       if (codeRafRef.current) window.cancelAnimationFrame(codeRafRef.current);
       if (pageAnimRef.current) window.cancelAnimationFrame(pageAnimRef.current);
+      if (codeAnimRef.current) window.cancelAnimationFrame(codeAnimRef.current);
       if (codeSyncTimerRef.current) window.clearTimeout(codeSyncTimerRef.current);
     };
   }, []);
@@ -203,10 +230,7 @@ export default function GameTour(): ReactNode {
     const pre = codeScrollRef.current;
     if (!pre) return;
     if (active === 'currencies') {
-      if (pre.scrollTop > 4) {
-        codeLockUntilRef.current = Date.now() + 550;
-        pre.scrollTo({top: 0, behavior: 'smooth'});
-      }
+      if (pre.scrollTop > 4) smoothScrollCodeTo(0, 460);
       return;
     }
     const focusedNodes = pre.querySelectorAll<HTMLElement>('[data-focused="true"]');
@@ -220,9 +244,8 @@ export default function GameTour(): ReactNode {
 
     if (blockTop >= viewTop + 12 && blockBottom <= viewBottom - 12) return;
 
-    codeLockUntilRef.current = Date.now() + 550;
     const targetTop = Math.max(0, blockTop - 24);
-    pre.scrollTo({top: targetTop, behavior: 'smooth'});
+    smoothScrollCodeTo(targetTop, 460);
   }, [active]);
 
   // Reverse sync: when the user manually scrolls the code pane, highlight & scroll the matching left chapter
@@ -487,12 +510,14 @@ export default function GameTour(): ReactNode {
             )}
 
             <div className={styles.dock} aria-live="polite">
-              <LiveDock
-                chapter={active}
-                chestFixed={chestFixed}
-                walletGold={walletGold}
-                patchPct={patchPct}
-              />
+              <div key={active} className={styles.dockEnter}>
+                <LiveDock
+                  chapter={active}
+                  chestFixed={chestFixed}
+                  walletGold={walletGold}
+                  patchPct={patchPct}
+                />
+              </div>
             </div>
           </div>
         </aside>
