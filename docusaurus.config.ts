@@ -94,6 +94,7 @@ const config: Config = {
       title: 'Conjure',
       logo: {alt: 'Conjure', src: 'img/logo-light.svg', srcDark: 'img/logo.svg', width: 24, height: 24},
       items: [
+        {to: '/tour', label: 'Tour', position: 'left'},
         {to: '/platform', label: 'Platform', position: 'left'},
         {to: '/demos', label: 'Demos', position: 'left'},
         {to: '/articles', label: 'Articles', position: 'left'},
@@ -131,6 +132,7 @@ const config: Config = {
         {
           title: 'Product',
           items: [
+            {label: '8-Step RPG Tour', to: '/tour'},
             {label: 'Platform', to: '/platform'},
             {label: 'Demos', to: '/demos'},
             {label: 'Articles', to: '/articles'},

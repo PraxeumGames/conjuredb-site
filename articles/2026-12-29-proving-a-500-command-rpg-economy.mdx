@@ -17,7 +17,7 @@ That claim is easy to make in the abstract. Here is how each pre-ship check **ac
 
 {/* truncate */}
 
-[Try the interactive demo in your browser →](/demos#pre-ship-verifier)
+[Take the 8-step guided RPG tour →](/tour) · [Try the interactive verifier demo →](/demos#pre-ship-verifier)
 
 ---
 
@@ -40,25 +40,19 @@ command OpenIdleHourChest(chestKind: int, hours: int) -> long {
 ```
 
 ### What you declare
-Next to your tables and commands, you add a top-level `economy` block declaring which table columns represent currencies, which commands are faucets/sinks, and which conservation laws must hold:
+Currencies live in a LiveOps-driven catalog (`CurrencyConfig`) and one keyed player ledger (`@currency(key: CurrencyId)` with config-bound `@range(0..CurrencyConfig(CurrencyId).MaxCap)`), so adding a new weekend event currency in JSON requires **zero schema edits**. For stable entities like `Gold` or `ChestTicket`, typed aliases eliminate magic IDs, and cross-table laws stay short top-level invariants:
 
 ```conjure
-economy resource Gold {
-    source: CurrencyLedgerRow(CurrencyId == 1).Balance
-    cap: 999999999999L
-}
+alias Gold        = CurrencyRow(Owner == me.Id && CurrencyId == CurrencyId.Gold)
+alias ChestTicket = CurrencyRow(Owner == me.Id && CurrencyId == CurrencyId.IdleChestTicket)
 
-economy faucet OpenIdleHourChest {
-    grants: [Gold]
-}
-
-economy invariant ForgeResetConservation {
-    // Resetting forged gear can never create gold or ore out of thin air
-    delta(Gold) + delta(ForgeGearRow.InvestedGold) <= 0L
+invariant ForgeResetConservation {
+    // Resetting forged gear can never create gold out of thin air
+    delta(Gold.Balance) + delta(ForgeGearRow.InvestedGold) <= 0L
 }
 ```
 
-`economy` blocks are **build/CI-only**: the compiler strips them before client and network codegen. Adding Ashen’s full economy spec (6 resources, 3 faucets, 5 sinks, 4 invariants, 2 goals) changed **0 bytes** in the generated Unity client (2,994 files) and **0 bytes** in the network manifest.
+Verification invariants are **build/CI-only**: the compiler strips them before client and network codegen. Adding Ashen’s full economy verification rules changed **0 bytes** in the generated Unity client (2,994 files) and **0 bytes** in the network manifest.
 
 ### How it works under the hood
 The verifier runs in **two stages**:
@@ -210,6 +204,7 @@ Recording per-statement audit logs inside hot gameplay commands burns server CPU
 
 None of these tools require maintaining parallel mocks, annotating C# services with custom attributes, or trusting hand-written checklists. Every check runs on the **exact same `.conjure` schema** that compiles your Unity client and .NET server.
 
+- [Take the 8-step guided RPG walkthrough →](/tour)
 - [Try all three verifier workflows interactively →](/demos#pre-ship-verifier)
 - [Read the full CLI & schema reference →](/docs/advanced/game-state-compiler)
 - *Want to see the client, server, and verifier pipeline running on Ashen? [Leave your email for the tech demo](/#tech-demo) or [email Mstislav](mailto:mstislav@conjuredb.com).*

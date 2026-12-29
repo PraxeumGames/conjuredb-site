@@ -88,11 +88,11 @@ function Hero(): ReactNode {
                 an offline-first Unity client and a self-hosted .NET server.
               </p>
               <div className={styles.heroCtas}>
-                <Link className="button button--primary button--lg" to="#tech-demo">
-                  Get the tech demo
+                <Link className="button button--primary button--lg" to="/tour">
+                  Take the 8-step RPG tour →
                 </Link>
-                <Link className="button button--secondary button--lg" to="#problems">
-                  See the problems we solve ↓
+                <Link className="button button--secondary button--lg" to="#tech-demo">
+                  Get the tech demo
                 </Link>
               </div>
             </div>
@@ -192,7 +192,7 @@ function RootCause(): ReactNode {
             title="Why every feature takes twice as long"
             titleId="one-schema-title"
             lead="The client needs each rule to feel instant and work offline. The server needs it to stop cheats. Keeping two separate implementations in step — plus the glue between them — is where bugs and delays multiply."
-            action={<Link className={styles.inlineLink} to="/how-it-works">How it works under the hood →</Link>}
+            action={<Link className={styles.inlineLink} to="/tour">Walk through a 3-feature RPG in 8 steps →</Link>}
           />
           <div className={styles.schematicFrame}>
             <div className={styles.schematicBar}>
