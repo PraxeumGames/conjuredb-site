@@ -1,238 +1,295 @@
-import {useState, type KeyboardEvent, type ReactNode} from 'react';
+import {useEffect, useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import CodeBlock from '@theme/CodeBlock';
-import {CUMULATIVE_SCHEMA_LINES, TOUR_STEPS} from './steps';
+import {CINEMA_SCENES, FULL_MINI_RPG_CODE} from './scenes';
+import {SceneVisual} from './SceneVisuals';
 import styles from './styles.module.css';
 
+const TOTAL_MS = CINEMA_SCENES.reduce((acc, s) => acc + s.durationMs, 0);
+
+function formatSec(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+}
+
 export default function GameTour(): ReactNode {
-  const [stepIndex, setStepIndex] = useState(0);
-  const [showFullSchema, setShowFullSchema] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [sceneIdx, setSceneIdx] = useState(0);
+  const [elapsedInScene, setElapsedInScene] = useState(0);
+  const [showFullModal, setShowFullModal] = useState(false);
 
-  const [ticketDebitOn, setTicketDebitOn] = useState(false);
-  const [previewGold, setPreviewGold] = useState<number>(600);
-  const [patchPct, setPatchPct] = useState<0 | 25 | 50>(25);
+  const scene = CINEMA_SCENES[sceneIdx];
+  const progress = Math.min(1, elapsedInScene / scene.durationMs);
+  const beat: 0 | 1 | 2 = progress < 0.33 ? 0 : progress < 0.67 ? 1 : 2;
 
-  const step = TOUR_STEPS[stepIndex];
-  const isFirst = stepIndex === 0;
-  const isLast = stepIndex === TOUR_STEPS.length - 1;
+  const elapsedBefore = CINEMA_SCENES.slice(0, sceneIdx).reduce((a, s) => a + s.durationMs, 0);
+  const totalElapsed = Math.min(TOTAL_MS, elapsedBefore + elapsedInScene);
 
-  function go(next: number) {
-    setStepIndex(Math.max(0, Math.min(TOUR_STEPS.length - 1, next)));
-    setShowFullSchema(false);
-  }
+  // Smooth timer while playing
+  useEffect(() => {
+    if (!started || !playing || showFullModal) return;
+    const tickMs = 80;
+    const id = window.setInterval(() => {
+      setElapsedInScene(prev => {
+        const next = prev + tickMs;
+        if (next >= scene.durationMs) {
+          if (sceneIdx < CINEMA_SCENES.length - 1) {
+            setSceneIdx(i => i + 1);
+            return 0;
+          }
+          setPlaying(false);
+          return scene.durationMs;
+        }
+        return next;
+      });
+    }, tickMs);
+    return () => window.clearInterval(id);
+  }, [started, playing, showFullModal, sceneIdx, scene.durationMs]);
 
-  function onRailKeyDown(e: KeyboardEvent<HTMLButtonElement>, idx: number) {
-    let next: number | null = null;
-    if (e.key === 'ArrowRight') next = (idx + 1) % TOUR_STEPS.length;
-    else if (e.key === 'ArrowLeft') next = (idx - 1 + TOUR_STEPS.length) % TOUR_STEPS.length;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = TOUR_STEPS.length - 1;
-    if (next !== null) {
-      e.preventDefault();
-      go(next);
-      document.getElementById(`tour-step-btn-${TOUR_STEPS[next].id}`)?.focus();
+  // Keyboard shortcuts when cinema is active (Space = play/pause, Arrows = prev/next)
+  useEffect(() => {
+    if (!started) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setPlaying(p => !p);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        jumpTo(sceneIdx + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        jumpTo(sceneIdx - 1);
+      } else if (e.key === 'Escape' && showFullModal) {
+        setShowFullModal(false);
+      }
     }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [started, sceneIdx, showFullModal]);
+
+  function startTour() {
+    setStarted(true);
+    setSceneIdx(0);
+    setElapsedInScene(0);
+    setPlaying(true);
   }
 
-  const displayedCode =
-    step.interactive === 'chest-bug' && !ticketDebitOn
-      ? step.code.replace(
-          '    update ChestTicket { Balance -= 1L }\n',
-          '    // (missing!) update ChestTicket { Balance -= 1L }\n',
-        )
-      : step.code;
+  function jumpTo(nextIdx: number) {
+    const clamped = Math.max(0, Math.min(CINEMA_SCENES.length - 1, nextIdx));
+    setSceneIdx(clamped);
+    setElapsedInScene(0);
+  }
 
-  const patchedCost = Math.round(400 * (1 + patchPct / 100));
+  function togglePlay() {
+    if (!playing && sceneIdx === CINEMA_SCENES.length - 1 && elapsedInScene >= scene.durationMs) {
+      setSceneIdx(0);
+      setElapsedInScene(0);
+      setPlaying(true);
+      return;
+    }
+    setPlaying(p => !p);
+  }
 
-  return (
-    <div className={styles.wrap}>
-      {/* Slim single-row stepper */}
-      <nav className={styles.rail} role="tablist" aria-label="Walkthrough steps">
-        {TOUR_STEPS.map((s, idx) => {
-          const active = idx === stepIndex;
-          const done = idx < stepIndex;
-          return (
+  // ---- INTRO SCREEN (clean summary + Start button, zero clutter) ----
+  if (!started) {
+    return (
+      <section className={styles.introCard} aria-labelledby="tour-intro-title">
+        <div className={styles.introMeta}>
+          <span>INTERACTIVE WALKTHROUGH</span>
+          <span>8 SCENES · ~60 SECONDS</span>
+        </div>
+        <h1 id="tour-intro-title" className={styles.introTitle}>
+          Watch a 3-feature RPG compile and verify itself.
+        </h1>
+        <p className={styles.introLead}>
+          Currencies, gear upgrades, clans, and a timed event shop — written once in ~95 lines of
+          Conjure. Press start to watch how one schema generates your client and server, catches an
+          infinite-gold bug, drives UI buttons, and verifies LiveOps patches.
+        </p>
+        <div className={styles.introActions}>
+          <button type="button" className={styles.startBtn} onClick={startTour}>
+            <span aria-hidden="true">▶</span> Start walkthrough
+          </button>
+          <span className={styles.introHint}>Auto-plays like a video · Pause or jump anytime</span>
+        </div>
+        <div className={styles.chapterPreview}>
+          {CINEMA_SCENES.map(s => (
             <button
               key={s.id}
-              id={`tour-step-btn-${s.id}`}
               type="button"
-              role="tab"
-              tabIndex={active ? 0 : -1}
-              aria-selected={active}
-              aria-controls={`tour-panel-${s.id}`}
-              className={active ? styles.pillActive : done ? styles.pillDone : styles.pill}
-              onClick={() => go(idx)}
-              onKeyDown={e => onRailKeyDown(e, idx)}>
+              className={styles.chapterChip}
+              onClick={() => {
+                setStarted(true);
+                setSceneIdx(CINEMA_SCENES.findIndex(x => x.id === s.id));
+                setElapsedInScene(0);
+                setPlaying(true);
+              }}>
               <span>{s.num}</span>
-              <em>{s.shortTitle}</em>
+              <em>{s.label}</em>
             </button>
-          );
-        })}
-      </nav>
+          ))}
+        </div>
+      </section>
+    );
+  }
 
-      {/* Main focused lesson card */}
-      <article
-        className={styles.card}
-        role="tabpanel"
-        id={`tour-panel-${step.id}`}
-        aria-labelledby={`tour-step-btn-${step.id}`}>
-        <div className={styles.cardHead}>
-          <div>
-            <span className={styles.stepLabel}>
-              STEP {step.num} OF 0{TOUR_STEPS.length}
-            </span>
-            <h2>{step.title}</h2>
+  const finished = !playing && sceneIdx === CINEMA_SCENES.length - 1 && elapsedInScene >= scene.durationMs;
+
+  // ---- CINEMA PLAYER ----
+  return (
+    <section className={styles.cinema} aria-label="Conjure interactive walkthrough player">
+      {/* Top HUD */}
+      <div className={styles.hud}>
+        <div className={styles.hudLeft}>
+          <span className={playing ? styles.dotLive : styles.dotPaused} aria-hidden="true" />
+          <span className={styles.hudState}>{playing ? 'PLAYING' : finished ? 'FINISHED' : 'PAUSED'}</span>
+          <span className={styles.hudSep}>/</span>
+          <span className={styles.hudScene}>
+            SCENE {scene.num} OF 0{CINEMA_SCENES.length} · {scene.tag}
+          </span>
+        </div>
+        <div className={styles.hudRight}>
+          <button
+            type="button"
+            className={styles.hudBtn}
+            onClick={() => setShowFullModal(v => !v)}>
+            {showFullModal ? 'Back to player' : 'Full ~95-line schema'}
+          </button>
+          <button
+            type="button"
+            className={styles.hudBtn}
+            onClick={() => {
+              setStarted(false);
+              setPlaying(false);
+            }}>
+            Exit
+          </button>
+        </div>
+      </div>
+
+      {/* Main Cinema Frame */}
+      {showFullModal ? (
+        <div className={styles.fullSchemaStage}>
+          <CodeBlock language="conjure" showLineNumbers title="mini-rpg.conjure · Complete 3-feature RPG">
+            {FULL_MINI_RPG_CODE}
+          </CodeBlock>
+        </div>
+      ) : (
+        <div className={styles.stage} key={scene.id}>
+          {/* Left: Live Animated Code Canvas */}
+          <div className={styles.codeCanvas}>
+            <div className={styles.canvasBar}>
+              <span>{scene.filename}</span>
+              <span className={styles.beatDots} aria-hidden="true">
+                {[0, 1, 2].map(b => (
+                  <i key={b} className={beat >= b ? styles.beatOn : styles.beatOff} />
+                ))}
+              </span>
+            </div>
+            <pre className={styles.pre}>
+              <code>
+                {scene.lines
+                  .filter(line => !line.onlyOnBeats || line.onlyOnBeats.includes(beat))
+                  .map((line, i) => {
+                    const hl = line.highlightOnBeat?.includes(beat);
+                    const cls = [
+                      styles.codeLine,
+                      hl ? styles.lineHl : '',
+                      line.variant === 'bug' ? styles.lineBug : '',
+                      line.variant === 'fix' ? styles.lineFix : '',
+                      line.variant === 'comment' ? styles.lineComment : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+                    return (
+                      <div key={`${i}-${line.text}`} className={cls}>
+                        <span className={styles.ln}>{i + 1}</span>
+                        <span>{line.text || ' '}</span>
+                      </div>
+                    );
+                  })}
+              </code>
+            </pre>
           </div>
-          <div className={styles.navGroup}>
+
+          {/* Right: Animated Visual Stage */}
+          <div className={styles.visualCanvas}>
+            <SceneVisual scene={scene.id} beat={beat} />
+          </div>
+        </div>
+      )}
+
+      {/* Narrator Subtitle Bar (1 crisp line at a time) */}
+      <div className={styles.subtitleBar} aria-live="polite">
+        <span className={styles.subBadge}>{scene.num}</span>
+        <p>{scene.captions[beat]}</p>
+        {finished && (
+          <div className={styles.finishLinks}>
+            <Link className={styles.finishPrimary} to="/demos#pre-ship-verifier">
+              Try live demos →
+            </Link>
+            <Link className={styles.finishGhost} to="/articles/proving-a-500-command-rpg-economy">
+              Ashen 503-command numbers
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* Video-Style Scrubber + Transport Controls */}
+      <div className={styles.controls}>
+        <div className={styles.scrubber} role="tablist" aria-label="Scene timeline">
+          {CINEMA_SCENES.map((s, idx) => {
+            const fillPct =
+              idx < sceneIdx ? 100 : idx === sceneIdx ? Math.round(progress * 100) : 0;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === sceneIdx}
+                className={idx === sceneIdx ? styles.segActive : styles.seg}
+                onClick={() => jumpTo(idx)}
+                title={`${s.num} · ${s.label}`}>
+                <span className={styles.segTrack}>
+                  <span className={styles.segFill} style={{width: `${fillPct}%`}} />
+                </span>
+                <span className={styles.segLabel}>
+                  {s.num} {s.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className={styles.transport}>
+          <div className={styles.transportBtns}>
+            <button type="button" className={styles.playBtn} onClick={togglePlay}>
+              {playing ? '❚❚ Pause' : finished ? '↺ Replay' : '▶ Play'}
+            </button>
             <button
               type="button"
-              className={styles.btn}
-              disabled={isFirst}
-              onClick={() => go(stepIndex - 1)}>
+              className={styles.stepBtn}
+              disabled={sceneIdx === 0}
+              onClick={() => jumpTo(sceneIdx - 1)}>
               ← Prev
             </button>
             <button
               type="button"
-              className={styles.btnPrimary}
-              disabled={isLast}
-              onClick={() => go(stepIndex + 1)}>
+              className={styles.stepBtn}
+              disabled={sceneIdx === CINEMA_SCENES.length - 1}
+              onClick={() => jumpTo(sceneIdx + 1)}>
               Next →
             </button>
           </div>
+          <span className={styles.timer}>
+            {formatSec(totalElapsed)} / {formatSec(TOTAL_MS)}
+          </span>
         </div>
-
-        <div className={styles.split}>
-          {/* Left: Clean schema code */}
-          <div className={styles.codePane}>
-            <div className={styles.paneHead}>
-              <span>{showFullSchema ? 'mini-rpg.conjure (complete 3-feature MVP)' : step.filename}</span>
-              <button
-                type="button"
-                className={styles.toggleBtn}
-                aria-pressed={showFullSchema}
-                onClick={() => setShowFullSchema(v => !v)}>
-                {showFullSchema ? 'Step only' : 'Full ~95-line RPG'}
-              </button>
-            </div>
-            <div className={styles.codeWrap}>
-              {showFullSchema ? (
-                <CodeBlock language="conjure" showLineNumbers>
-                  {CUMULATIVE_SCHEMA_LINES}
-                </CodeBlock>
-              ) : (
-                <CodeBlock
-                  language={step.id === 'liveops-budgets' ? 'bash' : 'conjure'}
-                  showLineNumbers
-                  metastring={step.highlightLines ? `{${step.highlightLines}}` : undefined}>
-                  {displayedCode}
-                </CodeBlock>
-              )}
-            </div>
-          </div>
-
-          {/* Right: Crisp takeaway + short proofs / interactive check */}
-          <div className={styles.infoPane} aria-live="polite">
-            <p className={styles.lead}>{step.lead}</p>
-
-            {step.interactive === 'chest-bug' && (
-              <div className={styles.sim}>
-                <div className={styles.simTop}>
-                  <strong>verify-economy</strong>
-                  <button
-                    type="button"
-                    className={ticketDebitOn ? styles.chipGood : styles.chipBad}
-                    onClick={() => setTicketDebitOn(v => !v)}>
-                    {ticketDebitOn ? 'Remove debit line' : 'Add debit fix'}
-                  </button>
-                </div>
-                <p className={ticketDebitOn ? styles.simGood : styles.simBad}>
-                  {ticketDebitOn
-                    ? 'PASS · Step 1 spends ticket (1 → 0). Old 2-step attack blocked on step 2 (NoTicket).'
-                    : 'FAIL (3.1s) · Infinite gold loop: OpenIdleChest(1) twice → 0 → 600 → 1,200 Gold at zero cost.'}
-                </p>
-              </div>
-            )}
-
-            {step.interactive === 'gear-preview' && (
-              <div className={styles.sim}>
-                <div className={styles.simTop}>
-                  <strong>Live Preview (0 DB writes)</strong>
-                  <div className={styles.chipRow}>
-                    <button
-                      type="button"
-                      className={previewGold === 600 ? styles.chipGood : styles.chip}
-                      onClick={() => setPreviewGold(600)}>
-                      600g
-                    </button>
-                    <button
-                      type="button"
-                      className={previewGold === 200 ? styles.chipBad : styles.chip}
-                      onClick={() => setPreviewGold(200)}>
-                      200g
-                    </button>
-                  </div>
-                </div>
-                <p className={previewGold >= 400 ? styles.simGood : styles.simBad}>
-                  {previewGold >= 400
-                    ? 'Accepted · Level 1 → 2, Gold 600 → 200. CanUpgrade = true.'
-                    : 'Refused (InsufficientGold) · 0 row changes. CanUpgrade = false.'}
-                </p>
-              </div>
-            )}
-
-            {step.interactive === 'patch-diff' && (
-              <div className={styles.sim}>
-                <div className={styles.simTop}>
-                  <strong>LiveOps GoldCost patch</strong>
-                  <div className={styles.chipRow}>
-                    {([0, 25, 50] as const).map(p => (
-                      <button
-                        key={p}
-                        type="button"
-                        className={patchPct === p ? styles.chipGood : styles.chip}
-                        onClick={() => setPatchPct(p)}>
-                        {p === 0 ? 'Base' : `+${p}%`}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <p className={styles.simGood}>
-                  HotReloadSafe · 1 cell changed (400 → {patchedCost}g) · Impacts{' '}
-                  <code>UpgradeGear</code> &amp; <code>GearUpgradeCard</code>.
-                </p>
-              </div>
-            )}
-
-            <ul className={styles.points}>
-              {step.points.map(pt => (
-                <li
-                  key={pt.label}
-                  className={
-                    pt.tone === 'wire'
-                      ? styles.ptWire
-                      : pt.tone === 'server'
-                        ? styles.ptServer
-                        : styles.ptGold
-                  }>
-                  <strong>{pt.label}</strong>
-                  <span>{pt.text}</span>
-                </li>
-              ))}
-            </ul>
-
-            {isLast && (
-              <div className={styles.endCtas}>
-                <Link className="button button--primary" to="/demos#pre-ship-verifier">
-                  Try interactive demos →
-                </Link>
-                <Link className="button button--secondary" to="/articles/proving-a-500-command-rpg-economy">
-                  Ashen 503-command numbers
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      </article>
-    </div>
+      </div>
+    </section>
   );
 }

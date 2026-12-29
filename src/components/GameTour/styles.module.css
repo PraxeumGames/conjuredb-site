@@ -1,371 +1,1051 @@
-.wrap {
-  display: grid;
-  gap: 1rem;
-}
-
-/* Slim single-row progress rail */
-.rail {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 1px;
+/* ---- INTRO SCREEN ---------------------------------------------------- */
+.introCard {
+  max-width: 54rem;
+  margin: 2.5rem auto;
+  padding: clamp(2rem, 4.5vw, 3.4rem);
   border: 1px solid var(--cdb-line);
   border-radius: var(--r-md);
-  background: var(--cdb-line);
-  overflow: hidden;
-}
-
-.pill,
-.pillDone,
-.pillActive {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.12rem;
-  padding: 0.55rem 0.65rem;
-  border: 0;
   background: var(--cdb-surface);
-  color: var(--cdb-dim);
-  text-align: left;
-  cursor: pointer;
-  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  text-align: center;
 }
 
-.pill::before,
-.pillDone::before,
-.pillActive::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--ifm-color-primary);
-  opacity: 0;
-}
-
-.pill:hover,
-.pillDone:hover {
-  background: var(--cdb-surface-2);
-  color: var(--cdb-ink);
-}
-
-.pillDone {
-  color: var(--cdb-muted);
-}
-
-.pillDone span {
-  color: var(--cdb-server);
-}
-
-.pillActive {
-  background: var(--ifm-background-color);
-  color: var(--cdb-ink);
-}
-
-.pillActive::before {
-  opacity: 1;
-}
-
-.pillActive span {
-  color: var(--ifm-color-primary);
-}
-
-.rail span {
-  font-family: var(--cdb-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-
-.rail em {
-  font-style: normal;
+.introMeta {
+  display: inline-flex;
+  gap: 0.9rem;
   font-family: var(--cdb-mono);
   font-size: 0.72rem;
   font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ifm-color-primary);
+  margin-bottom: 1rem;
+}
+
+.introMeta span:last-child {
+  color: var(--cdb-dim);
+}
+
+.introTitle {
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 0 auto 1rem;
+  max-width: 36rem;
+}
+
+.introLead {
+  font-size: var(--fs-lg);
+  color: var(--cdb-muted);
+  line-height: 1.6;
+  max-width: 40rem;
+  margin: 0 auto 2rem;
+}
+
+.introActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.startBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--cdb-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.95rem 2rem;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: var(--r-sm);
+  background: var(--ifm-color-primary);
+  color: var(--cdb-on-accent);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.startBtn:hover {
+  background: var(--cdb-primary-hover);
+  transform: translateY(-1px);
+}
+
+.introHint {
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  color: var(--cdb-dim);
+}
+
+.chapterPreview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--cdb-line);
+}
+
+.chapterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  color: var(--cdb-muted);
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.chapterChip:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--cdb-ink);
+}
+
+.chapterChip span {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+.chapterChip em {
+  font-style: normal;
+}
+
+/* ---- CINEMA PLAYER --------------------------------------------------- */
+.cinema {
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-md);
+  background: var(--ifm-background-color);
+  overflow: hidden;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.22);
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.65rem 1.1rem;
+  border-bottom: 1px solid var(--cdb-line);
+  background: var(--cdb-surface-2);
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.hudLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.dotLive,
+.dotPaused {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dotLive {
+  background: var(--ifm-color-primary);
+  box-shadow: 0 0 8px var(--ifm-color-primary);
+}
+
+.dotPaused {
+  background: var(--cdb-dim);
+}
+
+.hudState {
+  color: var(--ifm-color-primary);
+}
+
+.hudSep {
+  color: var(--cdb-line-strong);
+}
+
+.hudScene {
+  color: var(--cdb-ink);
+}
+
+.hudRight {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.hudBtn {
+  font-family: var(--cdb-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--cdb-line-strong);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  color: var(--cdb-muted);
+  cursor: pointer;
+}
+
+.hudBtn:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--cdb-ink);
+}
+
+/* Main 2-panel cinema frame */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  min-height: 410px;
+  gap: 1px;
+  background: var(--cdb-line);
+  animation: fadeIn 260ms var(--ease);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fullSchemaStage {
+  padding: 1.25rem;
+  max-height: 460px;
+  overflow: auto;
+}
+
+.codeCanvas {
+  background: var(--ifm-background-color);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.canvasBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--cdb-line);
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  color: var(--cdb-dim);
+}
+
+.beatDots {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.beatOn,
+.beatOff {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.beatOn {
+  background: var(--ifm-color-primary);
+}
+
+.beatOff {
+  background: var(--cdb-line-strong);
+}
+
+.pre {
+  margin: 0;
+  padding: 1rem 0;
+  background: transparent !important;
+  border: 0 !important;
+  font-family: var(--cdb-mono);
+  font-size: 0.82rem;
+  line-height: 1.62;
+  overflow-x: auto;
+  flex: 1;
+}
+
+.codeLine {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.08rem 1rem;
+  border-left: 2px solid transparent;
+  color: var(--cdb-ink);
+  transition: background 220ms var(--ease), border-color 220ms var(--ease);
+}
+
+.ln {
+  min-width: 1.4rem;
+  text-align: right;
+  color: var(--cdb-dim);
+  user-select: none;
+  opacity: 0.65;
+}
+
+.lineHl {
+  background: var(--cdb-primary-soft);
+  border-left-color: var(--ifm-color-primary);
+}
+
+.lineBug {
+  background: var(--cdb-wire-soft);
+  border-left-color: var(--cdb-wire);
+  color: var(--cdb-wire);
+}
+
+.lineFix {
+  background: var(--cdb-primary-soft);
+  border-left-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+.lineComment {
+  color: var(--cdb-dim);
+}
+
+/* Right: Motion visual canvas */
+.visualCanvas {
+  background: var(--cdb-surface);
+  display: flex;
+  padding: 1.25rem;
+  min-width: 0;
+}
+
+.visStage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+
+.visTitle {
+  font-family: var(--cdb-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--cdb-dim);
+}
+
+.visFooter {
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  color: var(--cdb-muted);
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--cdb-line-strong);
+}
+
+/* Scene 01 */
+.currencyStack {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.currRow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  transition: border-color 250ms var(--ease);
+}
+
+.currRowFresh {
+  border-color: var(--cdb-server-line);
+  background: var(--cdb-server-soft);
+}
+
+.slotBadge {
+  font-family: var(--cdb-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.18rem 0.45rem;
+  border-radius: var(--r-sm);
+  background: var(--cdb-surface-2);
+  color: var(--cdb-dim);
+  min-width: 4.6rem;
+  text-align: center;
+}
+
+.slotActive {
+  background: var(--cdb-primary-soft);
+  color: var(--ifm-color-primary);
+}
+
+.currInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.currInfo strong {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--cdb-ink);
+}
+
+.currInfo small {
+  font-family: var(--cdb-mono);
+  font-size: 0.68rem;
+  color: var(--cdb-dim);
+}
+
+.capPill {
+  font-family: var(--cdb-mono);
+  font-size: 0.7rem;
+  color: var(--cdb-dim);
+  padding: 0.16rem 0.45rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+}
+
+.capActive {
+  color: var(--ifm-color-primary);
+  border-color: var(--cdb-primary-line);
+}
+
+/* Scene 02 */
+.aliasGrid {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.aliasRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+}
+
+.aliasOld {
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  color: var(--cdb-wire);
+}
+
+.struck {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.aliasArrow {
+  color: var(--cdb-dim);
+}
+
+.aliasNew {
+  display: flex;
+  flex-direction: column;
+  opacity: 0.45;
+  transition: opacity 260ms var(--ease);
+}
+
+.aliasNewOn {
+  opacity: 1;
+}
+
+.aliasNew strong {
+  font-family: var(--cdb-mono);
+  font-size: 0.8rem;
+  color: var(--ifm-color-primary);
+}
+
+.aliasNew small {
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  color: var(--cdb-dim);
+}
+
+/* Scene 03 */
+.exploitBox {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.meterRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.meter {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  transition: border-color 240ms var(--ease), background 240ms var(--ease);
+}
+
+.meterBad {
+  border-color: var(--cdb-wire);
+  background: var(--cdb-wire-soft);
+}
+
+.meterGood {
+  border-color: var(--ifm-color-primary);
+  background: var(--cdb-primary-soft);
+}
+
+.meter small {
+  display: block;
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  color: var(--cdb-dim);
+}
+
+.meter strong {
+  display: block;
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--cdb-ink);
+  margin: 0.2rem 0;
+}
+
+.meter span {
+  font-family: var(--cdb-mono);
+  font-size: 0.7rem;
+  color: var(--cdb-muted);
+}
+
+.traceSteps {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.tStep {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  opacity: 0.35;
+  transition: opacity 250ms var(--ease), border-color 250ms var(--ease);
+}
+
+.tStepShow {
+  opacity: 1;
+}
+
+.tStepBad {
+  border-color: var(--cdb-wire);
+  color: var(--cdb-wire);
+}
+
+.tStepGood {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+.tStep span {
+  color: var(--cdb-dim);
+}
+
+.tStep em {
+  margin-left: auto;
+  font-style: normal;
+}
+
+/* Scene 04 */
+.balanceFlow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.balNode {
+  padding: 0.85rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  text-align: center;
+}
+
+.balNode small {
+  display: block;
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  color: var(--cdb-dim);
+}
+
+.balNode strong {
+  display: block;
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.65rem;
+  margin: 0.25rem 0;
+  color: var(--cdb-ink);
+}
+
+.balNode span {
+  font-family: var(--cdb-mono);
+  font-size: 0.7rem;
+  color: var(--cdb-muted);
+}
+
+.balArrow {
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+}
+
+.eqBox {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  text-align: center;
+}
+
+.eqGood {
+  border-color: var(--ifm-color-primary);
+  background: var(--cdb-primary-soft);
+}
+
+/* Scene 05 */
+.gameCard {
+  padding: 1.15rem;
+  border: 1px solid var(--cdb-line-strong);
+  border-radius: var(--r-md);
+  background: var(--ifm-background-color);
+  display: grid;
+  gap: 0.9rem;
+}
+
+.gameCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.gameCardTop strong {
+  display: block;
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.35rem;
+}
+
+.gameCardTop small {
+  font-family: var(--cdb-mono);
+  font-size: 0.76rem;
+  color: var(--ifm-color-primary);
+}
+
+.walletChip {
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--cdb-line-strong);
+  border-radius: var(--r-sm);
+  background: var(--cdb-surface);
+}
+
+.previewBadge {
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--r-sm);
+  background: var(--cdb-surface);
+  color: var(--cdb-muted);
+}
+
+.fakeUnityBtn {
+  text-align: center;
+  font-family: var(--cdb-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.72rem 1rem;
+  border-radius: var(--r-sm);
+  transition: background 240ms var(--ease), color 240ms var(--ease);
+}
+
+.fakeUnityBtnOn {
+  background: var(--ifm-color-primary);
+  color: var(--cdb-on-accent);
+}
+
+.fakeUnityBtnOff {
+  background: var(--cdb-wire-soft);
+  border: 1px solid var(--cdb-wire);
+  color: var(--cdb-wire);
+}
+
+/* Scene 06 */
+.escrowTrack {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.escrowNode {
+  padding: 0.75rem 0.55rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  text-align: center;
+  opacity: 0.45;
+  transition: opacity 250ms var(--ease), border-color 250ms var(--ease);
+}
+
+.escrowOn {
+  opacity: 1;
+  border-color: var(--ifm-color-primary);
+}
+
+.escrowServer {
+  opacity: 1;
+  border-color: var(--cdb-server);
+  background: var(--cdb-server-soft);
+}
+
+.escrowNode span {
+  display: block;
+  font-family: var(--cdb-mono);
+  font-size: 0.62rem;
+  color: var(--cdb-dim);
+}
+
+.escrowNode strong {
+  display: block;
+  font-size: 0.85rem;
+  margin: 0.2rem 0;
+}
+
+.escrowNode small {
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  color: var(--cdb-muted);
+}
+
+.escrowMid {
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  color: var(--cdb-dim);
+}
+
+.escrowCrash {
+  color: var(--cdb-wire);
+  font-weight: 700;
+}
+
+/* Scene 07 */
+.shopCard {
+  padding: 1rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-md);
+  background: var(--ifm-background-color);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.clockBar {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--cdb-line);
+}
+
+.clockBar strong {
+  color: var(--ifm-color-primary);
+}
+
+.offerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.offerRow strong {
+  display: block;
+  font-size: 1.05rem;
+}
+
+.offerRow small {
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  color: var(--cdb-muted);
+}
+
+.offerLive,
+.offerClosed {
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--r-sm);
+}
+
+.offerLive {
+  background: var(--cdb-primary-soft);
+  color: var(--ifm-color-primary);
+  border: 1px solid var(--cdb-primary-line);
+}
+
+.offerClosed {
+  background: var(--cdb-wire-soft);
+  color: var(--cdb-wire);
+  border: 1px solid var(--cdb-wire);
+}
+
+.pollRow {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  color: var(--cdb-muted);
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--cdb-line);
+}
+
+/* Scene 08 */
+.impactCols {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.impactCard {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  opacity: 0.4;
+  transition: opacity 250ms var(--ease), border-color 250ms var(--ease);
+}
+
+.impactOn {
+  opacity: 1;
+  border-left: 3px solid var(--ifm-color-primary);
+}
+
+.impactServer {
+  opacity: 1;
+  border-left: 3px solid var(--cdb-server);
+}
+
+.impactCard span {
+  display: block;
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  color: var(--cdb-dim);
+}
+
+.impactCard strong {
+  display: block;
+  font-size: 0.95rem;
+  margin: 0.15rem 0;
+}
+
+.impactCard small {
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  color: var(--cdb-muted);
+}
+
+/* Shared status strip inside visuals */
+.statusStrip {
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--cdb-line);
+  border-radius: var(--r-sm);
+  background: var(--ifm-background-color);
+  color: var(--cdb-muted);
+}
+
+.statusGood {
+  border-color: var(--ifm-color-primary);
+  background: var(--cdb-primary-soft);
+  color: var(--cdb-ink);
+}
+
+.statusBad {
+  border-color: var(--cdb-wire);
+  background: var(--cdb-wire-soft);
+  color: var(--cdb-wire);
+}
+
+/* ---- SUBTITLE BAR (single narrated caption line) --------------------- */
+.subtitleBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.95rem 1.25rem;
+  border-top: 1px solid var(--cdb-line);
+  background: var(--cdb-surface-2);
+}
+
+.subBadge {
+  font-family: var(--cdb-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.16rem 0.45rem;
+  border-radius: var(--r-sm);
+  background: var(--cdb-primary-soft);
+  color: var(--ifm-color-primary);
+}
+
+.subtitleBar p {
+  margin: 0;
+  flex: 1;
+  min-width: 16rem;
+  font-size: var(--fs-md);
+  color: var(--cdb-ink);
+  line-height: 1.45;
+}
+
+.finishLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.finishPrimary,
+.finishGhost {
+  font-family: var(--cdb-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--r-sm);
+  text-decoration: none;
+}
+
+.finishPrimary {
+  background: var(--ifm-color-primary);
+  color: var(--cdb-on-accent) !important;
+}
+
+.finishGhost {
+  border: 1px solid var(--cdb-line-strong);
+  color: var(--cdb-ink) !important;
+}
+
+/* ---- VIDEO SCRUBBER & TRANSPORT -------------------------------------- */
+.controls {
+  padding: 0.75rem 1.1rem 0.95rem;
+  border-top: 1px solid var(--cdb-line);
+  background: var(--cdb-surface);
+  display: grid;
+  gap: 0.7rem;
+}
+
+.scrubber {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.seg,
+.segActive {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.segTrack {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cdb-line-strong);
+  overflow: hidden;
+}
+
+.segFill {
+  display: block;
+  height: 100%;
+  background: var(--ifm-color-primary);
+  transition: width 80ms linear;
+}
+
+.segLabel {
+  font-family: var(--cdb-mono);
+  font-size: 0.66rem;
+  color: var(--cdb-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Focused single-screen lesson card */
-.card {
-  border: 1px solid var(--cdb-line);
-  border-radius: var(--r-md);
-  background: var(--ifm-background-color);
-  overflow: hidden;
+.segActive .segLabel {
+  color: var(--cdb-ink);
+  font-weight: 600;
 }
 
-.cardHead {
+.transport {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem 1.5rem;
-  padding: 1rem 1.35rem;
-  border-bottom: 1px solid var(--cdb-line);
-  background: var(--cdb-surface-2);
+  gap: 0.75rem;
 }
 
-.stepLabel {
-  display: block;
-  font-family: var(--cdb-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  color: var(--ifm-color-primary);
-}
-
-.cardHead h2 {
-  font-family: var(--ifm-heading-font-family);
-  font-size: clamp(1.25rem, 2vw, 1.6rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  margin: 0.25rem 0 0;
-}
-
-.navGroup {
+.transportBtns {
   display: flex;
   gap: 0.45rem;
-  flex-shrink: 0;
 }
 
-.btn,
-.btnPrimary {
+.playBtn,
+.stepBtn {
   font-family: var(--cdb-mono);
-  font-size: var(--fs-xs);
+  font-size: 0.74rem;
   font-weight: 600;
-  padding: 0.48rem 0.85rem;
+  padding: 0.4rem 0.85rem;
   border-radius: var(--r-sm);
   cursor: pointer;
 }
 
-.btn {
-  border: 1px solid var(--cdb-line-strong);
-  background: var(--ifm-background-color);
-  color: var(--cdb-ink);
-}
-
-.btn:hover:not(:disabled) {
-  border-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary);
-}
-
-.btnPrimary {
+.playBtn {
   border: 1px solid var(--ifm-color-primary);
   background: var(--ifm-color-primary);
   color: var(--cdb-on-accent);
 }
 
-.btnPrimary:hover:not(:disabled) {
-  background: var(--cdb-primary-hover);
+.stepBtn {
+  border: 1px solid var(--cdb-line-strong);
+  background: var(--ifm-background-color);
+  color: var(--cdb-ink);
 }
 
-.btn:disabled,
-.btnPrimary:disabled {
+.stepBtn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 1px;
-  background: var(--cdb-line);
-}
-
-.codePane,
-.infoPane {
-  padding: 1.2rem 1.35rem;
-  min-width: 0;
-}
-
-.codePane {
-  background: var(--ifm-background-color);
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.infoPane {
-  background: var(--cdb-surface);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.paneHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--cdb-mono);
-  font-size: 0.72rem;
-  color: var(--cdb-muted);
-}
-
-.toggleBtn {
-  font-family: var(--cdb-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0.22rem 0.55rem;
-  border: 1px solid var(--cdb-line-strong);
-  border-radius: var(--r-sm);
-  background: var(--cdb-surface);
-  color: var(--cdb-ink);
-  cursor: pointer;
-}
-
-.toggleBtn:hover {
-  border-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary);
-}
-
-.codeWrap :global(.theme-code-block) {
-  margin-bottom: 0;
-}
-
-.lead {
-  margin: 0;
-  font-size: var(--fs-md);
-  color: var(--cdb-ink);
-  line-height: 1.5;
-}
-
-/* Compact inline interactive check */
-.sim {
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--cdb-line-strong);
-  border-radius: var(--r-sm);
-  background: var(--ifm-background-color);
-  display: grid;
-  gap: 0.5rem;
-}
-
-.simTop {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.simTop strong {
+.timer {
   font-family: var(--cdb-mono);
   font-size: 0.74rem;
-  color: var(--cdb-ink);
+  color: var(--cdb-dim);
+  font-variant-numeric: tabular-nums;
 }
 
-.chipRow {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.chip,
-.chipGood,
-.chipBad {
-  font-family: var(--cdb-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0.25rem 0.55rem;
-  border-radius: var(--r-sm);
-  cursor: pointer;
-}
-
-.chip {
-  border: 1px solid var(--cdb-line-strong);
-  background: var(--cdb-surface);
-  color: var(--cdb-muted);
-}
-
-.chipGood {
-  border: 1px solid var(--ifm-color-primary);
-  background: var(--cdb-primary-soft);
-  color: var(--ifm-color-primary);
-}
-
-.chipBad {
-  border: 1px solid var(--cdb-wire);
-  background: var(--cdb-wire-soft);
-  color: var(--cdb-wire);
-}
-
-.simGood,
-.simBad {
-  margin: 0;
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-  padding: 0.45rem 0.65rem;
-  border-radius: var(--r-sm);
-}
-
-.simGood {
-  background: var(--cdb-primary-soft);
-  border-left: 3px solid var(--ifm-color-primary);
-  color: var(--cdb-ink);
-}
-
-.simBad {
-  background: var(--cdb-wire-soft);
-  border-left: 3px solid var(--cdb-wire);
-  color: var(--cdb-ink);
-}
-
-/* Minimal 1-line points instead of heavy nested cards */
-.points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.65rem;
-}
-
-.ptGold,
-.ptServer,
-.ptWire {
-  padding-left: 0.75rem;
-  border-left: 2px solid var(--ifm-color-primary);
-  display: grid;
-  gap: 0.14rem;
-}
-
-.ptServer {
-  border-left-color: var(--cdb-server);
-}
-
-.ptWire {
-  border-left-color: var(--cdb-wire);
-}
-
-.points strong {
-  font-family: var(--cdb-mono);
-  font-size: 0.74rem;
-  color: var(--cdb-ink);
-}
-
-.points span {
-  font-size: var(--fs-sm);
-  color: var(--cdb-muted);
-  line-height: 1.45;
-}
-
-.endCtas {
-  margin-top: auto;
-  padding-top: 0.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-}
-
-@media (max-width: 1024px) {
-  .rail {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .split {
+@media (max-width: 960px) {
+  .stage {
     grid-template-columns: 1fr;
+    min-height: auto;
   }
-}
-
-@media (max-width: 560px) {
-  .rail {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .scrubber {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
