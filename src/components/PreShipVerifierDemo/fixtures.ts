@@ -3,22 +3,24 @@
 
 export const CHEST_BEFORE_SCHEMA = `command OpenIdleHourChest(chestKind: int, hours: int) -> long {
     require @hours >= 1 && @hours <= 24 else InvalidHours
-    require IdleChestCatalog cfg (cfg.Kind == @chestKind) else MissingCatalog
-    require cfg.Enabled else ChestDisabled
+    require IdleChestCatalog chest (chest.Id == @chestKind) else MissingCatalog
+    require chest.Enabled else ChestDisabled
     // Bug: forgot to spend the player's chest ticket!
-    let reward = (@hours as long) * 600L
-    call CreditCurrency(Gold, reward)
+    let reward = chest.BaseGoldPerHour * (@hours as long)
+    let overflow = CreditCurrency(Gold, reward, false)
+    require overflow == 0L else WalletCapacityExceeded
     return reward
 }`;
 
 export const CHEST_AFTER_SCHEMA = `command OpenIdleHourChest(chestKind: int, hours: int) -> long {
     require @hours >= 1 && @hours <= 24 else InvalidHours
-    require IdleChestCatalog cfg (cfg.Kind == @chestKind) else MissingCatalog
-    require cfg.Enabled else ChestDisabled
+    require IdleChestCatalog chest (chest.Id == @chestKind) else MissingCatalog
+    require chest.Enabled else ChestDisabled
     // Fix: spend 1 chest ticket before crediting gold
-    call DebitCurrency(ChestTicket + @chestKind, 1L)
-    let reward = (@hours as long) * 600L
-    call CreditCurrency(Gold, reward)
+    let spent = DebitCurrency(ChestTicket + @chestKind, 1L)
+    let reward = chest.BaseGoldPerHour * (@hours as long)
+    let overflow = CreditCurrency(Gold, reward, false)
+    require overflow == 0L else WalletCapacityExceeded
     return reward
 }`;
 
