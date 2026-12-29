@@ -234,7 +234,12 @@ export default function GameTour(): ReactNode {
         lastDriverRef.current = 'code';
         pageLockUntilRef.current = Date.now() + 650;
         setActive(matched);
-        chapterRefs.current[matched]?.scrollIntoView({behavior: 'smooth', block: 'center'});
+        const el = chapterRefs.current[matched];
+        if (el) {
+          const navHeight = 60;
+          const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navHeight - 16);
+          window.scrollTo({top, behavior: 'smooth'});
+        }
       }
     });
   }
@@ -243,7 +248,11 @@ export default function GameTour(): ReactNode {
     lastDriverRef.current = 'page';
     pageLockUntilRef.current = Date.now() + 700;
     setActive(id);
-    chapterRefs.current[id]?.scrollIntoView({behavior: 'smooth', block: 'center'});
+    const el = chapterRefs.current[id];
+    if (!el) return;
+    const navHeight = 60;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navHeight - 16);
+    window.scrollTo({top, behavior: 'smooth'});
   }
 
   const visibleLines = MINI_RPG_LINES.filter(l => {
