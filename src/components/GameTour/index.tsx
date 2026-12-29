@@ -74,9 +74,13 @@ export default function GameTour(): ReactNode {
   useEffect(() => {
     const pre = codeScrollRef.current;
     if (!pre) return;
+    if (active === 'currencies') {
+      pre.scrollTo({top: 0, behavior: 'smooth'});
+      return;
+    }
     const firstFocused = pre.querySelector<HTMLElement>('[data-focused="true"]');
     if (!firstFocused) return;
-    const targetTop = Math.max(0, firstFocused.offsetTop - 36);
+    const targetTop = Math.max(0, firstFocused.offsetTop - 28);
     pre.scrollTo({top: targetTop, behavior: 'smooth'});
   }, [active]);
 

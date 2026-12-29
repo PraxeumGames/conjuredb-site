@@ -277,15 +277,16 @@
 }
 
 .codePre {
+  position: relative;
   margin: 0;
   padding: 0.85rem 0;
-  max-height: 430px;
+  max-height: 410px;
   overflow: auto;
   background: transparent !important;
   border: 0 !important;
   font-family: var(--cdb-mono);
-  font-size: 0.79rem;
-  line-height: 1.58;
+  font-size: 0.77rem;
+  line-height: 1.56;
 }
 
 .line {
