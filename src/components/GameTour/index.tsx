@@ -100,6 +100,31 @@ export default function GameTour(): ReactNode {
   const codeLockUntilRef = useRef<number>(0);
   const lastDriverRef = useRef<'page' | 'code'>('page');
   const codeRafRef = useRef<number>(0);
+  const pageAnimRef = useRef<number>(0);
+  const codeSyncTimerRef = useRef<number>(0);
+
+  // Silky cubic-eased window scroll (smoother & more consistent than native behavior:'smooth')
+  function smoothScrollWindowTo(targetY: number, durationMs = 460) {
+    if (pageAnimRef.current) window.cancelAnimationFrame(pageAnimRef.current);
+    const startY = window.scrollY;
+    const diff = targetY - startY;
+    if (Math.abs(diff) < 4) return;
+    const startTime = performance.now();
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+    pageLockUntilRef.current = Date.now() + durationMs + 140;
+
+    function step(now: number) {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / durationMs);
+      window.scrollTo(0, startY + diff * easeOutCubic(t));
+      if (t < 1) {
+        pageAnimRef.current = window.requestAnimationFrame(step);
+      } else {
+        pageAnimRef.current = 0;
+      }
+    }
+    pageAnimRef.current = window.requestAnimationFrame(step);
+  }
 
   function handleInspect(doc: ConstructDoc, target: HTMLElement) {
     const frame = frameRef.current;
@@ -167,6 +192,8 @@ export default function GameTour(): ReactNode {
       window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
       if (codeRafRef.current) window.cancelAnimationFrame(codeRafRef.current);
+      if (pageAnimRef.current) window.cancelAnimationFrame(pageAnimRef.current);
+      if (codeSyncTimerRef.current) window.clearTimeout(codeSyncTimerRef.current);
     };
   }, []);
 
@@ -231,28 +258,29 @@ export default function GameTour(): ReactNode {
       }
 
       if (matched && matched !== active) {
+        const nextChapter = matched;
         lastDriverRef.current = 'code';
-        pageLockUntilRef.current = Date.now() + 650;
-        setActive(matched);
-        const el = chapterRefs.current[matched];
-        if (el) {
+        setActive(nextChapter);
+        if (codeSyncTimerRef.current) window.clearTimeout(codeSyncTimerRef.current);
+        codeSyncTimerRef.current = window.setTimeout(() => {
+          const el = chapterRefs.current[nextChapter];
+          if (!el) return;
           const navHeight = 60;
           const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navHeight - 16);
-          window.scrollTo({top, behavior: 'smooth'});
-        }
+          smoothScrollWindowTo(top, 440);
+        }, 90);
       }
     });
   }
 
   function scrollToChapter(id: ChapterId) {
     lastDriverRef.current = 'page';
-    pageLockUntilRef.current = Date.now() + 700;
     setActive(id);
     const el = chapterRefs.current[id];
     if (!el) return;
     const navHeight = 60;
     const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navHeight - 16);
-    window.scrollTo({top, behavior: 'smooth'});
+    smoothScrollWindowTo(top, 480);
   }
 
   const visibleLines = MINI_RPG_LINES.filter(l => {
@@ -307,7 +335,7 @@ export default function GameTour(): ReactNode {
                 }}
                 data-chapter={ch.id}
                 className={isActive ? styles.chapterActive : styles.chapter}
-                onClick={() => setActive(ch.id)}>
+                onClick={() => scrollToChapter(ch.id)}>
                 <div className={styles.chapHead}>
                   <span className={styles.chapNum}>{ch.num}</span>
                   <span className={styles.chapKicker}>{ch.kicker}</span>
