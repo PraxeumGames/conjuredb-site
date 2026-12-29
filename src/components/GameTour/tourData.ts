@@ -154,7 +154,7 @@ export const MINI_RPG_LINES: SchemaLine[] = [
   {id: 'c_sp1', text: '', chapters: []},
   {id: 'c8', text: 'table CurrencyRow(partition: player, max_per_key: 64) {', chapters: ['currencies']},
   {id: 'c9', text: '    Owner: long', chapters: ['currencies']},
-  {id: 'c10', text: '    CurrencyId: int @relation(CurrencyConfig.Id)', chapters: ['currencies']},
+  {id: 'c10', text: '    CurrencyId: int @relation(references: CurrencyConfig.Id)', chapters: ['currencies']},
   {id: 'c11', text: '    Balance: long @currency(key: CurrencyId)', chapters: ['currencies']},
   {id: 'c12', text: '                  @range(0..CurrencyConfig(CurrencyId).MaxCap)', chapters: ['currencies']},
   {id: 'c13', text: '    @@unique(fields: [Owner, CurrencyId])', chapters: ['currencies']},
@@ -166,7 +166,7 @@ export const MINI_RPG_LINES: SchemaLine[] = [
 
   // Chapter 02: OpenIdleChest
   {id: 'e1', text: '// 02 · Player command (offline client + authoritative server)', chapters: ['exploit']},
-  {id: 'e2', text: 'command OpenIdleChest(hours: int, clock: monotonic_hwm) -> long {', chapters: ['exploit']},
+  {id: 'e2', text: 'command OpenIdleChest(hours: int) -> long (clock: monotonic_hwm) {', chapters: ['exploit']},
   {id: 'e3', text: '    require @hours >= 1 && @hours <= 24 else InvalidHours', chapters: ['exploit']},
   {id: 'e4', text: '    require ChestTicket.Balance >= 1L else NoTicket', chapters: ['exploit']},
   {
@@ -206,7 +206,7 @@ export const MINI_RPG_LINES: SchemaLine[] = [
   {id: 'g14', text: '    InvestedGold: long @range(0..)', chapters: ['ui-invariant']},
   {id: 'g15', text: '}', chapters: ['ui-invariant']},
   {id: 'g_sp2', text: '', chapters: []},
-  {id: 'g16', text: 'view GearUpgradeCard(gearId: long) {', chapters: ['ui-invariant']},
+  {id: 'g16', text: 'view GearUpgradeCard(gearId: long) =', chapters: ['ui-invariant']},
   {id: 'g17', text: '    from PlayerGear gear', chapters: ['ui-invariant']},
   {id: 'g18', text: '    | filter gear.Id == @gearId && gear.Owner == me.Id', chapters: ['ui-invariant']},
   {id: 'g19', text: '    | left join GearUpgradeConfig next (', chapters: ['ui-invariant']},
@@ -217,7 +217,6 @@ export const MINI_RPG_LINES: SchemaLine[] = [
   {id: 'g24', text: '        NextCost   = next.GoldCost,', chapters: ['ui-invariant']},
   {id: 'g25', text: '        CanUpgrade = availability UpgradeGear(gear.Id)', chapters: ['ui-invariant']},
   {id: 'g26', text: '      }', chapters: ['ui-invariant']},
-  {id: 'g27', text: '}', chapters: ['ui-invariant']},
   {id: 'g_sp3', text: '', chapters: []},
   {id: 'g28', text: 'invariant GearResetConservation {', chapters: ['ui-invariant']},
   {id: 'g29', text: '    delta(Gold.Balance) + delta(PlayerGear.InvestedGold) <= 0L', chapters: ['ui-invariant']},
@@ -239,7 +238,7 @@ export const MINI_RPG_LINES: SchemaLine[] = [
   {id: 'cl11', text: '    update clan { Treasury += @amount }', chapters: ['clan-liveops']},
   {id: 'cl12', text: '}', chapters: ['clan-liveops']},
   {id: 'cl_sp2', text: '', chapters: []},
-  {id: 'cl13', text: 'view ActiveShopCard(clock: bounded) {', chapters: ['clan-liveops']},
+  {id: 'cl13', text: 'view ActiveShopCard(clock: bounded) =', chapters: ['clan-liveops']},
   {id: 'cl14', text: '    from ShopOfferConfig offer', chapters: ['clan-liveops']},
   {id: 'cl15', text: '    | filter ctx.now >= offer.StartAt && ctx.now < offer.EndAt', chapters: ['clan-liveops']},
   {id: 'cl16', text: '    | select {', chapters: ['clan-liveops']},
@@ -247,5 +246,4 @@ export const MINI_RPG_LINES: SchemaLine[] = [
   {id: 'cl18', text: '        Price   = offer.Price,', chapters: ['clan-liveops']},
   {id: 'cl19', text: '        CanBuy  = availability BuyShopOffer(offer.Id)', chapters: ['clan-liveops']},
   {id: 'cl20', text: '      }', chapters: ['clan-liveops']},
-  {id: 'cl21', text: '}', chapters: ['clan-liveops']},
 ];

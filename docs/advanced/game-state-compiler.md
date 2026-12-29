@@ -21,7 +21,7 @@ This guide documents only capabilities that are implemented and verified in the 
 | **Command Availability Checks** (Spec 02) | `availability Cmd(...) [using [assume] { ... }]`; `CommandAvailability<TError>` (`Available`, `Refused`, `WouldFault`, `Unknown`) | Compile-time verification during `generate` / `verify` (`UMCA001`, `UMCA006`, `UMCA009`) | Read-only 4-state check with zero mutations; `.IsAvailable` refused at compile time if `Unknown` is reachable | Stops before the first write (`PostWriteGuard`, `PostWriteCallee`); multi-step/commit constraints return `Unknown(WriteConstraintUnchecked)`; refused on views/reactive/Delta (`UMCA009`) |
 | **Isolated Command Preview** (Spec 03) | `DbContext.Preview<TCommand, TOutcome>(...)`, `OperationRegistry.Preview<TCommand, TOutcome>(...)`, `CommandPreviewOptions`, `CommandPreviewResult<TOutcome>` | Runtime API (no standalone CLI) | Rollback-only isolated transaction with deterministic clock/seed, net diff/event capture, and commit-boundary validation | Local commands only (`CommandModeNotLocal`); fails closed on dense identity issuance, open transactions, and unseeded `ctx.random` |
 | **Backward Safe-Domain Bound Inference** (Spec 04) | LSP hover on table fields, command/function parameters, and `let` bindings; `SCH5033` verified-witness warning | `ConjureDB.Compiler infer-bounds <project\|file.conjure> [--framework] [--configuration] [--target] [--format json\|text] [--fail-on-witness] [--export-mandatory-contracts]` | Exact 128-bit backward/forward interval analysis with exact-replay witness verification | `SCH5033` is `Warning` (not `Error`); `--export-mandatory-contracts` defaults to `false`; unsupported expression/call shapes report `Unknown` |
-| **Clock Semantics, Deadlines & Fast-Forward** (Spec 05) | `@clock(...)` on queries, materialized views, and commands; `ClockFastForwardDriver`, `FastForwardOptions`, `RollbackPolicy`, `PublicationFlags.NextChangeHint` | `ConjureDB.Compiler explain-deadlines <project\|file.conjure> [--framework] [--configuration] [--format text\|json]` | Jumps strictly between observable deadlines; fails closed on unknown deadlines or disallowed rollbacks (`SCH5034`) | `StopOnUnknownDeadline` halts fail-closed; legacy portable delta circuits without `UmqpSectionKind.DeadlineSummary (0x0A)` fail closed on `GetNextDeadline` |
+| **Clock Semantics, Deadlines & Fast-Forward** (Spec 05) | `(clock: <policy>)` header option on queries, views, materialized views, and commands; `ClockFastForwardDriver`, `FastForwardOptions`, `RollbackPolicy`, `PublicationFlags.NextChangeHint` | `ConjureDB.Compiler explain-deadlines <project\|file.conjure> [--framework] [--configuration] [--format text\|json]` | Jumps strictly between observable deadlines; fails closed on unknown deadlines or disallowed rollbacks (`SCH5034`) | `StopOnUnknownDeadline` halts fail-closed; legacy portable delta circuits without `UmqpSectionKind.DeadlineSummary (0x0A)` fail closed on `GetNextDeadline` |
 | **Whole-Workload Optimization & Auto-Indexing** (Spec 06) | `auto_index: false`, `@@index(..., pinned: true)`, `hot_path: { ... }`, `materialize: auto\|always\|never`; `WorkloadManifest` (`version: 1`) | `generate` / `verify`: `--whole-workload-mode`, `--workload-manifest`, `--design-report`, `--index-startup-budget`, `--write-amp-limit`, `--max-shared-arrangements` | Exact rational/fixed-point cost model with deterministic `WholeWorkloadDesignReport` JSON and hard pin/write-amp enforcement (`UMCG123`, `UMCG124`, `UM3005`) | `WholeWorkloadMode.Joint`, non-default `--max-shared-arrangements`, `materialize: auto\|never` on reactive views, and `materialize: auto\|always` on plain queries fail closed pending S4 |
 | **Economy Modeling & Bounded Verification** (Spec 08) | Top-level `economy resource\|faucet\|sink\|invariant\|goal` blocks | `ConjureDB.Tools verify-economy` and `ConjureDB.Tools replay-economy` | Bounded state-space exploration and witness replay over real compiled commands; `economy` blocks are stripped from client packs | `replay-economy` rejects universal `ProgressionDeadlock` and `UnreachableStateOrRecipe` witnesses (use `verify-economy`); unevaluable predicates cap verdicts at `BoundReached` |
 | **Content Diff & Release Compatibility Gates** (Spec 09) | `content-diff-policy.json`, `conjure.intent-corpus.v1`; diagnostics `DP9101`–`DP9110` | `ConjureDB.Tools content-diff --baseline ... --candidate ... [options]` | Zero-copy D6 diff, reverse dependency impact, strict compatibility classification, and role-based redaction (`client\|designer\|operator\|auditor`) | Dual-session `--corpus` replay requires a compiled `IDualSessionReplayHost` (not linked into standalone `ConjureDB.Tools`); unsupported IR/Plan nodes fail closed (`DP9110`) |
@@ -292,20 +292,20 @@ Top-level object keys emitted by `SafeDomainInferenceReport.ToCanonicalJson()`:
 
 ### Problem Solved
 
-Timers, idle/offline progression, and cooldowns traditionally require polling ticks or risk silent clock-rollback bugs. ConjureDB provides compile-time `@clock(...)` policy assertions, static deadline analysis (`explain-deadlines`), event-driven fast-forward (`ClockFastForwardDriver`), and portable deadline hints (`NextChangeHint`).
+Timers, idle/offline progression, and cooldowns traditionally require polling ticks or risk silent clock-rollback bugs. ConjureDB provides compile-time `(clock: <policy>)` policy assertions, static deadline analysis (`explain-deadlines`), event-driven fast-forward (`ClockFastForwardDriver`), and portable deadline hints (`NextChangeHint`).
 
-### DSL Syntax: `@clock(...)`
+### DSL Syntax: `(clock: <policy>)`
 
-Allowed policies on materialized views, queries, and commands (unknown policies or duplicate `@clock` assertions fail at parse time; contradictions against the analyzed plan fail closed with **`SCH5034`**):
+Allowed policies on views, materialized views, queries, and commands (unknown policies, retired `@clock(...)` decorators, or duplicate `clock:` options fail at parse time with `SCH1038`/`SCH1036`; contradictions against the analyzed plan fail closed with **`SCH5034`**):
 
-- `monotonic_hwm` — command-only rollback policy (clamp time at the high-water mark; refused on queries and materialized views)
-- `refuse_rollback` — command-only rollback policy (refuse backward clock movement; refused on queries and materialized views)
+- `monotonic_hwm` — command-only rollback policy (clamp time at the high-water mark; refused on queries and views)
+- `refuse_rollback` — command-only rollback policy (refuse backward clock movement; refused on queries and views)
 - `bounded` — requires a provable deadline bound
 - `periodic` — periodic stepped deadline
 - `static` — must be clock-independent (no clock source dependency)
 
 ```conjure fragment
-query ActiveBuffs() -> BuffRow[] @clock(bounded) {
+query ActiveBuffs() -> BuffRow[] (clock: bounded) {
     from BuffRow b
     | filter b.ExpiresAt > ctx.now
 }
@@ -327,7 +327,7 @@ dotnet run --project ConjureDB.Compiler -- explain-deadlines ./Game.Data.csproj 
 | `--configuration <name>` | `Release` | MSBuild configuration |
 | `--format <text\|json>` | `text` | Deterministic text or canonical JSON output |
 
-Exit codes: `0` success, `1` CLI error, compile error, or `@clock(...)` contradiction (`SCH5034`).
+Exit codes: `0` success, `1` CLI error, compile error, or `(clock: <policy>)` contradiction (`SCH5034`).
 
 ### Canonical JSON Output Summary
 
@@ -828,7 +828,7 @@ dotnet run --project ConjureDB.Compiler -- generate ./Game.Data.csproj \
     --workload-manifest ./workload-manifest.json \
     --design-report ./artifacts/design-report.json
 
-# 3. Verify declared @clock(...) assertions and inspect deadlines
+# 3. Verify declared (clock: <policy>) assertions and inspect deadlines
 dotnet run --project ConjureDB.Compiler -- explain-deadlines ./Game.Data.csproj \
     --format json > ./artifacts/deadlines-report.json
 

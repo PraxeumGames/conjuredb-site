@@ -1276,10 +1276,14 @@ Every spelling a producer refuses, with what to write instead and the fix-it eac
 | `SCH5029` | Error | Materialized index shape invalid |
 | `SCH5030` | Error | Fragment typed invocation syntax missing or malformed |
 | `SCH1037` | Error | Invalid or unsupported `budget: { ... }` / `hot_path: { ... }` / `materialize:` header option |
+| `SCH1038` | Error | Invalid `(clock: <policy>)` option or retired `@clock(...)` decorator |
 | `SCH2224` | Error | Invalid `max_capacity: N` declaration on table |
-| `SCH2225` | Error | Invalid `max_per_key: N` declaration on foreign-key / indexed column |
+| `SCH2225` | Error | Invalid `economy` reference or auto-discovered `@currency` collision |
+| `SCH2226` | Error | Invalid `@@session_fact` annotation |
+| `SCH2227` | Error | Invalid top-level entity `alias Name = Table(predicate)` declaration |
+| `SCH2228` | Error | Invalid `@currency` / `@currency(key: Col)` annotation |
 | `SCH5033` | Warning | Verified numeric hazard witness found by `infer-bounds` (overflow, narrowing cast overflow, or division by zero) |
-| `SCH5034` | Error | Command or view violates declared `@clock(...)` policy |
+| `SCH5034` | Error | Command or view violates declared `(clock: <policy>)` header option |
 | `UMCA001` | Error | `CommandAvailability` provenance check failed (guard references disallowed state or unverified effect) |
 | `UMCA002`–`UMCA005` | Error | `CommandAvailability` malformed `using` / `assume` binding or unsupported target command |
 | `UMCA006` | Error | `CommandAvailability` predicate exceeds command budget / purity rules |
