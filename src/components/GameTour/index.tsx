@@ -1,295 +1,283 @@
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
-import CodeBlock from '@theme/CodeBlock';
-import {CINEMA_SCENES, FULL_MINI_RPG_CODE} from './scenes';
-import {SceneVisual} from './SceneVisuals';
+import {MINI_RPG_LINES, TOUR_CHAPTERS, type ChapterId} from './tourData';
+import {LiveDock} from './LiveDock';
 import styles from './styles.module.css';
 
-const TOTAL_MS = CINEMA_SCENES.reduce((acc, s) => acc + s.durationMs, 0);
+// Lightweight syntax highlighter for .conjure lines (keeps smooth line-level !focus dimming)
+const TOKEN_RE =
+  /(\/\/.*$|@@?[a-z_]+|\b(?:table|alias|command|view|invariant|require|else|update|let|return|from|filter|left|join|select|availability|partition|origin|clock|max_per_key|fields|key|delta)\b|\b(?:int|long|CurrencyGroup|CurrencyConfig|CurrencyRow|GearUpgradeConfig|PlayerGear|Clan|ShopOfferConfig|Gold|ChestTicket|me|ctx)\b|\b\d+L?\b)/g;
 
-function formatSec(ms: number): string {
-  const s = Math.max(0, Math.round(ms / 1000));
-  const m = Math.floor(s / 60);
-  const rem = s % 60;
-  return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+function renderHighlighted(text: string): ReactNode {
+  if (!text) return ' ';
+  const parts: ReactNode[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  TOKEN_RE.lastIndex = 0;
+  while ((m = TOKEN_RE.exec(text)) !== null) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    const tok = m[0];
+    let cls = styles.tokKw;
+    if (tok.startsWith('//')) cls = styles.tokCom;
+    else if (tok.startsWith('@')) cls = styles.tokAnn;
+    else if (/^\d/.test(tok)) cls = styles.tokNum;
+    else if (/^[A-Z]/.test(tok) || tok === 'int' || tok === 'long' || tok === 'me' || tok === 'ctx')
+      cls = styles.tokType;
+    parts.push(
+      <span key={`${m.index}-${tok}`} className={cls}>
+        {tok}
+      </span>,
+    );
+    last = m.index + tok.length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
 }
 
 export default function GameTour(): ReactNode {
-  const [started, setStarted] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [sceneIdx, setSceneIdx] = useState(0);
-  const [elapsedInScene, setElapsedInScene] = useState(0);
-  const [showFullModal, setShowFullModal] = useState(false);
+  const [active, setActive] = useState<ChapterId>('currencies');
+  const [chestFixed, setChestFixed] = useState(false);
+  const [walletGold, setWalletGold] = useState(600);
+  const [patchPct, setPatchPct] = useState<0 | 25>(25);
 
-  const scene = CINEMA_SCENES[sceneIdx];
-  const progress = Math.min(1, elapsedInScene / scene.durationMs);
-  const beat: 0 | 1 | 2 = progress < 0.33 ? 0 : progress < 0.67 ? 1 : 2;
+  const chapterRefs = useRef<Record<ChapterId, HTMLElement | null>>({
+    currencies: null,
+    exploit: null,
+    'ui-invariant': null,
+    'clan-liveops': null,
+  });
+  const codeScrollRef = useRef<HTMLPreElement | null>(null);
 
-  const elapsedBefore = CINEMA_SCENES.slice(0, sceneIdx).reduce((a, s) => a + s.durationMs, 0);
-  const totalElapsed = Math.min(TOTAL_MS, elapsedBefore + elapsedInScene);
-
-  // Smooth timer while playing
+  // Scroll-driven active chapter (Code Hike / Stripe scrollycoding)
   useEffect(() => {
-    if (!started || !playing || showFullModal) return;
-    const tickMs = 80;
-    const id = window.setInterval(() => {
-      setElapsedInScene(prev => {
-        const next = prev + tickMs;
-        if (next >= scene.durationMs) {
-          if (sceneIdx < CINEMA_SCENES.length - 1) {
-            setSceneIdx(i => i + 1);
-            return 0;
-          }
-          setPlaying(false);
-          return scene.durationMs;
+    if (typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      entries => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          const id = visible[0].target.getAttribute('data-chapter') as ChapterId | null;
+          if (id) setActive(id);
         }
-        return next;
-      });
-    }, tickMs);
-    return () => window.clearInterval(id);
-  }, [started, playing, showFullModal, sceneIdx, scene.durationMs]);
-
-  // Keyboard shortcuts when cinema is active (Space = play/pause, Arrows = prev/next)
-  useEffect(() => {
-    if (!started) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        setPlaying(p => !p);
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        jumpTo(sceneIdx + 1);
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        jumpTo(sceneIdx - 1);
-      } else if (e.key === 'Escape' && showFullModal) {
-        setShowFullModal(false);
-      }
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [started, sceneIdx, showFullModal]);
-
-  function startTour() {
-    setStarted(true);
-    setSceneIdx(0);
-    setElapsedInScene(0);
-    setPlaying(true);
-  }
-
-  function jumpTo(nextIdx: number) {
-    const clamped = Math.max(0, Math.min(CINEMA_SCENES.length - 1, nextIdx));
-    setSceneIdx(clamped);
-    setElapsedInScene(0);
-  }
-
-  function togglePlay() {
-    if (!playing && sceneIdx === CINEMA_SCENES.length - 1 && elapsedInScene >= scene.durationMs) {
-      setSceneIdx(0);
-      setElapsedInScene(0);
-      setPlaying(true);
-      return;
-    }
-    setPlaying(p => !p);
-  }
-
-  // ---- INTRO SCREEN (clean summary + Start button, zero clutter) ----
-  if (!started) {
-    return (
-      <section className={styles.introCard} aria-labelledby="tour-intro-title">
-        <div className={styles.introMeta}>
-          <span>INTERACTIVE WALKTHROUGH</span>
-          <span>8 SCENES · ~60 SECONDS</span>
-        </div>
-        <h1 id="tour-intro-title" className={styles.introTitle}>
-          Watch a 3-feature RPG compile and verify itself.
-        </h1>
-        <p className={styles.introLead}>
-          Currencies, gear upgrades, clans, and a timed event shop — written once in ~95 lines of
-          Conjure. Press start to watch how one schema generates your client and server, catches an
-          infinite-gold bug, drives UI buttons, and verifies LiveOps patches.
-        </p>
-        <div className={styles.introActions}>
-          <button type="button" className={styles.startBtn} onClick={startTour}>
-            <span aria-hidden="true">▶</span> Start walkthrough
-          </button>
-          <span className={styles.introHint}>Auto-plays like a video · Pause or jump anytime</span>
-        </div>
-        <div className={styles.chapterPreview}>
-          {CINEMA_SCENES.map(s => (
-            <button
-              key={s.id}
-              type="button"
-              className={styles.chapterChip}
-              onClick={() => {
-                setStarted(true);
-                setSceneIdx(CINEMA_SCENES.findIndex(x => x.id === s.id));
-                setElapsedInScene(0);
-                setPlaying(true);
-              }}>
-              <span>{s.num}</span>
-              <em>{s.label}</em>
-            </button>
-          ))}
-        </div>
-      </section>
+      },
+      {rootMargin: '-28% 0px -42% 0px', threshold: [0.1, 0.4, 0.7]},
     );
+    for (const c of TOUR_CHAPTERS) {
+      const el = chapterRefs.current[c.id];
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  // Keep the focused block smoothly centered inside the sticky code viewport
+  useEffect(() => {
+    const pre = codeScrollRef.current;
+    if (!pre) return;
+    const firstFocused = pre.querySelector<HTMLElement>('[data-focused="true"]');
+    if (!firstFocused) return;
+    const targetTop = Math.max(0, firstFocused.offsetTop - 36);
+    pre.scrollTo({top: targetTop, behavior: 'smooth'});
+  }, [active]);
+
+  function scrollToChapter(id: ChapterId) {
+    setActive(id);
+    chapterRefs.current[id]?.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
 
-  const finished = !playing && sceneIdx === CINEMA_SCENES.length - 1 && elapsedInScene >= scene.durationMs;
+  const visibleLines = MINI_RPG_LINES.filter(l => {
+    if (l.mode === 'bugOnly') return !chestFixed;
+    if (l.mode === 'fixOnly') return chestFixed;
+    return true;
+  });
 
-  // ---- CINEMA PLAYER ----
   return (
-    <section className={styles.cinema} aria-label="Conjure interactive walkthrough player">
-      {/* Top HUD */}
-      <div className={styles.hud}>
-        <div className={styles.hudLeft}>
-          <span className={playing ? styles.dotLive : styles.dotPaused} aria-hidden="true" />
-          <span className={styles.hudState}>{playing ? 'PLAYING' : finished ? 'FINISHED' : 'PAUSED'}</span>
-          <span className={styles.hudSep}>/</span>
-          <span className={styles.hudScene}>
-            SCENE {scene.num} OF 0{CINEMA_SCENES.length} · {scene.tag}
-          </span>
-        </div>
-        <div className={styles.hudRight}>
+    <div className={styles.page}>
+      {/* Compact intro with clear Start button */}
+      <header className={styles.hero}>
+        <span className="cdb-kicker">Interactive walkthrough · 1 file · 52 lines · 4 steps</span>
+        <h1>One 52-line RPG. Client, server, and pre-ship proofs.</h1>
+        <p>
+          Scroll at your own pace. On the left: four problems every live-service studio hits. On the
+          right: the exact same <code>mini-rpg.conjure</code> file staying in view while its active
+          lines light up and drive live compiler output below.
+        </p>
+        <div className={styles.heroBar}>
           <button
             type="button"
-            className={styles.hudBtn}
-            onClick={() => setShowFullModal(v => !v)}>
-            {showFullModal ? 'Back to player' : 'Full ~95-line schema'}
+            className={styles.startBtn}
+            onClick={() => scrollToChapter('currencies')}>
+            Start scrolling ↓
           </button>
-          <button
-            type="button"
-            className={styles.hudBtn}
-            onClick={() => {
-              setStarted(false);
-              setPlaying(false);
-            }}>
-            Exit
-          </button>
-        </div>
-      </div>
-
-      {/* Main Cinema Frame */}
-      {showFullModal ? (
-        <div className={styles.fullSchemaStage}>
-          <CodeBlock language="conjure" showLineNumbers title="mini-rpg.conjure · Complete 3-feature RPG">
-            {FULL_MINI_RPG_CODE}
-          </CodeBlock>
-        </div>
-      ) : (
-        <div className={styles.stage} key={scene.id}>
-          {/* Left: Live Animated Code Canvas */}
-          <div className={styles.codeCanvas}>
-            <div className={styles.canvasBar}>
-              <span>{scene.filename}</span>
-              <span className={styles.beatDots} aria-hidden="true">
-                {[0, 1, 2].map(b => (
-                  <i key={b} className={beat >= b ? styles.beatOn : styles.beatOff} />
-                ))}
-              </span>
-            </div>
-            <pre className={styles.pre}>
-              <code>
-                {scene.lines
-                  .filter(line => !line.onlyOnBeats || line.onlyOnBeats.includes(beat))
-                  .map((line, i) => {
-                    const hl = line.highlightOnBeat?.includes(beat);
-                    const cls = [
-                      styles.codeLine,
-                      hl ? styles.lineHl : '',
-                      line.variant === 'bug' ? styles.lineBug : '',
-                      line.variant === 'fix' ? styles.lineFix : '',
-                      line.variant === 'comment' ? styles.lineComment : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ');
-                    return (
-                      <div key={`${i}-${line.text}`} className={cls}>
-                        <span className={styles.ln}>{i + 1}</span>
-                        <span>{line.text || ' '}</span>
-                      </div>
-                    );
-                  })}
-              </code>
-            </pre>
-          </div>
-
-          {/* Right: Animated Visual Stage */}
-          <div className={styles.visualCanvas}>
-            <SceneVisual scene={scene.id} beat={beat} />
-          </div>
-        </div>
-      )}
-
-      {/* Narrator Subtitle Bar (1 crisp line at a time) */}
-      <div className={styles.subtitleBar} aria-live="polite">
-        <span className={styles.subBadge}>{scene.num}</span>
-        <p>{scene.captions[beat]}</p>
-        {finished && (
-          <div className={styles.finishLinks}>
-            <Link className={styles.finishPrimary} to="/demos#pre-ship-verifier">
-              Try live demos →
-            </Link>
-            <Link className={styles.finishGhost} to="/articles/proving-a-500-command-rpg-economy">
-              Ashen 503-command numbers
-            </Link>
-          </div>
-        )}
-      </div>
-
-      {/* Video-Style Scrubber + Transport Controls */}
-      <div className={styles.controls}>
-        <div className={styles.scrubber} role="tablist" aria-label="Scene timeline">
-          {CINEMA_SCENES.map((s, idx) => {
-            const fillPct =
-              idx < sceneIdx ? 100 : idx === sceneIdx ? Math.round(progress * 100) : 0;
-            return (
+          <div className={styles.jumpPills}>
+            {TOUR_CHAPTERS.map(ch => (
               <button
-                key={s.id}
+                key={ch.id}
                 type="button"
-                role="tab"
-                aria-selected={idx === sceneIdx}
-                className={idx === sceneIdx ? styles.segActive : styles.seg}
-                onClick={() => jumpTo(idx)}
-                title={`${s.num} · ${s.label}`}>
-                <span className={styles.segTrack}>
-                  <span className={styles.segFill} style={{width: `${fillPct}%`}} />
-                </span>
-                <span className={styles.segLabel}>
-                  {s.num} {s.label}
-                </span>
+                className={active === ch.id ? styles.pillOn : styles.pill}
+                onClick={() => scrollToChapter(ch.id)}>
+                <span>{ch.num}</span> {ch.kicker.split(' ')[0]}
               </button>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      {/* Main 2-column Scrollycoding layout */}
+      <div className={styles.scrolly}>
+        {/* Left: 4 spacious, human-readable chapters */}
+        <div className={styles.narrativeCol}>
+          {TOUR_CHAPTERS.map(ch => {
+            const isActive = active === ch.id;
+            return (
+              <section
+                key={ch.id}
+                ref={el => {
+                  chapterRefs.current[ch.id] = el;
+                }}
+                data-chapter={ch.id}
+                className={isActive ? styles.chapterActive : styles.chapter}
+                onClick={() => setActive(ch.id)}>
+                <div className={styles.chapHead}>
+                  <span className={styles.chapNum}>{ch.num}</span>
+                  <span className={styles.chapKicker}>{ch.kicker}</span>
+                </div>
+                <h2>{ch.title}</h2>
+                <p className={styles.chapBody}>{ch.body}</p>
+                <p className={styles.chapAside}>{ch.aside}</p>
+
+                {/* Inline Bret-Victor "What if?" micro-controls right in the story */}
+                {ch.id === 'exploit' && (
+                  <div className={styles.inlineControl}>
+                    <button
+                      type="button"
+                      className={chestFixed ? styles.ctrlGood : styles.ctrlBad}
+                      onClick={e => {
+                        e.stopPropagation();
+                        setChestFixed(v => !v);
+                      }}>
+                      {chestFixed
+                        ? '↺ Revert to buggy rule (omit ticket debit)'
+                        : 'Fix it: add 1-line ChestTicket debit →'}
+                    </button>
+                  </div>
+                )}
+
+                {ch.id === 'ui-invariant' && (
+                  <div className={styles.inlineControl}>
+                    <span className={styles.ctrlLabel}>Test player wallet:</span>
+                    <button
+                      type="button"
+                      className={walletGold === 600 ? styles.ctrlGood : styles.ctrlNeutral}
+                      onClick={e => {
+                        e.stopPropagation();
+                        setWalletGold(600);
+                      }}>
+                      600 gold (can afford)
+                    </button>
+                    <button
+                      type="button"
+                      className={walletGold === 200 ? styles.ctrlBad : styles.ctrlNeutral}
+                      onClick={e => {
+                        e.stopPropagation();
+                        setWalletGold(200);
+                      }}>
+                      200 gold (short)
+                    </button>
+                  </div>
+                )}
+
+                {ch.id === 'clan-liveops' && (
+                  <div className={styles.inlineControl}>
+                    <span className={styles.ctrlLabel}>Simulate balance patch:</span>
+                    <button
+                      type="button"
+                      className={patchPct === 0 ? styles.ctrlGood : styles.ctrlNeutral}
+                      onClick={e => {
+                        e.stopPropagation();
+                        setPatchPct(0);
+                      }}>
+                      Baseline (400g)
+                    </button>
+                    <button
+                      type="button"
+                      className={patchPct === 25 ? styles.ctrlGood : styles.ctrlNeutral}
+                      onClick={e => {
+                        e.stopPropagation();
+                        setPatchPct(25);
+                      }}>
+                      +25% patch (500g)
+                    </button>
+                  </div>
+                )}
+              </section>
             );
           })}
+
+          {/* Clean closing CTA at the end of scroll */}
+          <div className={styles.outro}>
+            <h3>That entire 3-feature RPG is 52 lines.</h3>
+            <p>
+              Same model scales to our 503-command reference RPG (Ashen) — where these exact checks
+              caught 48 real formula bugs and a live infinite-gold loop before launch.
+            </p>
+            <div className={styles.outroBtns}>
+              <Link className="button button--primary" to="/demos#pre-ship-verifier">
+                Try the live demos →
+              </Link>
+              <Link className="button button--secondary" to="/articles/proving-a-500-command-rpg-economy">
+                Read the Ashen case study
+              </Link>
+            </div>
+          </div>
         </div>
 
-        <div className={styles.transport}>
-          <div className={styles.transportBtns}>
-            <button type="button" className={styles.playBtn} onClick={togglePlay}>
-              {playing ? '❚❚ Pause' : finished ? '↺ Replay' : '▶ Play'}
-            </button>
-            <button
-              type="button"
-              className={styles.stepBtn}
-              disabled={sceneIdx === 0}
-              onClick={() => jumpTo(sceneIdx - 1)}>
-              ← Prev
-            </button>
-            <button
-              type="button"
-              className={styles.stepBtn}
-              disabled={sceneIdx === CINEMA_SCENES.length - 1}
-              onClick={() => jumpTo(sceneIdx + 1)}>
-              Next →
-            </button>
+        {/* Right: Sticky single schema file (!focus dimming) + Live output dock */}
+        <aside className={styles.stickyCol} aria-label="Pinned schema and live output">
+          <div className={styles.stickyFrame}>
+            <div className={styles.fileBar}>
+              <span>mini-rpg.conjure</span>
+              <span>
+                FOCUS · CHAPTER {TOUR_CHAPTERS.find(c => c.id === active)?.num} / 04
+              </span>
+            </div>
+
+            <pre ref={codeScrollRef} className={styles.codePre}>
+              <code>
+                {visibleLines.map((line, i) => {
+                  const focused = line.chapters.includes(active);
+                  const cls = [
+                    styles.line,
+                    focused ? styles.lineFocused : styles.lineDim,
+                    line.tone === 'bug' && focused ? styles.lineBug : '',
+                    line.tone === 'fix' && focused ? styles.lineFix : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
+                  return (
+                    <div
+                      key={line.id}
+                      data-focused={focused ? 'true' : 'false'}
+                      className={cls}>
+                      <span className={styles.ln}>{i + 1}</span>
+                      <span className={styles.codeText}>{renderHighlighted(line.text)}</span>
+                    </div>
+                  );
+                })}
+              </code>
+            </pre>
+
+            <div className={styles.dock} aria-live="polite">
+              <LiveDock
+                chapter={active}
+                chestFixed={chestFixed}
+                walletGold={walletGold}
+                patchPct={patchPct}
+              />
+            </div>
           </div>
-          <span className={styles.timer}>
-            {formatSec(totalElapsed)} / {formatSec(TOTAL_MS)}
-          </span>
-        </div>
+        </aside>
       </div>
-    </section>
+    </div>
   );
 }
