@@ -15,7 +15,7 @@ export function LiveDock({chapter, chestFixed, walletGold, patchPct}: DockProps)
       <div className={styles.dockBody}>
         <div className={styles.dockHead}>
           <span>COMPILED RUNTIME · CurrencyConfig → O(1) array</span>
-          <span className={styles.tagGold}>@@dense + @currency</span>
+          <span className={styles.tagGold}>@id dense + @currency</span>
         </div>
         <div className={styles.dockCurrRow}>
           {[

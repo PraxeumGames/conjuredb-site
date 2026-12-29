@@ -96,7 +96,10 @@ export default function GameTour(): ReactNode {
   });
   const frameRef = useRef<HTMLDivElement | null>(null);
   const codeScrollRef = useRef<HTMLPreElement | null>(null);
-  const lockUntilRef = useRef<number>(0);
+  const pageLockUntilRef = useRef<number>(0);
+  const codeLockUntilRef = useRef<number>(0);
+  const lastDriverRef = useRef<'page' | 'code'>('page');
+  const codeRafRef = useRef<number>(0);
 
   function handleInspect(doc: ConstructDoc, target: HTMLElement) {
     const frame = frameRef.current;
@@ -116,13 +119,13 @@ export default function GameTour(): ReactNode {
     setTooltip(null);
   }
 
-  // Smooth, hysteresis-stabilized scroll tracking (no IntersectionObserver flip-flop)
+  // Smooth, hysteresis-stabilized page-scroll tracking (left -> right)
   useEffect(() => {
     let rafId = 0;
 
     function pickActive() {
       rafId = 0;
-      if (Date.now() < lockUntilRef.current) return;
+      if (Date.now() < pageLockUntilRef.current) return;
 
       const focalY = window.innerHeight * 0.42;
       let bestId: ChapterId = 'currencies';
@@ -142,13 +145,13 @@ export default function GameTour(): ReactNode {
 
       setActive(prev => {
         if (prev === bestId) return prev;
-        // Require the new chapter to be clearly closer (36px hysteresis) to avoid boundary flicker
         const prevEl = chapterRefs.current[prev];
         if (prevEl) {
           const prevRect = prevEl.getBoundingClientRect();
           const prevDist = Math.abs(prevRect.top + prevRect.height * 0.5 - focalY);
           if (prevDist - bestDist < 36) return prev;
         }
+        lastDriverRef.current = 'page';
         return bestId;
       });
     }
@@ -163,15 +166,20 @@ export default function GameTour(): ReactNode {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (codeRafRef.current) window.cancelAnimationFrame(codeRafRef.current);
     };
   }, []);
 
-  // Only scroll the sticky code viewport when the focused block is actually outside the visible area
+  // Only scroll the sticky code viewport when driven by page scroll or click (never when user scrolled the code)
   useEffect(() => {
+    if (lastDriverRef.current === 'code') return;
     const pre = codeScrollRef.current;
     if (!pre) return;
     if (active === 'currencies') {
-      if (pre.scrollTop > 4) pre.scrollTo({top: 0, behavior: 'smooth'});
+      if (pre.scrollTop > 4) {
+        codeLockUntilRef.current = Date.now() + 550;
+        pre.scrollTo({top: 0, behavior: 'smooth'});
+      }
       return;
     }
     const focusedNodes = pre.querySelectorAll<HTMLElement>('[data-focused="true"]');
@@ -183,15 +191,57 @@ export default function GameTour(): ReactNode {
     const viewTop = pre.scrollTop;
     const viewBottom = viewTop + pre.clientHeight;
 
-    // Skip scrolling if the entire focused block is already comfortably visible
     if (blockTop >= viewTop + 12 && blockBottom <= viewBottom - 12) return;
 
+    codeLockUntilRef.current = Date.now() + 550;
     const targetTop = Math.max(0, blockTop - 24);
     pre.scrollTo({top: targetTop, behavior: 'smooth'});
   }, [active]);
 
+  // Reverse sync: when the user manually scrolls the code pane, highlight & scroll the matching left chapter
+  function handleCodeScroll() {
+    setTooltip(null);
+    if (Date.now() < codeLockUntilRef.current) return;
+    if (codeRafRef.current) return;
+    codeRafRef.current = window.requestAnimationFrame(() => {
+      codeRafRef.current = 0;
+      const pre = codeScrollRef.current;
+      if (!pre) return;
+
+      // Near top -> chapter 01; near bottom -> chapter 04
+      let matched: ChapterId | null = null;
+      if (pre.scrollTop <= 16) {
+        matched = TOUR_CHAPTERS[0].id;
+      } else if (pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 16) {
+        matched = TOUR_CHAPTERS[TOUR_CHAPTERS.length - 1].id;
+      } else {
+        const focal = pre.scrollTop + pre.clientHeight * 0.38;
+        const rows = pre.querySelectorAll<HTMLElement>('[data-line-chapter]');
+        let bestDist = Number.POSITIVE_INFINITY;
+        for (const row of rows) {
+          const ch = row.getAttribute('data-line-chapter') as ChapterId | null;
+          if (!ch) continue;
+          const mid = row.offsetTop + row.offsetHeight * 0.5;
+          const d = Math.abs(mid - focal);
+          if (d < bestDist) {
+            bestDist = d;
+            matched = ch;
+          }
+        }
+      }
+
+      if (matched && matched !== active) {
+        lastDriverRef.current = 'code';
+        pageLockUntilRef.current = Date.now() + 650;
+        setActive(matched);
+        chapterRefs.current[matched]?.scrollIntoView({behavior: 'smooth', block: 'center'});
+      }
+    });
+  }
+
   function scrollToChapter(id: ChapterId) {
-    lockUntilRef.current = Date.now() + 700;
+    lastDriverRef.current = 'page';
+    pageLockUntilRef.current = Date.now() + 700;
     setActive(id);
     chapterRefs.current[id]?.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
@@ -357,7 +407,7 @@ export default function GameTour(): ReactNode {
             <pre
               ref={codeScrollRef}
               className={styles.codePre}
-              onScroll={() => setTooltip(null)}>
+              onScroll={handleCodeScroll}>
               <code>
                 {visibleLines.map((line, i) => {
                   const focused = line.chapters.includes(active);
@@ -373,6 +423,7 @@ export default function GameTour(): ReactNode {
                     <div
                       key={line.id}
                       data-focused={focused ? 'true' : 'false'}
+                      data-line-chapter={line.chapters[0] ?? undefined}
                       className={cls}>
                       <span className={styles.ln}>{i + 1}</span>
                       <span className={styles.codeText}>
