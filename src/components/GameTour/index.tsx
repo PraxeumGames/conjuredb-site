@@ -1,14 +1,31 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
-import {MINI_RPG_LINES, TOUR_CHAPTERS, type ChapterId} from './tourData';
+import {
+  CONSTRUCT_DOCS,
+  MINI_RPG_LINES,
+  TOUR_CHAPTERS,
+  type ChapterId,
+  type ConstructDoc,
+} from './tourData';
 import {LiveDock} from './LiveDock';
 import styles from './styles.module.css';
 
-// Lightweight syntax highlighter for .conjure lines (keeps smooth line-level !focus dimming)
+// Matches compound hoverable constructs first, then single syntax tokens
 const TOKEN_RE =
-  /(\/\/.*$|@@?[a-z_]+|\b(?:table|alias|command|view|invariant|require|else|update|let|return|from|filter|left|join|select|availability|partition|origin|clock|max_per_key|fields|key|delta)\b|\b(?:int|long|CurrencyGroup|CurrencyConfig|CurrencyRow|GearUpgradeConfig|PlayerGear|Clan|ShopOfferConfig|Gold|ChestTicket|me|ctx)\b|\b\d+L?\b)/g;
+  /(\/\/.*$|partition:\s*(?:content|player|clan)|clock:\s*(?:monotonic_hwm|bounded)|origin:\s*tracked|@@(?:dense|unique)|@(?:currency|range|relation|id)|\b(?:max_per_key|availability|invariant|alias|table|command|view|require|else|update|let|return|from|filter|left|join|select|fields|key|delta)\b|\b(?:int|long|CurrencyGroup|CurrencyConfig|CurrencyRow|GearUpgradeConfig|PlayerGear|Clan|ShopOfferConfig|Gold|ChestTicket|me|ctx)\b|\b\d+L?\b)/g;
 
-function renderHighlighted(text: string): ReactNode {
+type TooltipState = {
+  doc: ConstructDoc;
+  x: number;
+  y: number;
+  placeBelow: boolean;
+};
+
+function renderHighlighted(
+  text: string,
+  onInspect: (doc: ConstructDoc, el: HTMLElement) => void,
+  onLeave: () => void,
+): ReactNode {
   if (!text) return ' ';
   const parts: ReactNode[] = [];
   let last = 0;
@@ -17,17 +34,47 @@ function renderHighlighted(text: string): ReactNode {
   while ((m = TOKEN_RE.exec(text)) !== null) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     const tok = m[0];
+    const normalizedKey = tok.replace(/\s+/g, ' ');
+    const doc = CONSTRUCT_DOCS[normalizedKey];
+
     let cls = styles.tokKw;
     if (tok.startsWith('//')) cls = styles.tokCom;
     else if (tok.startsWith('@')) cls = styles.tokAnn;
     else if (/^\d/.test(tok)) cls = styles.tokNum;
-    else if (/^[A-Z]/.test(tok) || tok === 'int' || tok === 'long' || tok === 'me' || tok === 'ctx')
+    else if (
+      /^[A-Z]/.test(tok) ||
+      tok === 'int' ||
+      tok === 'long' ||
+      tok === 'me' ||
+      tok === 'ctx'
+    )
       cls = styles.tokType;
-    parts.push(
-      <span key={`${m.index}-${tok}`} className={cls}>
-        {tok}
-      </span>,
-    );
+
+    if (doc) {
+      parts.push(
+        <span
+          key={`${m.index}-${tok}`}
+          role="button"
+          tabIndex={0}
+          className={`${cls} ${styles.tokExplain}`}
+          onMouseEnter={e => onInspect(doc, e.currentTarget)}
+          onMouseLeave={onLeave}
+          onFocus={e => onInspect(doc, e.currentTarget)}
+          onBlur={onLeave}
+          onClick={e => {
+            e.stopPropagation();
+            onInspect(doc, e.currentTarget);
+          }}>
+          {tok}
+        </span>,
+      );
+    } else {
+      parts.push(
+        <span key={`${m.index}-${tok}`} className={cls}>
+          {tok}
+        </span>,
+      );
+    }
     last = m.index + tok.length;
   }
   if (last < text.length) parts.push(text.slice(last));
@@ -39,6 +86,7 @@ export default function GameTour(): ReactNode {
   const [chestFixed, setChestFixed] = useState(false);
   const [walletGold, setWalletGold] = useState(600);
   const [patchPct, setPatchPct] = useState<0 | 25>(25);
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
   const chapterRefs = useRef<Record<ChapterId, HTMLElement | null>>({
     currencies: null,
@@ -46,8 +94,27 @@ export default function GameTour(): ReactNode {
     'ui-invariant': null,
     'clan-liveops': null,
   });
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const codeScrollRef = useRef<HTMLPreElement | null>(null);
   const lockUntilRef = useRef<number>(0);
+
+  function handleInspect(doc: ConstructDoc, target: HTMLElement) {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const fRect = frame.getBoundingClientRect();
+    const tRect = target.getBoundingClientRect();
+    const cardW = 310;
+    const rawX = tRect.left - fRect.left + tRect.width / 2 - cardW / 2;
+    const x = Math.max(12, Math.min(fRect.width - cardW - 12, rawX));
+    const spaceAbove = tRect.top - fRect.top;
+    const placeBelow = spaceAbove < 135;
+    const y = placeBelow ? tRect.bottom - fRect.top + 8 : tRect.top - fRect.top - 8;
+    setTooltip({doc, x, y, placeBelow});
+  }
+
+  function handleLeave() {
+    setTooltip(null);
+  }
 
   // Smooth, hysteresis-stabilized scroll tracking (no IntersectionObserver flip-flop)
   useEffect(() => {
@@ -276,17 +343,21 @@ export default function GameTour(): ReactNode {
           </div>
         </div>
 
-        {/* Right: Sticky single schema file (!focus dimming) + Live output dock */}
+        {/* Right: Sticky single schema file (!focus dimming) + Construct tooltips + Live output dock */}
         <aside className={styles.stickyCol} aria-label="Pinned schema and live output">
-          <div className={styles.stickyFrame}>
+          <div ref={frameRef} className={styles.stickyFrame}>
             <div className={styles.fileBar}>
               <span>mini-rpg.conjure</span>
-              <span>
-                FOCUS · CHAPTER {TOUR_CHAPTERS.find(c => c.id === active)?.num} / 04
+              <span className={styles.fileHint}>Hover underlined keywords for details</span>
+              <span className={styles.fileFocus}>
+                CHAPTER {TOUR_CHAPTERS.find(c => c.id === active)?.num} / 04
               </span>
             </div>
 
-            <pre ref={codeScrollRef} className={styles.codePre}>
+            <pre
+              ref={codeScrollRef}
+              className={styles.codePre}
+              onScroll={() => setTooltip(null)}>
               <code>
                 {visibleLines.map((line, i) => {
                   const focused = line.chapters.includes(active);
@@ -304,12 +375,28 @@ export default function GameTour(): ReactNode {
                       data-focused={focused ? 'true' : 'false'}
                       className={cls}>
                       <span className={styles.ln}>{i + 1}</span>
-                      <span className={styles.codeText}>{renderHighlighted(line.text)}</span>
+                      <span className={styles.codeText}>
+                        {renderHighlighted(line.text, handleInspect, handleLeave)}
+                      </span>
                     </div>
                   );
                 })}
               </code>
             </pre>
+
+            {tooltip && (
+              <div
+                role="tooltip"
+                className={tooltip.placeBelow ? styles.tooltipBelow : styles.tooltipAbove}
+                style={{left: `${tooltip.x}px`, top: `${tooltip.y}px`}}>
+                <div className={styles.tooltipHead}>
+                  <code>{tooltip.doc.token}</code>
+                  <span>{tooltip.doc.kind}</span>
+                </div>
+                <strong>{tooltip.doc.title}</strong>
+                <p>{tooltip.doc.body}</p>
+              </div>
+            )}
 
             <div className={styles.dock} aria-live="polite">
               <LiveDock

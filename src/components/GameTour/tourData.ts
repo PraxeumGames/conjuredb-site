@@ -54,6 +54,100 @@ export const TOUR_CHAPTERS: TourChapter[] = [
   },
 ];
 
+export type ConstructDoc = {
+  token: string;
+  kind: 'FACT' | 'OWNERSHIP' | 'ECONOMY' | 'UI & TIME' | 'LANGUAGE';
+  title: string;
+  body: string;
+};
+
+export const CONSTRUCT_DOCS: Record<string, ConstructDoc> = {
+  'partition: content': {
+    token: 'partition: content',
+    kind: 'OWNERSHIP',
+    title: 'Read-only LiveOps config partition',
+    body: 'Baked from designer JSON/tables and shipped as immutable revision blobs. Safe to specialize at load time and hot-reload without player save migrations.',
+  },
+  'partition: player': {
+    token: 'partition: player',
+    kind: 'OWNERSHIP',
+    title: 'Player-owned offline-first partition',
+    body: 'Lives on the device for instant offline execution and on one Orleans grain per player on the server for authoritative replay.',
+  },
+  'partition: clan': {
+    token: 'partition: clan',
+    kind: 'OWNERSHIP',
+    title: 'Shared clan partition',
+    body: 'Owned by a dedicated clan grain on the server. Commands touching player + clan automatically compile to a 3-stage escrow (Hold → Decide → Obligate).',
+  },
+  '@@dense': {
+    token: '@@dense',
+    kind: 'FACT',
+    title: 'Verified dense key domain → O(1) array',
+    body: 'Checked when content loads: if IDs form a compact range, the compiler uses a flat array slot map instead of hash probing. Violating it refuses the bad content pack.',
+  },
+  '@@unique': {
+    token: '@@unique',
+    kind: 'FACT',
+    title: 'Enforced uniqueness fact',
+    body: 'Guaranteed at commit and content load. Lets the planner eliminate redundant indexes and emit single-row O(1) lookups.',
+  },
+  '@currency': {
+    token: '@currency',
+    kind: 'ECONOMY',
+    title: 'Keyed economy currency ledger',
+    body: 'Tracks every active currency from CurrencyConfig (including newly added LiveOps event tokens) in verify-economy, plus paid/free buckets and overflow escrow for refunds.',
+  },
+  '@range': {
+    token: '@range',
+    kind: 'FACT',
+    title: 'Static & config-bound numeric range',
+    body: 'Enforces min/max bounds at commit and feeds infer-bounds. Can reference a config column (CurrencyConfig(CurrencyId).MaxCap) so caps live in LiveOps config, not hardcoded.',
+  },
+  max_per_key: {
+    token: 'max_per_key',
+    kind: 'FACT',
+    title: 'Per-owner row capacity cap',
+    body: 'Prevents unbounded per-player table growth at commit and gives the static resource-budget analyzer a proven upper bound on scans and memory.',
+  },
+  alias: {
+    token: 'alias',
+    kind: 'LANGUAGE',
+    title: 'Universal typed entity alias',
+    body: 'Names stable IDs for any entity — currencies, items, tickets, counters, or fixed configs — eliminating magic numbers. Verified to exist at content load.',
+  },
+  'clock: monotonic_hwm': {
+    token: 'clock: monotonic_hwm',
+    kind: 'UI & TIME',
+    title: 'Monotonic server-clock contract',
+    body: 'Compile-time assertion that time-dependent command logic cannot silently regress if a device clock moves backward.',
+  },
+  'clock: bounded': {
+    token: 'clock: bounded',
+    kind: 'UI & TIME',
+    title: 'Event-driven deadline view (0 polling)',
+    body: 'Compiler extracts exact StartAt / EndAt bounds on ctx.now and schedules one NextChangeAt wake-up event instead of polling every frame.',
+  },
+  'origin: tracked': {
+    token: 'origin: tracked',
+    kind: 'ECONOMY',
+    title: 'Automatic purchase lineage tracking',
+    body: 'Propagates store purchase origin through upgrades and crafting so refund handlers can freeze or reclaim items without double-charging.',
+  },
+  availability: {
+    token: 'availability',
+    kind: 'UI & TIME',
+    title: 'Single-source command availability',
+    body: 'Slices the command’s read-only require prefix into a live 4-state UI check (Available / Unavailable(error) / Unknown) so UI buttons can never drift from server rules.',
+  },
+  invariant: {
+    token: 'invariant',
+    kind: 'ECONOMY',
+    title: 'Cross-table conservation law',
+    body: 'Checked across command sequences by verify-economy (catching dupes with a minimal replay witness). Stripped before client and network codegen — 0 bytes in shipped builds.',
+  },
+};
+
 // One continuous ~52-line real mini-RPG file that stays pinned while chapters focus its sections.
 export const MINI_RPG_LINES: SchemaLine[] = [
   // Chapter 01: Currencies + Aliases (lines 1-16)
