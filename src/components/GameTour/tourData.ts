@@ -68,8 +68,8 @@ export const MINI_RPG_LINES: SchemaLine[] = [
   {id: 'c8b', text: '                  @range(0..CurrencyConfig(CurrencyId).MaxCap)', chapters: ['currencies']},
   {id: 'c9', text: '    @@unique(fields: [Owner, CurrencyId])', chapters: ['currencies']},
   {id: 'c10', text: '}', chapters: ['currencies']},
-  {id: 'c11', text: 'alias Gold        = CurrencyRow(Owner == me.Id && CurrencyId == GoldId)', chapters: ['currencies', 'exploit']},
-  {id: 'c12', text: 'alias ChestTicket = CurrencyRow(Owner == me.Id && CurrencyId == ChestTicketId)', chapters: ['currencies', 'exploit']},
+  {id: 'c11', text: 'alias Gold        = CurrencyRow(Owner == me.Id && CurrencyId == GoldId)', chapters: ['currencies']},
+  {id: 'c12', text: 'alias ChestTicket = CurrencyRow(Owner == me.Id && CurrencyId == ChestTicketId)', chapters: ['currencies']},
   {id: 'sp1', text: '', chapters: []},
 
   // Chapter 02: OpenIdleChest (lines 14-22)
@@ -87,15 +87,15 @@ export const MINI_RPG_LINES: SchemaLine[] = [
 
   // Chapter 03: Gear + UI availability + Invariant (lines 24-40)
   {id: 'g1', text: '// 03 · Gear upgrades, single-source UI, and conservation law', chapters: ['ui-invariant']},
-  {id: 'g2', text: 'table GearUpgradeConfig(partition: content) {', chapters: ['ui-invariant', 'clan-liveops']},
-  {id: 'g3', text: '    Rarity: int;  Level: int;  GoldCost: long @range(1..)', chapters: ['ui-invariant', 'clan-liveops']},
+  {id: 'g2', text: 'table GearUpgradeConfig(partition: content) {', chapters: ['ui-invariant']},
+  {id: 'g3', text: '    Rarity: int;  Level: int;  GoldCost: long @range(1..)', chapters: ['ui-invariant']},
   {id: 'g4', text: '    @@unique(fields: [Rarity, Level]);  @@dense(fields: [Rarity, Level])', chapters: ['ui-invariant']},
-  {id: 'g5', text: '}', chapters: ['ui-invariant', 'clan-liveops']},
+  {id: 'g5', text: '}', chapters: ['ui-invariant']},
   {id: 'g6', text: 'table PlayerGear(partition: player, origin: tracked, max_per_key: 100) {', chapters: ['ui-invariant']},
   {id: 'g7', text: '    Id: long @id;  Owner: long;  Rarity: int;  Level: int', chapters: ['ui-invariant']},
   {id: 'g7b', text: '    InvestedGold: long @range(0..)', chapters: ['ui-invariant']},
   {id: 'g8', text: '}', chapters: ['ui-invariant']},
-  {id: 'g9', text: 'view GearUpgradeCard(gearId: long) {', chapters: ['ui-invariant', 'clan-liveops']},
+  {id: 'g9', text: 'view GearUpgradeCard(gearId: long) {', chapters: ['ui-invariant']},
   {id: 'g10', text: '    from PlayerGear g | filter g.Id == @gearId && g.Owner == me.Id', chapters: ['ui-invariant']},
   {id: 'g11', text: '    | left join GearUpgradeConfig n (n.Rarity == g.Rarity && n.Level == g.Level + 1)', chapters: ['ui-invariant']},
   {id: 'g12', text: '    | select { Level = g.Level, NextCost = n.GoldCost,', chapters: ['ui-invariant']},

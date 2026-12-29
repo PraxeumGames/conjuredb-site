@@ -47,44 +47,84 @@ export default function GameTour(): ReactNode {
     'clan-liveops': null,
   });
   const codeScrollRef = useRef<HTMLPreElement | null>(null);
+  const lockUntilRef = useRef<number>(0);
 
-  // Scroll-driven active chapter (Code Hike / Stripe scrollycoding)
+  // Smooth, hysteresis-stabilized scroll tracking (no IntersectionObserver flip-flop)
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      entries => {
-        const visible = entries
-          .filter(e => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          const id = visible[0].target.getAttribute('data-chapter') as ChapterId | null;
-          if (id) setActive(id);
+    let rafId = 0;
+
+    function pickActive() {
+      rafId = 0;
+      if (Date.now() < lockUntilRef.current) return;
+
+      const focalY = window.innerHeight * 0.42;
+      let bestId: ChapterId = 'currencies';
+      let bestDist = Number.POSITIVE_INFINITY;
+
+      for (const ch of TOUR_CHAPTERS) {
+        const el = chapterRefs.current[ch.id];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const centerY = rect.top + rect.height * 0.5;
+        const dist = Math.abs(centerY - focalY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestId = ch.id;
         }
-      },
-      {rootMargin: '-28% 0px -42% 0px', threshold: [0.1, 0.4, 0.7]},
-    );
-    for (const c of TOUR_CHAPTERS) {
-      const el = chapterRefs.current[c.id];
-      if (el) observer.observe(el);
+      }
+
+      setActive(prev => {
+        if (prev === bestId) return prev;
+        // Require the new chapter to be clearly closer (36px hysteresis) to avoid boundary flicker
+        const prevEl = chapterRefs.current[prev];
+        if (prevEl) {
+          const prevRect = prevEl.getBoundingClientRect();
+          const prevDist = Math.abs(prevRect.top + prevRect.height * 0.5 - focalY);
+          if (prevDist - bestDist < 36) return prev;
+        }
+        return bestId;
+      });
     }
-    return () => observer.disconnect();
+
+    function onScroll() {
+      if (!rafId) rafId = window.requestAnimationFrame(pickActive);
+    }
+
+    window.addEventListener('scroll', onScroll, {passive: true});
+    window.addEventListener('resize', onScroll, {passive: true});
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
-  // Keep the focused block smoothly centered inside the sticky code viewport
+  // Only scroll the sticky code viewport when the focused block is actually outside the visible area
   useEffect(() => {
     const pre = codeScrollRef.current;
     if (!pre) return;
     if (active === 'currencies') {
-      pre.scrollTo({top: 0, behavior: 'smooth'});
+      if (pre.scrollTop > 4) pre.scrollTo({top: 0, behavior: 'smooth'});
       return;
     }
-    const firstFocused = pre.querySelector<HTMLElement>('[data-focused="true"]');
-    if (!firstFocused) return;
-    const targetTop = Math.max(0, firstFocused.offsetTop - 28);
+    const focusedNodes = pre.querySelectorAll<HTMLElement>('[data-focused="true"]');
+    if (focusedNodes.length === 0) return;
+    const first = focusedNodes[0];
+    const last = focusedNodes[focusedNodes.length - 1];
+    const blockTop = first.offsetTop;
+    const blockBottom = last.offsetTop + last.offsetHeight;
+    const viewTop = pre.scrollTop;
+    const viewBottom = viewTop + pre.clientHeight;
+
+    // Skip scrolling if the entire focused block is already comfortably visible
+    if (blockTop >= viewTop + 12 && blockBottom <= viewBottom - 12) return;
+
+    const targetTop = Math.max(0, blockTop - 24);
     pre.scrollTo({top: targetTop, behavior: 'smooth'});
   }, [active]);
 
   function scrollToChapter(id: ChapterId) {
+    lockUntilRef.current = Date.now() + 700;
     setActive(id);
     chapterRefs.current[id]?.scrollIntoView({behavior: 'smooth', block: 'center'});
   }
