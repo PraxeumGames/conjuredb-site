@@ -206,8 +206,8 @@ export default function GameTour(): ReactNode {
     <div className={styles.page}>
       {/* Compact intro with clear Start button */}
       <header className={styles.hero}>
-        <span className="cdb-kicker">Interactive walkthrough · 1 file · 52 lines · 4 steps</span>
-        <h1>One 52-line RPG. Client, server, and pre-ship proofs.</h1>
+        <span className="cdb-kicker">Interactive walkthrough · 1 file · 3 meta-features · 4 steps</span>
+        <h1>One RPG schema. Client, server, and pre-ship proofs.</h1>
         <p>
           Scroll at your own pace. On the left: four problems every live-service studio hits. On the
           right: the exact same <code>mini-rpg.conjure</code> file staying in view while its active
@@ -327,7 +327,7 @@ export default function GameTour(): ReactNode {
 
           {/* Clean closing CTA at the end of scroll */}
           <div className={styles.outro}>
-            <h3>That entire 3-feature RPG is 52 lines.</h3>
+            <h3>That entire 3-feature RPG is one readable file.</h3>
             <p>
               Same model scales to our 503-command reference RPG (Ashen) — where these exact checks
               caught 48 real formula bugs and a live infinite-gold loop before launch.

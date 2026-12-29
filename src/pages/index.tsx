@@ -89,7 +89,7 @@ function Hero(): ReactNode {
               </p>
               <div className={styles.heroCtas}>
                 <Link className="button button--primary button--lg" to="/tour">
-                  Explore the 52-line RPG tour →
+                  Take the interactive RPG tour →
                 </Link>
                 <Link className="button button--secondary button--lg" to="#tech-demo">
                   Get the tech demo
@@ -192,7 +192,7 @@ function RootCause(): ReactNode {
             title="Why every feature takes twice as long"
             titleId="one-schema-title"
             lead="The client needs each rule to feel instant and work offline. The server needs it to stop cheats. Keeping two separate implementations in step — plus the glue between them — is where bugs and delays multiply."
-            action={<Link className={styles.inlineLink} to="/tour">Walk through a 52-line RPG →</Link>}
+            action={<Link className={styles.inlineLink} to="/tour">Walk through a 3-feature RPG →</Link>}
           />
           <div className={styles.schematicFrame}>
             <div className={styles.schematicBar}>

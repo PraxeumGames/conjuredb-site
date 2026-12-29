@@ -132,7 +132,7 @@ const config: Config = {
         {
           title: 'Product',
           items: [
-            {label: '52-Line RPG Tour', to: '/tour'},
+            {label: 'Interactive RPG Tour', to: '/tour'},
             {label: 'Platform', to: '/platform'},
             {label: 'Demos', to: '/demos'},
             {label: 'Articles', to: '/articles'},
