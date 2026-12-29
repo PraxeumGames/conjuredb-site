@@ -1,28 +1,20 @@
 import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import GameTour from '@site/src/components/GameTour';
-import mk from './marketing.module.css';
 
 export default function TourPage(): ReactNode {
   return (
     <Layout
-      title="8-Step RPG Walkthrough"
-      description="A guided 8-step walkthrough showing a complete 3-feature live-service RPG metagame in ~115 lines of Conjure schema — currencies, aliases, gear upgrades, clans, timed shops, and pre-ship proofs.">
-      <header className={mk.pageHead}>
+      title="8-Step RPG Tour"
+      description="Watch a 3-feature live-service RPG come together in ~95 lines of Conjure schema — currencies, aliases, gear upgrades, clans, timed shops, and pre-ship checks.">
+      <main style={{padding: '2rem 0 4rem'}}>
         <div className="container">
-          <span className="cdb-kicker">Interactive guided tour · ~115 lines of schema</span>
-          <h1 className={mk.pageTitle}>A complete 3-feature RPG, step by step.</h1>
-          <p className={mk.pageLead}>
-            No setup and nothing to type. Click through eight bite-sized steps to watch a typical
-            live-service metagame — LiveOps currencies &amp; idle chests, gear upgrades &amp; UI
-            preview, and clans &amp; timed shops — come together in one schema, alongside what the
-            compiler proves at each step.
-          </p>
-        </div>
-      </header>
-
-      <main className="cdb-section">
-        <div className="container">
+          <div style={{marginBottom: '1.25rem'}}>
+            <span className="cdb-kicker">Interactive tour · 3-feature RPG in ~95 lines</span>
+            <h1 style={{margin: '0.3rem 0 0', fontSize: 'clamp(1.65rem, 2.8vw, 2.25rem)'}}>
+              See how Conjure works, one piece at a time.
+            </h1>
+          </div>
           <GameTour />
         </div>
       </main>
