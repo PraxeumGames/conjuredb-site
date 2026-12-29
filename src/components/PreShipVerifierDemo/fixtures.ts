@@ -1,36 +1,33 @@
-// Real verified fixtures from the AshenDistributed pre-ship verifier runs.
-// Public spelling uses Conjure / .conjure conventions.
+// Real verified cases from Ashen's 503-command RPG schema,
+// presented with readable labels instead of internal file paths.
 
-export const CHEST_BEFORE_SCHEMA = `command ProdOpenIdleHourChest(chestKind: int, hours: int) -> long {
-    require @hours >= 1 && @hours <= 24 else ProdInvalidHours
-    require ProdIdleChestCatalogRow cfg (cfg.ChestKind == @chestKind)
-        else ProdMissingIdleChestCatalog
-    require cfg.Enabled else ProdIdleChestDisabled
-    // Missing: no entitlement ticket is debited!
+export const CHEST_BEFORE_SCHEMA = `command OpenIdleHourChest(chestKind: int, hours: int) -> long {
+    require @hours >= 1 && @hours <= 24 else InvalidHours
+    require IdleChestCatalog cfg (cfg.Kind == @chestKind) else MissingCatalog
+    require cfg.Enabled else ChestDisabled
+    // Bug: forgot to spend the player's chest ticket!
     let reward = (@hours as long) * 600L
-    call ProdCreditCurrency(1, reward)
+    call CreditCurrency(Gold, reward)
     return reward
 }`;
 
-export const CHEST_AFTER_SCHEMA = `command ProdOpenIdleHourChest(chestKind: int, hours: int) -> long {
-    require @hours >= 1 && @hours <= 24 else ProdInvalidHours
-    require ProdIdleChestCatalogRow cfg (cfg.ChestKind == @chestKind)
-        else ProdMissingIdleChestCatalog
-    require cfg.Enabled else ProdIdleChestDisabled
-    // Fix: consume 1 chest entitlement token before crediting gold
-    call ProdDebitCurrency(1000 + @chestKind, 1L)
+export const CHEST_AFTER_SCHEMA = `command OpenIdleHourChest(chestKind: int, hours: int) -> long {
+    require @hours >= 1 && @hours <= 24 else InvalidHours
+    require IdleChestCatalog cfg (cfg.Kind == @chestKind) else MissingCatalog
+    require cfg.Enabled else ChestDisabled
+    // Fix: spend 1 chest ticket before crediting gold
+    call DebitCurrency(ChestTicket + @chestKind, 1L)
     let reward = (@hours as long) * 600L
-    call ProdCreditCurrency(1, reward)
+    call CreditCurrency(Gold, reward)
     return reward
 }`;
 
 export const CHEST_WITNESS_JSON = `{
-  "ruleId": "ECON_ARB_ProdOpenIdleHourChest",
   "defectKind": "ArbitrageLoop",
   "netDelta": { "Gold": "+600" },
   "steps": [
-    { "command": "ProdOpenIdleHourChest", "args": { "hours": 1 }, "gold": "0 -> 600" },
-    { "command": "ProdOpenIdleHourChest", "args": { "hours": 1 }, "gold": "600 -> 1200" }
+    { "command": "OpenIdleHourChest", "args": { "hours": 1 }, "gold": "0 -> 600" },
+    { "command": "OpenIdleHourChest", "args": { "hours": 1 }, "gold": "600 -> 1200" }
   ]
 }`;
 
@@ -38,9 +35,9 @@ export type HazardCase = {
   id: 'divzero' | 'cast' | 'tight';
   badge: string;
   symbol: string;
-  file: string;
+  system: string;
   hazard: string;
-  outcome: 'RealViolationWitness' | 'SufficientSafeBound';
+  outcome: 'RealBug' | 'SafeBound';
   formula: string;
   inputs: {name: string; value: string}[];
   trace: {step: string; value: string; carrier: string; fault?: boolean}[];
@@ -51,67 +48,67 @@ export const HAZARD_CASES: HazardCase[] = [
   {
     id: 'divzero',
     badge: 'DIVISION BY ZERO',
-    symbol: 'ProdConsentRingSlot(seqNo, ringSize)',
-    file: 'prod-f17-gdpr-privacy.conjure',
-    hazard: 'DivisionByZero',
-    outcome: 'RealViolationWitness',
-    formula: '((seqNo % ringSize) as int)',
+    symbol: 'ConsentLogSlot(seqNo, ringSize)',
+    system: 'GDPR privacy audit ring buffer',
+    hazard: 'Divide by zero',
+    outcome: 'RealBug',
+    formula: '(seqNo % ringSize) as int',
     inputs: [
       {name: 'ringSize', value: '0'},
       {name: 'seqNo', value: '-9,223,372,036,854,775,808'},
     ],
     trace: [
-      {step: 'ArithmeticModulo (seqNo % ringSize)', value: 'DivideByZero', carrier: 'Int64', fault: true},
+      {step: 'Modulo (seqNo % ringSize)', value: 'DivideByZero', carrier: '64-bit long', fault: true},
     ],
     takeaway:
-      'Caught automatically on a 74-file production schema. Adding require @ringSize > 0 closes the crash before it ever reaches a player.',
+      'Caught automatically across a 500-command schema. Adding require @ringSize > 0 closes the crash before it ever reaches a player.',
   },
   {
     id: 'cast',
-    badge: 'NARROWING OVERFLOW',
+    badge: 'HIDDEN OVERFLOW',
     symbol: 'QuestDailyBand(progress, target)',
-    file: 'views-reward-credit.conjure',
-    hazard: 'CheckedCastOverflow',
-    outcome: 'RealViolationWitness',
+    system: 'Daily quest reward progress formula',
+    hazard: '64-bit to 32-bit cast overflow',
+    outcome: 'RealBug',
     formula: '(((progress as long) * 5L) / (target as long)) as int',
     inputs: [
       {name: 'progress', value: '-2,147,483,648'},
       {name: 'target', value: '1'},
     ],
     trace: [
-      {step: 'Cast progress -> Int64', value: '-2,147,483,648', carrier: 'Int64'},
-      {step: 'Multiply by 5L', value: '-10,737,418,240', carrier: 'Int64'},
-      {step: 'Divide by 1L', value: '-10,737,418,240', carrier: 'Int64'},
-      {step: 'Cast result -> Int32', value: 'Overflow', carrier: 'Int32', fault: true},
+      {step: 'Widen progress to 64-bit', value: '-2,147,483,648', carrier: '64-bit long'},
+      {step: 'Multiply by 5', value: '-10,737,418,240', carrier: '64-bit long'},
+      {step: 'Divide by target (1)', value: '-10,737,418,240', carrier: '64-bit long'},
+      {step: 'Cast back to 32-bit int', value: 'Overflow', carrier: '32-bit int', fault: true},
     ],
     takeaway:
-      'Intermediate 64-bit math looked safe to a human reviewer, but narrowing back to 32-bit int still overflows. Exact replay verified every step.',
+      'Intermediate 64-bit math looked safe in code review, but narrowing back to 32-bit int still overflows. Every step is verified by exact replay.',
   },
   {
     id: 'tight',
-    badge: 'TIGHT +1 PROOF',
-    symbol: 'RecoverBookMemoryIntent:memoryId',
-    file: 'ashen-paths.conjure',
-    hazard: 'CheckedBinaryOverflow',
-    outcome: 'SufficientSafeBound',
+    badge: 'EXACT +1 BOUND',
+    symbol: 'BookMemoryId(heroId, slotIndex)',
+    system: 'Hero collection memory slot ID',
+    hazard: '32-bit multiply overflow',
+    outcome: 'SafeBound',
     formula: 'heroId * 10 + slotIndex',
     inputs: [
       {name: 'heroId', value: '214,748,365 (safe max + 1)'},
       {name: 'slotIndex', value: '3'},
     ],
     trace: [
-      {step: 'Proved safe domain for heroId', value: '[-214,748,364, 214,748,364]', carrier: 'Int32'},
-      {step: 'Exact +1 witness (214,748,365 * 10)', value: 'Overflow', carrier: 'Int32', fault: true},
+      {step: 'Proved safe input range for heroId', value: '[-214,748,364 .. 214,748,364]', carrier: '32-bit int'},
+      {step: 'First failing input (214,748,365 * 10)', value: 'Overflow', carrier: '32-bit int', fault: true},
     ],
     takeaway:
-      'Instead of guessing, the solver proves the exact safe integer interval and verifies the first failing input (+1 beyond the bound).',
+      'Instead of vague warnings, the solver proves the exact safe integer range and verifies the very first input that breaks it.',
   },
 ];
 
-export const AVAILABILITY_SNIPPET = `// Before: 65 of 386 UI views in Ashen duplicated command guards by hand
+export const AVAILABILITY_SNIPPET = `// Before: 65 of 386 UI views in Ashen repeated command cost checks by hand
 //   canPay = wallet.Gold >= card.Gold && wallet.Ore >= card.Ore
 
-// After: UI reads eligibility directly from the compiled command rule
+// After: UI reads button eligibility directly from the UpgradePet command
 view PetBondDetail {
     ...
     | select {

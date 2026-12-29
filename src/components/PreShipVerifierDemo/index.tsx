@@ -117,7 +117,7 @@ export default function PreShipVerifierDemo(): ReactNode {
               <div className={styles.split}>
                 <div className={styles.leftCol}>
                   <div className={styles.colBar}>
-                    <span>RULE UNDER CHECK // ProdOpenIdleHourChest</span>
+                    <span>RULE UNDER CHECK // Idle Hour Chest</span>
                     <div className={styles.toggleRow}>
                       <button
                         type="button"
@@ -147,8 +147,8 @@ export default function PreShipVerifierDemo(): ReactNode {
                       language="conjure"
                       title={
                         chestFixed
-                          ? 'prod-f09-economy-shops-forge.conjure · fixed'
-                          : 'prod-f09-economy-shops-forge.conjure · bug'
+                          ? 'Idle Hour Chest command · fixed'
+                          : 'Idle Hour Chest command · missing ticket debit'
                       }>
                       {chestFixed ? CHEST_AFTER_SCHEMA : CHEST_BEFORE_SCHEMA}
                     </CodeBlock>
@@ -184,12 +184,12 @@ export default function PreShipVerifierDemo(): ReactNode {
                     <div className={styles.resultBody}>
                       <div className={styles.findingCardBad}>
                         <div className={styles.findingHead}>
-                          <strong>ArbitrageLoop + DoubleGrantOrReplay</strong>
-                          <span>ECON_ARB_ProdOpenIdleHourChest</span>
+                          <strong>Infinite Gold Loop Found</strong>
+                          <span>ArbitrageLoop</span>
                         </div>
                         <p>
-                          Calling <code>ProdOpenIdleHourChest(chestKind: 1, hours: 1)</code> twice
-                          creates a strict positive gold cycle with zero resource cost.
+                          Calling <code>OpenIdleHourChest(chestKind: 1, hours: 1)</code> twice
+                          generates +600 gold per call with zero cost.
                         </p>
                       </div>
 
@@ -197,36 +197,35 @@ export default function PreShipVerifierDemo(): ReactNode {
                         <li>
                           <span className={styles.stepIdx}>STEP 01</span>
                           <div>
-                            <strong>ProdOpenIdleHourChest(1, 1)</strong>
+                            <strong>OpenIdleHourChest(1, 1)</strong>
                             <small>Gold: 0 → 600 (+600) · Ticket balance unchanged</small>
                           </div>
                         </li>
                         <li>
                           <span className={styles.stepIdx}>STEP 02</span>
                           <div>
-                            <strong>ProdOpenIdleHourChest(1, 1)</strong>
-                            <small>Gold: 600 → 1,200 (+600) · Net cycle delta: +600 Gold</small>
+                            <strong>OpenIdleHourChest(1, 1)</strong>
+                            <small>Gold: 600 → 1,200 (+600) · Net cycle gain: +600 Gold</small>
                           </div>
                         </li>
                       </ol>
 
                       <div className={styles.replayLine}>
-                        <span>replay-economy on witness:</span>
-                        <strong className={styles.txtBad}>exit 0 · reproduced = true (Gold: 1,200)</strong>
+                        <span>Replay attack sequence:</span>
+                        <strong className={styles.txtBad}>Reproduced (Gold reaches 1,200)</strong>
                       </div>
                     </div>
                   ) : (
                     <div className={styles.resultBody}>
                       <div className={styles.findingCardGood}>
                         <div className={styles.findingHead}>
-                          <strong>Pre-fix exploit no longer reproduces</strong>
-                          <span>BoundReached · 0 counterexamples</span>
+                          <strong>Exploit closed — attack no longer reproduces</strong>
+                          <span>0 exploits found</span>
                         </div>
                         <p>
-                          The verifier consumes 1 chest entitlement token on step 1, leaving
-                          <code>Balance = 0</code>. Replaying the old attack stops immediately on
-                          step 2 — and the solver honestly reports <code>BoundReached</code> rather
-                          than over-claiming when <code>hours * 600L</code> is parametric.
+                          Step 1 spends the player’s chest ticket (<code>tickets: 1 → 0</code>).
+                          Replaying the old 2-step attack stops immediately on step 2 with{' '}
+                          <code>InsufficientCurrency</code>.
                         </p>
                       </div>
 
@@ -234,22 +233,22 @@ export default function PreShipVerifierDemo(): ReactNode {
                         <li>
                           <span className={styles.stepIdx}>STEP 01</span>
                           <div>
-                            <strong>ProdOpenIdleHourChest(1, 1)</strong>
-                            <small>Gold: 0 → 600 · Entitlement ticket: 1 → 0</small>
+                            <strong>OpenIdleHourChest(1, 1)</strong>
+                            <small>Gold: 0 → 600 · Chest ticket: 1 → 0</small>
                           </div>
                         </li>
                         <li className={styles.stepBlocked}>
                           <span className={styles.stepIdx}>STEP 02</span>
                           <div>
-                            <strong>Refused: ProdInsufficientCurrency</strong>
-                            <small>Iteration 1 delta does not dominate under StrictPareto</small>
+                            <strong>Refused: InsufficientCurrency</strong>
+                            <small>No ticket left — attack loop broken</small>
                           </div>
                         </li>
                       </ol>
 
                       <div className={styles.replayLine}>
-                        <span>replay-economy with pre-fix witness:</span>
-                        <strong className={styles.txtGood}>exit 4 · reproduced = false</strong>
+                        <span>Replay old attack sequence:</span>
+                        <strong className={styles.txtGood}>Blocked on step 2 (not reproduced)</strong>
                       </div>
                     </div>
                   )}
@@ -315,14 +314,14 @@ export default function PreShipVerifierDemo(): ReactNode {
                         }}>
                         <span
                           className={
-                            item.outcome === 'RealViolationWitness'
+                            item.outcome === 'RealBug'
                               ? styles.miniTagBad
                               : styles.miniTagGold
                           }>
                           {item.badge}
                         </span>
                         <strong>{item.symbol}</strong>
-                        <small>{item.file}</small>
+                        <small>{item.system}</small>
                       </button>
                     ))}
                   </div>
@@ -330,13 +329,13 @@ export default function PreShipVerifierDemo(): ReactNode {
 
                 <div className={styles.rightCol} aria-live="polite">
                   <div className={styles.colBar}>
-                    <span>EXACT ARITHMETIC REPLAY // {activeHazard.hazard}</span>
-                    <span className={styles.badgeBad}>verifiedByExactReplay = true</span>
+                    <span>EXACT REPLAY // {activeHazard.hazard}</span>
+                    <span className={styles.badgeBad}>REPRODUCED BY REPLAY</span>
                   </div>
 
                   <div className={styles.resultBody}>
                     <div className={styles.formulaBox}>
-                      <small>EXPRESSION IN {activeHazard.file}</small>
+                      <small>{activeHazard.system}</small>
                       <code>{activeHazard.formula}</code>
                     </div>
 

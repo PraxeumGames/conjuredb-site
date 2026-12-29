@@ -723,24 +723,24 @@ export default function ProblemExplorer(): ReactNode {
                 <div className={styles.walletStrip}>
                   <span className={styles.walletVal}>
                     <img src={goldImg} alt="" width="16" height="16" />
-                    <strong>ProdOpenIdleHourChest</strong>
+                    <strong>Idle Hour Chest</strong>
                   </span>
                   <span className={styles.walletMeta}>
-                    {chestPatched ? 'EXIT 0 · 0 EXPLOITS' : 'EXIT 3 · ARBITRAGE LOOP (3.10s)'}
+                    {chestPatched ? '0 EXPLOITS FOUND' : 'INFINITE GOLD LOOP (3.1s)'}
                   </span>
                 </div>
 
                 <div className={styles.simControls}>
                   <span className={chestPatched ? styles.simVerdictGood : styles.simHint}>
                     {chestPatched
-                      ? 'Fixed: consumes 1 entitlement ticket on step 1 → pre-fix attack refused on step 2 (reproduced = false).'
-                      : 'Bug found: 2-step cycle 0 → 600 → 1,200 Gold (+600g net per call, zero cost).'}
+                      ? 'Fixed: step 1 spends the chest ticket → old 2-step attack is refused on step 2.'
+                      : 'Bug found: 2-step loop 0 → 600 → 1,200 Gold (+600g per call, zero cost).'}
                   </span>
                   <button
                     type="button"
                     className={chestPatched ? styles.simReset : styles.simPrimary}
                     onClick={() => setChestPatched(v => !v)}>
-                    {chestPatched ? 'Revert to buggy rule' : 'Apply debit fix & re-check'}
+                    {chestPatched ? 'Revert to buggy rule' : 'Apply ticket debit & re-check'}
                   </button>
                 </div>
               </div>
@@ -749,16 +749,16 @@ export default function ProblemExplorer(): ReactNode {
                 <li className={styles.traceGold}>
                   <span className={styles.traceTag}>FORMULA PROOFS</span>
                   <p>
-                    <code>infer-bounds</code> checked 509 sites in Ashen and caught 48 real bugs
-                    (including a live <code>DivisionByZero</code> and <code>Int64 → Int32</code>{' '}
-                    cast overflows) — 79/79 witnesses verified by exact replay.
+                    Across 509 formulas in Ashen, Conjure caught 48 real bugs (including a live
+                    divide-by-zero and hidden 64→32-bit overflows) — 79/79 failing inputs
+                    reproduced on replay.
                   </p>
                 </li>
                 <li className={styles.traceServer}>
                   <span className={styles.traceTag}>PATCH IMPACT</span>
                   <p>
-                    <code>content-diff</code> classifies balance patches (<code>HotReloadSafe</code>
-                    ) and lists every affected command and view before publishing.
+                    Before publishing a balance patch, see whether it can hot-reload safely and
+                    which exact commands and UI screens it touches.
                   </p>
                 </li>
               </ol>
