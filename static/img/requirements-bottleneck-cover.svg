@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="420" viewBox="0 0 620 420" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">One button, two clocks</title>
+  <desc id="description">On the final day of a 13-day event, a player activates a bonus. The benefit then lasts a full 14 days.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" stroke="#E8C06E" stroke-opacity=".065"/>
+    </pattern>
+    <linearGradient id="gold">
+      <stop stop-color="#8F652D"/><stop offset="1" stop-color="#FFD990"/>
+    </linearGradient>
+    <linearGradient id="jade">
+      <stop stop-color="#91E6C7"/><stop offset="1" stop-color="#377F76"/>
+    </linearGradient>
+  </defs>
+  <path fill="#101216" d="M0 0h620v420H0z"/>
+  <path fill="url(#grid)" d="M0 0h620v420H0z"/>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1.5">
+    <text x="48" y="58" fill="#D6B573">ASHEN / GROWTH BOOST</text>
+    <path d="M535 46a15 15 0 1 0 0 20 15 15 0 1 0 0-20" stroke="#D6B573" stroke-width="2"/>
+    <path d="M524 48v8l5 4m17-12v8l-5 4" stroke="#D6B573" stroke-width="2" stroke-linecap="round"/>
+    <text x="46" y="115" font-family="system-ui, sans-serif" font-size="37" font-weight="650" letter-spacing="-1" fill="#F4F0E7">One button, two clocks</text>
+    <g stroke="#393D44">
+      <path d="M50 170v144m522-144v144M50 211h522M50 290h522"/>
+    </g>
+    <text x="50" y="187" fill="#F7CF89">EVENT · 13 DAYS</text>
+    <rect x="50" y="204" width="252" height="14" rx="4" fill="url(#gold)"/>
+    <text x="572" y="266" fill="#94E0C7" text-anchor="end">BONUS · 14 DAYS</text>
+    <rect x="302" y="283" width="270" height="14" rx="4" fill="url(#jade)"/>
+    <path d="M302 166v169" stroke="#F6EEDA" stroke-dasharray="4 5" stroke-width="1.5"/>
+    <circle cx="302" cy="211" r="8" fill="#101216" stroke="#FFDB98" stroke-width="3"/>
+    <circle cx="302" cy="290" r="8" fill="#101216" stroke="#A8F0D8" stroke-width="3"/>
+    <text x="302" y="361" text-anchor="middle" fill="#F4F0E7">ACTIVATED AT THE LAST MINUTE</text>
+  </g>
+</svg>

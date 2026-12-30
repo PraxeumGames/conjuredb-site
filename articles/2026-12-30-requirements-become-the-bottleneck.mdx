@@ -1,0 +1,132 @@
+---
+slug: requirements-become-the-bottleneck
+title: When Implementation Becomes Cheap, Requirements Become the Bottleneck
+description: LLMs made writing code much cheaper. Building an auto-battler with Conjure showed me where my time went once I could get complex features working in one shot.
+image: /img/social-card.png
+authors: [mstislav]
+draft: true
+listing:
+  category: Game design / AI
+  title: When Implementation Becomes Cheap
+  subtitle: Requirements Become the Bottleneck
+  cover: /img/requirements-bottleneck-cover.svg
+---
+
+The first version of Growth Boost in my game gave beginners six tasks. Reach Chapter 2, earn 100 season XP, summon five heroes, and so on. It tracked progress, paid out rewards, and had tests to make sure you couldn’t claim the same reward twice.
+
+It was also the wrong feature. Growth Boost was supposed to be a button you press once to activate a temporary bonus. We threw out all six tasks that same day.
+
+{/* truncate */}
+
+The game is Ashen, an experimental mobile auto-battler. I’m building it on Conjure, my own game-state engine, and I hand a lot of the implementation to AI agents. I used an existing mobile game as a design reference, so in this case I could settle the question by taking a closer look at it.
+
+The tests couldn’t have settled it. They checked that the code followed the rules we’d given it. Nothing in the project could tell me that those were the wrong rules.
+
+I’ve run into some version of this all over Ashen. The code comes quickly, and I keep getting stuck on a much simpler-sounding question.
+
+**What exactly am I asking the agent to build?**
+
+## What got cheaper
+
+What’s always bothered me most about game development is how complicated and expensive it is to build the metagame — everything that happens between battles, from upgrading a hero to running a seasonal event.
+
+Then large language models came along, and writing code cost me a fraction of what it used to. So why wasn’t I shipping features several times faster?
+
+Because I still had to check all of it. In [Designing Closed Worlds](/articles/designing-closed-worlds) I called this *the validation problem*. An agent could write the code for an entire shop while I was still working my way through a single purchase, trying to convince myself that if the sword didn’t make it into your inventory, you’d get to keep your gold.
+
+Conjure is my attempt to solve that problem once. The gold debit and the sword grant go into a single command, and the engine commits both or neither. We test that guarantee in the engine, and every new shop gets it. When I review a purchase now, I can spend my time on questions like whether you should even be allowed to buy a second copy of that sword.
+
+Ashen has over 500 commands. A single campaign victory can move a quest forward, award season pass XP, and pay out a reward whose size depends on what the player activated almost two weeks ago. Once I’ve spelled out the rules, an agent can often implement even a fairly complex feature in one shot.
+
+That leaves spelling out the rules. First I was waiting on the code, then on the checking, and now the agent is waiting on me. I sit down to write a prompt and find myself designing the game.
+
+## What happens if I miss Wednesday?
+
+Take the login calendar. The reference game had one, so by the time I asked an agent to build ours, somebody else had already done the work of getting from *give new players a reason to come back tomorrow* to *give them a gift every day for a week*.
+
+If I start the stopwatch when I ask the agent to build the calendar, all the work that went into choosing a calendar in the first place disappears from the measurement.
+
+And even with that decision made, there were rules left to choose.
+
+In an early build, each day unlocked another gift. If I collected Monday’s and Tuesday’s gifts, skipped Wednesday, and came back on Thursday, I could pick up both Wednesday’s and Thursday’s. I could even wait until the last day and collect everything that was left in one sitting.
+
+In the next version, I had nine days to collect seven gifts, in order, at most one per UTC day. On Thursday I’d get my third gift. I could still earn the last one, but I’d have to come back for it.
+
+Both versions had tests. One checked that the unclaimed gifts were all available on the last day. The other checked that you couldn’t skip ahead or collect two gifts on the same day. Each set of tests was right about its own calendar, and between them they describe two different ideas of what we’re rewarding: coming back eventually, or coming back often.
+
+An agent can build either one. It needs me to know which one I want.
+
+## One button, two clocks
+
+Once Growth Boost was a button, I still had to decide what its timer meant.
+
+The event is open for 13 days. Suppose a player finds the button with one minute left on the clock. They tap **Confirm** to activate the bonus, play for a minute, and the event ends. Should their bonus disappear with it?
+
+I decided it shouldn’t. Whether you press the button on the first day of the event or in its last minute, you get a full 14 days of benefits. Here’s the entire activation command.
+
+```conjure
+command ActivateGrowthBoostIntent(expectedRevision: int) {
+    require EventCampaignRow campaign (campaign.Id == 1) else MissingEventCampaign
+    require campaign.ActionRevision == @expectedRevision else StaleRevision
+    require GrowthBoostPolicyContentRow policy (policy.Id == 1) else MissingPolicy
+    let now = ctx.now
+    let activated = campaign.GrowthBoostActivatedAt
+    require activated == NeverAt || now >= activated + policy.Buff else AlreadyActive
+    require activated == NeverAt && EventWindowOpen(policy.StartsAt, policy.EndsAt, now) else Expired
+    update campaign { GrowthBoostActivatedAt = now, ActionRevision += 1 }
+}
+```
+
+There are two clocks in there. `EventWindowOpen` checks the event’s dates, which are the same for everyone. The `update` saves the instant this particular player pressed the button, and the bonus is counted from that.
+
+The first clock has a catch of its own. Because the dates are shared, someone who installs the game on the last day of the event has hours to find the button, while someone who was there at the start has almost two weeks. That may be fine for a seasonal event. For a bonus meant to help beginners, I’m less sure.
+
+The second clock leads all the way to a cave. You need torches to explore it, and the growth bonus cuts their price in half. So does a permanent privilege you can buy. If you have both, you still pay half price:
+
+```conjure
+let boosted = campaign.GrowthBoostActivatedAt != NeverAt && @now < campaign.GrowthBoostActivatedAt + growth.Buff
+let discounted = campaign.PrivilegeActivatedAt != NeverAt || boosted
+```
+
+Now say you open the shop a minute after activating your free bonus. Thanks to that little `||`, buying the permanent privilege won’t save you a single gold piece on torches for almost two weeks. Should the shop still advertise “50% off torches” to you?
+
+I started out trying to put a timer on a button, and ended up with a question about how to sell a permanent perk fairly.
+
+## Which hero gets the last of your gold?
+
+Those questions at least announced themselves. This one was easy to miss.
+
+Ashen has a button called **Auto Fusion**. You can spend spare copies of a hero, gold, and ore to raise that hero’s rank, and the button saves you the trouble of going through your roster one hero at a time.
+
+“Upgrade every hero I can afford” sounds like a perfectly good requirement. Now say I have enough copies and ore for two heroes, but only enough gold for one. Here’s the part of the planning command that makes the choice.
+
+```conjure
+    from RosterHeroRow hero
+    | sort hero.Id
+    | each {
+        let candidateId = hero.Id
+        let considered = ConsiderAutoAscensionHero(candidateId)
+    }
+```
+
+The game considers heroes in ID order. Each time an upgrade fits, it adds that hero to the plan and subtracts the cost from the remaining budget. In our example, the hero with the lower ID gets the gold.
+
+I could easily read `sort hero.Id` in a code review, think “good, the order is deterministic,” and move on. Put the same rule in a feature brief and it reads differently: *when gold runs short, give priority to the hero with the lower database ID.*
+
+Nobody would sign off on that sentence without a conversation. We could pick the hero who’d gain the most power. As a player, I’d probably prefer the healer I take into every battle over a much bigger upgrade for a hero I never use. And if the healer happens to have a high ID, she’ll be near the back of the line every time I press the button.
+
+Ashen still sorts by ID. The player does see the proposed upgrades and their costs before committing, so nobody loses gold by surprise. But the brief had a hole in it, and the code filled it in without anyone having to notice.
+
+One cheap way to catch these is to read the rules in the code back as sentences in a brief. If I’d be embarrassed to send one to a designer, I probably haven’t decided it yet.
+
+## What a longer spec can’t tell me
+
+I haven’t timed two teams building the same game, so take this as a report from one project. I also had the considerable advantage of having built the engine myself, and of having an existing game as a design reference. When a feature needs something the engine can’t do yet, I’m back to very expensive engineering. And if I’d had to invent the game from scratch, I suspect I’d have spent several times as long designing these features as implementing them.
+
+It would be easy to conclude that I should write much longer specs. For Auto Fusion, I’d happily spend another ten minutes deciding which heroes get priority. For the login calendar, I doubt another ten pages would tell me whether anyone wants to come back on Thursday.
+
+What I do have is two versions of that calendar in the project’s history. I could put each one in front of a different group of players and see which group keeps coming back.
+
+**I can speed up the implementation of both calendars. I still have to wait until Thursday.**
+
+*[Take the interactive Ashen tour](/tour) or [leave your email for the client-server tech demo](/#tech-demo).*
