@@ -765,7 +765,6 @@ export default function ProblemExplorer(): ReactNode {
 
               <div className={styles.paneLinks}>
                 <Link to="/demos#pre-ship-verifier">Try full pre-ship verifier demo →</Link>
-                <Link to="/articles/proving-a-500-command-rpg-economy">Read Ashen case study →</Link>
               </div>
             </div>
           </div>

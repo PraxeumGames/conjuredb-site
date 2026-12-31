@@ -446,8 +446,8 @@ export default function GameTour(): ReactNode {
               <Link className="button button--primary" to="/demos#pre-ship-verifier">
                 Try the live demos →
               </Link>
-              <Link className="button button--secondary" to="/articles/proving-a-500-command-rpg-economy">
-                Read the Ashen case study
+              <Link className="button button--secondary" to="/docs/advanced/game-state-compiler">
+                Read the verification guide
               </Link>
             </div>
           </div>

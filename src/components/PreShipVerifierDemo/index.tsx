@@ -74,7 +74,6 @@ export default function PreShipVerifierDemo(): ReactNode {
               instead of noisy warnings.
             </p>
             <div className={styles.headLinks}>
-              <Link to="/articles/proving-a-500-command-rpg-economy">Read the full Ashen breakdown →</Link>
               <Link to="/docs/advanced/game-state-compiler">CLI &amp; schema reference →</Link>
             </div>
           </div>

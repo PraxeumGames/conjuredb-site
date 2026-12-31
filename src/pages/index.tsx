@@ -283,8 +283,8 @@ const ALSO_HANDLED: {id: string; title: string; text: string; to?: string; linkL
     id: 'A.12',
     title: 'Patch impact & offline trace',
     text: 'Check balance-sheet hot-reload safety and blast radius before publishing, and explain disputed grants offline without production audit logs.',
-    to: '/articles/proving-a-500-command-rpg-economy',
-    linkLabel: 'Read Ashen case study',
+    to: '/docs/advanced/game-state-compiler',
+    linkLabel: 'Compiler guide',
   },
 ];
 
@@ -372,13 +372,13 @@ const ARTICLES = [
     to: '/articles/designing-closed-worlds',
   },
   {
-    code: 'CASE STUDY 02',
-    category: 'PRE-SHIP VERIFICATION · ASHEN',
-    title: 'What a compiler can prove about a 500-command RPG economy before launch',
+    code: 'ESSAY 02',
+    category: 'GAME DESIGN · AI',
+    title: 'When implementation becomes cheap, requirements become the bottleneck',
     summary:
-      'Real verifier numbers on Ashen (503 commands, 400 views): a 3.1s gold-loop catch, 48 replayed overflow/div-by-zero bugs, 65 duplicated UI guards, and static server work budgets.',
-    cta: 'Read case study',
-    to: '/articles/proving-a-500-command-rpg-economy',
+      'Building an auto-battler with Conjure revealed how much design work hides behind a daily reward or a single upgrade button.',
+    cta: 'Read essay',
+    to: '/articles/requirements-become-the-bottleneck',
   },
   {
     code: 'CASE STUDY 03',
@@ -483,8 +483,7 @@ function RealGameProof(): ReactNode {
               <div>
                 <dt>VERIFIER_RUN</dt>
                 <dd>
-                  Full distributed Ashen corpus (322 tables, 503 commands, 400 views, 74 schema files): caught a real <code>+600g</code> chest arbitrage loop in 3.1s, 48 replayed overflow/div-by-zero bugs (79/79 exact witnesses), 65/386 UI views duplicating command checks, and 108/503 zero-alloc commands statically proved.{' '}
-                  <Link to="/articles/proving-a-500-command-rpg-economy">Full metrics →</Link>
+                  Full distributed Ashen corpus (322 tables, 503 commands, 400 views, 74 schema files): caught a real <code>+600g</code> chest arbitrage loop in 3.1s, 48 replayed overflow/div-by-zero bugs (79/79 exact witnesses), 65/386 UI views duplicating command checks, and 108/503 zero-alloc commands statically proved.
                 </dd>
               </div>
             </dl>

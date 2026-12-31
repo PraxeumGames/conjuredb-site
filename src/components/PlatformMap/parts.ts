@@ -74,7 +74,6 @@ export const PARTS: Part[] = [
     ],
     links: [
       {label: 'Pre-ship verifier demo', to: '/demos#pre-ship-verifier'},
-      {label: 'Ashen 503-command case study', to: '/articles/proving-a-500-command-rpg-economy'},
       {label: 'Game-State Compiler docs', to: '/docs/advanced/game-state-compiler'},
     ],
   },
